@@ -1,0 +1,33 @@
+{
+  "name": "SpeedRunner.Tests.UI",
+  "rootNamespace": "SpeedRunner.Tests.UI",
+  "references": [
+    "SpeedRunner.Contracts",
+    "SpeedRunner.UI",
+    "SpeedRunner.Tests.Shared",
+    "GameFactory.Core.Runtime",
+    "GameFactory.Core.Unity",
+    "GameFactory.Core.Unity.UI",
+    "GameFactory.GameKit.Domain",
+    "GameFactory.GameKit.Runtime",
+    "GameFactory.GameKit.UI",
+    "UnityEngine.UI",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

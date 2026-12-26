@@ -1,0 +1,16 @@
+{
+  "schema": "speedrunner.characters/1",
+  "skeleton": "gk-humanoid-22",
+  "count": 9,
+  "characters": [
+    { "id": "tavi", "file": "char-tavi", "crewId": -1, "scale": 1, "height": 1.6499, "top": 1.833, "tagAnchor": 2.083, "chest": 0.728, "far": 0 },
+    { "id": "bax", "file": "char-crew-bax", "crewId": 0, "scale": 1.0466, "height": 1.6, "top": 1.7443, "tagAnchor": 1.9943, "chest": 0.7619, "far": 1 },
+    { "id": "tabbo", "file": "char-crew-tabbo", "crewId": 1, "scale": 0.9615, "height": 1.47, "top": 1.6377, "tagAnchor": 1.8877, "chest": 0.7, "far": 1 },
+    { "id": "enta", "file": "char-crew-enta", "crewId": 2, "scale": 1.0466, "height": 1.6, "top": 1.7829, "tagAnchor": 2.0329, "chest": 0.7619, "far": 1 },
+    { "id": "tilda", "file": "char-crew-tilda", "crewId": 3, "scale": 1.1774, "height": 1.8, "top": 2.1146, "tagAnchor": 2.3646, "chest": 0.8571, "far": 1 },
+    { "id": "uppa", "file": "char-crew-uppa", "crewId": 4, "scale": 0.9615, "height": 1.47, "top": 2.1656, "tagAnchor": 2.4156, "chest": 0.7, "far": 1 },
+    { "id": "altie", "file": "char-crew-altie", "crewId": 5, "scale": 1.0989, "height": 1.68, "top": 1.9744, "tagAnchor": 2.2244, "chest": 0.8, "far": 1 },
+    { "id": "eski", "file": "char-crew-eski", "crewId": 6, "scale": 1.0989, "height": 1.68, "top": 2.115, "tagAnchor": 2.365, "chest": 0.8, "far": 1 },
+    { "id": "asti", "file": "char-crew-asti", "crewId": 7, "scale": 0.9027, "height": 1.38, "top": 1.5525, "tagAnchor": 1.8025, "chest": 0.6571, "far": 1 }
+  ]
+}

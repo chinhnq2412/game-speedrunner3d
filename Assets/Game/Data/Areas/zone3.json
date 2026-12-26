@@ -1,0 +1,7 @@
+{ "schema": "speedrunner.area/1", "id": "zone3", "originZ": 369, "length": 160, "width": 25, "keyFactor": 2, "palette": "zone3",
+  "ramp": { "from": 6, "to": 154, "degrees": 17, "run": 141.533, "rise": 43.271, "speedShare": 0.85 },
+  "lanes": { "count": 5, "width": 5, "seam": 0.4, "firstU": 10 },
+  "shelters": [ { "m": 40, "lane": 2, "length": 6 }, { "m": 80, "lane": 4, "length": 6 }, { "m": 120, "lane": 3, "length": 6 } ],
+  "tyres": { "diameter": 3.8, "width": 4.4, "speed": 9, "period": 3.4, "spacing": 30.6, "startM": [38.5, 69.1, 99.7, 130.3], "spawnM": 154, "firstSpawn": 0.767, "grabM": 52,
+             "loop": ["135", "124", "235", "145", "234", "125", "345"], "bandLength": 13.5 },
+  "gantriesM": [52, 154], "light": { "height": 30, "turn": 10, "sky": "#E3D8FF" }, "crew": { "readM": [34, 74, 114], "entryM": [42, 82, 122, 155] } }

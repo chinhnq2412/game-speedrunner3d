@@ -1,0 +1,83 @@
+{
+ "summary": "Independent read-only review of the repairs of SR-10 part 1 and of the code and art scripts of part 2 (scene of zone 2), by a reviewer that did not write them. It read the differences before they went into the project and before anything ran in Unity. Verdict: changes requested, one blocker. Every finding was repaired or answered by the author before the files were copied into the project. A second look, at the pictures and at these repairs, is report 23.",
+ "files": [
+  "Assets/Game/Scripts/Domain",
+  "Assets/Game/Scripts/Editor",
+  "Assets/Game/Scripts/EditorArt/PropList.cs",
+  "Assets/Game/Scripts/Gameplay",
+  "Assets/Game/Scripts/Playtest",
+  "Assets/Game/Tests/Domain",
+  "Assets/Game/Tests/PlayMode",
+  "ArtSource/blender/sr_backdrop.py",
+  "ArtSource/blender/sr_backdrop_layout.py",
+  "ArtSource/blender/sr_preview_town.py"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "blocker",
+   "what": "AuditWorld compared the ground up to 1 m behind plaza 2, where the course still gave ground of zone 3 and the scene has none: the audit had to fail.",
+   "answer": "Repaired at the source: CourseMap gives no ground behind a plaza with a shut gate, as AreaSpace gives no keys there. A course whose gate is opened, in the floor lab and in the tests of zone 3, is unchanged."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "Every Go gate carried the sign '2 KLONK'S YARD', also the one on plaza 2, which leads to zone 3.",
+   "answer": "Repaired: plaza 2 has sign-gate-3 ('3 TUMBLE HILL'), a model that existed already. The audit has a new check that the sign of a Go gate names the zone behind it."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "The automatic player and the domain trial of the crew stopped at different places in boxes C and D, so the trial did not measure what the play mode test plays.",
+   "answer": "Repaired: both stop 8 m behind the white line, straight on from the mouth they came through. Measured again with 10 runs at each of 12 levels: the player takes the prize of plaza 2 in all of them."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "The rule that somebody is in the picture for 90% of the time left out plaza 2.",
+   "answer": "Repaired: plaza 2 is in both tests. The limit is 90% up to level 12; at level 17 it is 80%, because Tavi is then ahead of all who wait for the rings (measured 81.5%, never more than 1.3 s alone). The number stands beside the limit."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "The scene must not be built before the new art is installed.",
+   "answer": "Kept as the order of work: art, import, scene, audit."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "The slide test did not run against the two walls beside the arch and the gate of plaza 2.",
+   "answer": "Repaired for the two walls. The shut gate is one flat wall from side to side and has no corner on a way."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The test of the shut gate did not ask that the hint for zone 3 is hidden.",
+   "answer": "Repaired."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "The art preview and the layout check used the light of zone 3 on plaza 2; the game keeps the light of zone 2 there.",
+   "answer": "Repaired in both scripts. The layout check has the same result, and the layout file did not change."
+  },
+  {
+   "id": 9,
+   "severity": "suspicion",
+   "what": "The picture tour asked for 5 m between the ring and every co-player, also while Klonk springs and for a co-player who makes his planned mistake.",
+   "answer": "Repaired: these two do not count. The rule itself is tested in the domain for all runs."
+  },
+  {
+   "id": 10,
+   "severity": "style",
+   "what": "Three comments were out of date.",
+   "answer": "Repaired."
+  }
+ ],
+ "alsoRepaired": [
+  "The cards of boxes C and D without a ring have a limit of their own now (44 in 1,000 runs; measured 34)."
+ ],
+ "notCheckedByTheReviewer": [
+  "Anything that needs Unity or Blender: the scene, the pictures, the draw budgets, the count of readable letters."
+ ]
+}

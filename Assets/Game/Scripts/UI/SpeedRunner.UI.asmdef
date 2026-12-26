@@ -1,0 +1,23 @@
+{
+  "name": "SpeedRunner.UI",
+  "rootNamespace": "SpeedRunner.UI",
+  "references": [
+    "SpeedRunner.Contracts",
+    "GameFactory.Core.Runtime",
+    "GameFactory.Core.Unity",
+    "GameFactory.Core.Unity.UI",
+    "GameFactory.GameKit.Domain",
+    "GameFactory.GameKit.Runtime",
+    "GameFactory.GameKit.UI",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

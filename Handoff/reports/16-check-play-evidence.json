@@ -1,0 +1,90 @@
+{
+ "verdict": "The U1 play evidence is real and current, but it does not yet cover everything U1 promises. I found no blocker and no feature that is shown to be broken. Five gaps are Major: two tests leave out a part of what they should check, and three listed parts have no evidence at all.\n\nWHAT RAN\n- Last code or test change: 15:28:18.\n- EditMode started 15:30:09: 614 of 614 passed (508 Speed Runner, 106 core). PlayMode started 15:33:47: 137 of 137 passed (130 and 7). Nothing failed or was skipped. Both are later than the last change.\n- The stills, series and both timelines (15:34 to 15:38) come from that PlayMode run.\n- I ran the domain tests again myself with 1,000 crew runs: 311 passed, 0 failed, in both arithmetic modes.\n\nCHECKS OF SECTION 9 MARKED U1\n- Exist, ran, and by reading them would fail if the feature broke: P1, P2, V1 to V7, V9 (camera numbers), V14, T14, and F2, F9 and F10 (1,000 runs only outside Unity; Unity plays 200).\n- Prove less than their name: V15 (no interface), V11 and F5 (held at level 1), V16 (no autosave, no restart), V8 (props left out), V17 (median of the keys), V13 (pool limit), and 9.4 (passes with measures outside the plan).\n- V9 does not assert the BANK and GO FOR labels in the real scene. A calculated test covers them, and the plaza stills show both.\n- V10 compares paths at a held level. Sparks and Medals with crew off and on are compared only in the domain test F3.\n- Ran and passed, but I saw mostly names and counts, so I do not judge how strict they are: T1 to T6, T10, T13, B1 to B5, F1, F4, F6, F7.\n- F8 (the \"AI\" labels) was replaced by the owner's decision. The new test for no labels passes.\n\nPLAN 1.2, COLUMN \"IN U1\"\n- Hall: shown in the hall-s0 still (8 co-players seen, 6 moving) and in the budget test.\n- Training: shown. Level 1 after 7.15 s in the Spin Ring.\n- Shoe stand: panel shown and pair 2 bought for 4 Medals, but no test presses the Get button.\n- Zone 1: shown. One planned fall at gap 2, control back in 1.5 s, five passes.\n- Plaza: shown at both sizes, with bank key, gate, split plate and labels.\n- Bank or go on, failure, retry: shown. Four banks pay 1 each, one hit in box B, control 0.75 s after Try again.\n- Closed fence: shown, pays 1 Medal.\n- Camera: shown by tests and series.\n- Crew: shown on the first run, thin on later runs.\n- Interface: the main HUD and both result panels are shown. Pause, settings and 3-2-1 have no picture, and several buttons are never pressed.\n- Languages: tests pass in both, but every capture is in English.\n- Save: a flush and a scene reload are equal. Autosave, one write per bank, saving on quit and the backup inside the game are unproven.\n\nNOT VERIFIED AT ALL: frame rate, touch feel, heat, memory and vibration on a phone. The plan leaves these for U4.",
+ "worksForTheOwner": "What the owner would like:\n- The whole loop is there: train, run, fall into the powder, choose at the plaza, get flattened by Klonk, try again, bank, buy shoes.\n- The letter keys are large and readable, the pressed key turns amber, and snow jumps up around the feet.\n- The choice between BANK +1 and GO FOR +3 is clear in the picture.\n- After a hit the player is running again 0.75 s after pressing Try again.\n- The first run feels lively: at every sampled moment in zone 1 a co-player was ahead.\n\nWhat could disappoint:\n- After a few runs Tavi is faster than the others and zone 1 empties. On the last recorded run somebody was within 60 m ahead for only about half of the time, with up to 6.5 s of empty road.\n- At the closed fence the plate promises +3, but the panel pays +1. The plan wants this, but it can look like a mistake.\n- Nobody has yet shown the game in Vietnamese, or the pause and settings screens, in a picture.\n- Smoothness at a normal, uneven frame rate and on a phone is unknown. All evidence was made at an exact 60 pictures a second in the Editor.",
+ "findings": [
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/Domain/CrewRoomTests.cs, AQuickTaviIsNotAloneInTheYard; CrewWorldTests.cs, SomebodyIsAlwaysThereAndNeverInTheWay (V11, F5)",
+   "issue": "Company in zone 1 is only proven at levels 0 and 1. The test for a quicker Tavi (levels 3, 6, 11) checks hall, plaza and yard and leaves out zone 1; its own comment says he outruns the crew on the islands. The normal U1 loop, four banks for the second pair of shoes, brings the player to level 9 to 11, where the road is often empty. The plan asks for F5 only at level 1, so no check fails, but the owner's rule of co-players in every run is not shown.",
+   "fix": "Let more later arrivals start ahead of a quick Tavi in zone 1, or match the starters' speed to his. Then add Zone1 to the area list of AQuickTaviIsNotAloneInTheYard at levels 6 and 11, with the same limits (90%, never 5 s alone). If the owner accepts the emptier road, write that down as his decision.",
+   "evidence": "timeline.json, zone 1 rows, my calculation from positions (a co-player at most 60 m ahead, not a picture check): first run at levels 1 to 5, 100% of rows; bank 4 at levels 9 to 10, 58%, longest gap 6.0 s; last run at levels 10 to 11, 54%, longest gap 6.5 s. DevTools/reports/crew_report.md: at level 8, 21 of 200 runs have nobody in view for more than 5 s; at level 17 zone 1 is at 73.8%. series-run-later-every-50ms.jpg shows an empty road."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/BudgetTests.cs line 122 (V15)",
+   "issue": "The drawing budget is counted without the interface. The comment of the hall view leaves almost no room: 118,374 of 120,000 triangles and 101 of 120 batches. The real hall picture has the Speedo, plates, buttons and gate labels on top and may be over the triangle limit. The hall is also measured only from the three start places, not from the view at the shoe stands.",
+   "fix": "Count again with the interface on (third argument true) and add the view of the gear panel. If the hall is over the limit, reduce triangles there before U1 is called done.",
+   "evidence": "Count() calls camera.Shoot(Width, Height, false); the third parameter is hud. play-playmode-2.xml: 'hall S0: 118374 triangles, 101 batches, 12 material passes, 34 particles'. SURFACE_AND_CREW.md line 428 counts 12 draw calls for the HUD inside the budget of 120. The real total with interface is unknown; I did not measure it."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode (all tests that press buttons) and Scripts/Playtest/RunBot.cs, Press()",
+   "issue": "Several U1 buttons are never pressed in any test: Get (the only button that spends Medals), Run again, To the hall, Train more, switching the Spin Ring on, opening settings, language, crew size, Less motion and Calm camera. Tests and the automatic player send the command straight to the session or change the setting directly. A dead or covered button would still give a green run.",
+   "fix": "Add one PlayMode test that presses each of these buttons with UiProbe.Click and checks the result. Let RunBot press the real buttons too, as plan 9.3 says ('presses the stick and the buttons').",
+   "evidence": "The only UiProbe.Click and Tap targets are TryAgain, Resume, Pause, GiveUp, Speedo and the locked SpinRing. RunBot lines 120 to 238 use Press(UiCommand...), which calls _session.Command. From reading GearPanel, SettingsPanel, ResultPanel, GameUi.Send and RunSession.Connect the buttons look correctly wired, so this is missing proof, not a known fault."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/SaveTests.cs (V16) and Scripts/Gameplay/ProgressService.cs",
+   "issue": "The save row of plan 1.2 promises a 10 s autosave, one write per bank or purchase, and a backup file. No game test covers any of these, nor the write when the app is paused or closed. V16 is named 'leave Play Mode, load', but it calls FlushAsync itself and loads the scene again in the same process. So it would still pass if the game never saved on its own.",
+   "fix": "Add tests that do not call FlushAsync: wait 10 s of play and read the file; bank once and check that Writes rises by one; call the pause and quit paths and read the file; damage the main file and check that ProgressService loads the backup. Do one real quit and restart of Play Mode by hand.",
+   "evidence": "A search for 'Writes' and 'Autosave' in Assets/Game/Tests finds no use of either. SaveTests.EverythingEarnedIsThereAgain calls Session.Progress.FlushAsync() and then Open(); RunBot.Reload does the same. Backup recovery is tested only in the shared core (SaveManagerTests, passed)."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/WorldFixture.cs line 46; Scripts/Gameplay/RunSession.cs line 272",
+   "issue": "Nothing shows how the game moves at a normal, uneven frame rate. Every PlayMode test, the automatic play and all captures run at exactly 60 pictures a second with one game step per picture. The code that smooths movement between two steps, and pictures with no step or several steps, are never exercised. That is what the owner sees when he presses Play.",
+   "fix": "Add a run at 30 and at about 45 pictures a second, without Manual, and check that Tavi, crew and camera move evenly and that no step or jump press is lost. Also press Play once in the Editor and watch it for a minute.",
+   "evidence": "WorldFixture and CaptureTour set Time.captureFramerate = 60. In RunSession the share between two steps is fixed at 1 while Manual is set. SessionTests.PictureOnlyJumpsAtACut checks single steps, not pictures between steps. No test sets another frame rate."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1; Scripts/Playtest/CaptureTour.cs",
+   "issue": "The captures for the owner show no picture in Vietnamese and none of the pause panel, settings panel, 3-2-1 count, opened spark line or Spin Ring note. The stick always stands in the middle, because the automatic player goes past the touch controls.",
+   "fix": "Add six stills to the tour: hall and bank panel in Vietnamese, pause, settings, 3-2-1, and the locked Spin Ring note.",
+   "evidence": "The file list of u1 and u1/play has no such picture. A search of Scripts/Playtest finds no SetLanguage. The position and text tests do run in both languages and pass."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/kick-12-default-picture.jpg and kick-24-default-picture.jpg; measures.csv",
+   "issue": "The snow stills given to the owner do not show 'more snow at each step of speed'. In these single pictures 24 m/s changes less of the picture than 12 m/s, and with the soft snow it falls at every step of speed. The V13 test does pass, because it averages four start places.",
+   "fix": "Take the still at a start place that is typical of the average, or show two pictures for each speed, and tell the owner that single steps differ.",
+   "evidence": "measures.csv, default snow: 66,909, 108,123 and 94,445 changed pixels at 6, 12 and 24 m/s; soft snow: 42,567, 39,689 and 29,986. V13 output in the XML: 61,213, 91,919 and 105,587."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Data/snow-tiers.json line 3; Tests/PlayMode/SnowWorldTests.cs line 157 (V13)",
+   "issue": "V13 in the plan says the snow pool is never above 88 pieces. The game has 128 + 24 = 152, and the test allows up to 300, so this part of V13 is not met and not checked. The format document still says 64 and 24.",
+   "fix": "Confirm 152 as the new number with the coordinator, correct plan line 814 and DevTools/formats.md line 217, and let the test check that number.",
+   "evidence": "snow-tiers.json has 'pool': 128. SnowTests.PoolsHaveTheirSize expects 128 and 24. SnowWorldTests asserts LessThanOrEqualTo(300). formats.md line 217 says 64, 24. I found no written reason for the change; the approved strong snow may be it."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/CaptureTourTests.cs lines 49 to 50",
+   "issue": "The capture test passes when the tour ends without an error and with at least one picture. A lost still, or a measure outside the plan, does not fail it; a miss is only written to the log.",
+   "fix": "Check the expected number of pictures (now 134) and report the list of misses in the test output, so that a new miss is noticed.",
+   "evidence": "The assertions are 'fault is null or empty' and 'count greater than 0'. This run had one miss: zone1-run-up has a snow share of 0.558 where plan 9.4 allows 0.35 to 0.55."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Playtest/RunBot.cs, LastRun, 'yard-stop'",
+   "issue": "The still 'yard-stop' does not show what its name says. It was triggered by a landing 5.71 m from Tavi, not by the ring that was aimed at him and that he then left. No still shows the aimed ring around Tavi in the last run.",
+   "fix": "Trigger the picture on the aimed stomp only, just after the ring has locked around Tavi.",
+   "evidence": "timeline.json: picture yard-stop at 174.42 s; landing at 174.92 s, 5.71 m from the boot; the next landing, which he ran out of, at 177.32 s and 8.03 m. The trigger is only LandsWithin(0.5) beyond m 39."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/SlideTests.cs, Corners(); Tests/Domain/MotorTrial.cs, RoundObstacles() (V8)",
+   "issue": "V8 asks for every fixed obstacle in the hall and zone 1. Both tests leave out the zone board, the head-start gate, the trail kiosk and the dynamo, although these block the runner. Of Gate 1 and each fence only one side is tried.",
+   "fix": "Add the four props from the blockers list of hall.json and the missing posts and fence ends to both lists.",
+   "evidence": "hall.json line 10 lists blockers for zone-board and head-start-gate, among others. Corners() has five stands, three bays, one post of Gate 1, both Go gate posts and one end of fences A and B. A comment there says that a separate audit compares all walls with all obstacles, so the shapes are covered but not the sliding."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/KeyFloorWorldTests.cs (V17)",
+   "issue": "V17 judges the colours of the key tops by the median over many keys, with the crew switched off, and the check of the pressed key leaves out the plaza. A few keys with a wrong colour would not be noticed.",
+   "fix": "Also report the worst key of each area, and add the plaza to the pressed-key check.",
+   "evidence": "From reading the test. The stills of all four floors look right by eye, so this is about how strict the test is and not about a fault that can be seen."
+  }
+ ]
+}

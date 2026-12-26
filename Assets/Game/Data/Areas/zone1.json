@@ -1,0 +1,11 @@
+{ "schema": "speedrunner.area/1", "id": "zone1", "originZ": 31, "length": 180, "keyFactor": 2, "palette": "zone1", "basinDepth": 5, "returnTime": 1.5,
+  "islands": [
+    { "id": 1, "m": [0, 30], "u": 0, "width": 10, "rows": "TABABABABABABT", "tall": [3, 3], "returnKey": [24, 0], "earlyReturn": [4, 0], "hook": true, "landing": "plain", "takeoff": "amber" },
+    { "id": 2, "m": [32, 58], "u": 0, "width": 8, "rows": "TBABABABABAT", "tall": [3, 3], "returnKey": [52, 0], "earlyReturn": [36, 0], "hook": true, "landing": "chevron", "takeoff": "lip" },
+    { "id": 3, "m": [60.2, 88.2], "u": 1.5, "width": 8, "rows": "TBABABABABAAT", "tall": [3, 3], "returnKey": [82.2, 0.5], "earlyReturn": [64.2, -1], "hook": true, "landing": "chevron", "takeoff": "lip" },
+    { "id": 4, "m": [90.7, 116.7], "u": -1.5, "width": 6, "rows": "TBABABABABAT", "tall": [3, 3], "returnKey": [110.7, 0], "earlyReturn": [94.7, 0], "hook": true, "landing": "chevron", "takeoff": "lip" },
+    { "id": 5, "m": [119.5, 147], "u": 1, "width": 8, "rows": "TBABABABABAAT", "tall": [2.5, 3], "returnKey": [141, 0], "earlyReturn": [123, 1], "hook": true, "landing": "chevron", "takeoff": "lip" },
+    { "id": 6, "m": [150, 180], "u": 0, "width": 10, "rows": "TABABABABABABT", "tall": [3, 3], "returnKey": [154, 0], "earlyReturn": [154, 0], "hook": false, "landing": "chevron", "takeoff": "plain" } ],
+  "light": { "height": 35, "turn": 128, "sky": "#74DAF3" },
+  "crew": { "laneOffset": [3.5, 3, 3, 2, 3, 3.5], "readM": [29, 57, 87.2, 115.7, 146], "entryM": [24, 52, 82.2, 110.7, 141], "lipPause": 1,
+    "firstVisit": { "visits": 2, "cast": ["Altie", "Enta", "Uppa", "Eski", "Tabbo"], "front": "Altie", "frontM": 4.5, "frontLeavesAt": 12, "waiter": "Tabbo", "waiterAt": [40, -3], "waiterLeavesAt": 8, "fallGap": 2 } } }

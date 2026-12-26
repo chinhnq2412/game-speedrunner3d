@@ -1,0 +1,10 @@
+{
+  "schema": "speedrunner.vfx/1",
+  "columns": 4,
+  "rows": 4,
+  "cellPixels": 128,
+  "gutterPixels": 4,
+  "count": 16,
+  "name": ["puff-a", "puff-b", "puff-c", "puff-thin", "pop", "crumbs", "flake", "ribbon", "spark", "spark-small", "glow", "ring", "blob", "arc", "streak", "solid"],
+  "tint": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+}

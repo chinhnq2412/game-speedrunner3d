@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6d45dfa4d6e1411587cfc6bbf50e7f7, type: 3}
+  m_Name: SR_KitTuning
+  m_EditorClassIdentifier: GameFactory.GameKit.Runtime::GameFactory.GameKit.Runtime.KitTuning
+  _movement:
+    Gravity: 25
+    JumpSpeed: 10
+    RunSpeed: 6
+    Radius: 0.4
+    Height: 1.7
+    StepHeight: 0.3
+    JumpCutSpeed: 4
+    EarliestJumpCut: 0.06
+    GroundAcceleration: 60
+    GroundDeceleration: 80
+    AirAcceleration: 30
+    TerminalFallSpeed: 20
+    CoyoteTime: 0.12
+    JumpBuffer: 0.15
+    SlopeLimitDegrees: 50
+    SkinWidth: 0.03
+    SimulationStep: 0.016666668
+    TurnSpeedDegrees: 720
+    GroundProbeDistance: 0.05
+  _camera:
+    Back: 6.5
+    Up: 3.4
+    AimAhead: 5.5
+    VerticalFov: 50
+    HorizontalSmoothing: 0.12
+    VerticalSmoothing: 0.2
+    YawSpeedLimit: 90
+    YawEase: 0.35
+    MinimumDistance: 3
+    VerticalBand: 2.2
+    BlockRadius: 0.3
+    PullInTime: 0.1
+    PullOutTime: 0.4
+    NearClip: 0.3
+    FarClip: 260
+  _input:
+    ReferenceWidth: 1920
+    ReferenceHeight: 1080
+    StickZoneFraction: 0.45
+    StickBaseDiameter: 304
+    StickKnobDiameter: 136
+    StickTravel: 120
+    StickDeadZone: 0.15
+    StickFullAt: 0.85
+    StickRestX: 264
+    StickRestY: 248
+    StickRestOpacity: 0.6
+    StickBaseInset: 152
+    StickReturnTime: 0.15
+    JumpDiameter: 236
+    JumpZoneSize: 360
+    JumpCentreFromRight: 230
+    JumpCentreFromBottom: 228
+    JumpPressedScale: 0.94
+    PauseDiameter: 124
+    PauseHitSize: 0
+    PauseLeft: 48
+    PauseTop: 42
+  _respawn:
+    FadeOutStart: 0.25
+    Placement: 0.4
+    FadeInEnd: 0.6
+    ControlBack: 0.85
+    Budget: 1
+    RedEdgeTime: 0.4
+    BannerTime: 0.6
+    FloorMargin: 8
+    CelebrateTime: 1.2
+    CheckpointRadius: 1.2
+    CheckpointHeight: 2
+  _feedback:
+    HardLandingHeight: 2
+    SoftLandingVolume: 0.6
+    LandOverlayTime: 0.2
+    JumpStartTime: 0.15
+    MoveClipSpeed: 0.5
+    WalkSpeedFraction: 0.6
+    ClipFade: 0.08
+    EffectVoices: 8
+    EffectLifetime: 1.5
+    GroundMarkMaxDistance: 8
+    GroundMarkNearRadius: 0.35
+    GroundMarkFarRadius: 0.2
+    GroundMarkFarHeight: 4
+    GroundMarkNearOpacity: 0.45
+    GroundMarkFarOpacity: 0.25
+    GroundMarkLift: 0.02
+  _look:
+    YawLimitDegrees: 60
+    ReturnDelay: 1.5
+    ReturnTime: 0.35
+    DegreesPerReferencePixel: 0.15
+    StickDegreesPerSecond: 150
+    DegreesPerMousePixel: 0.25

@@ -1,0 +1,37 @@
+{
+  "name": "SpeedRunner.Tests.PlayMode",
+  "rootNamespace": "SpeedRunner.Tests.PlayMode",
+  "references": [
+    "SpeedRunner.Contracts",
+    "SpeedRunner.Domain",
+    "SpeedRunner.Keys",
+    "SpeedRunner.Floor",
+    "SpeedRunner.UI",
+    "SpeedRunner.Gameplay",
+    "SpeedRunner.Playtest",
+    "SpeedRunner.Tests.Shared",
+    "GameFactory.Core.Runtime",
+    "GameFactory.Core.Unity",
+    "GameFactory.Core.Unity.UI",
+    "GameFactory.GameKit.Domain",
+    "GameFactory.GameKit.Runtime",
+    "GameFactory.GameKit.UI",
+    "GameFactory.GameKit.Playtest",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "UnityEngine.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

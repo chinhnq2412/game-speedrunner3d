@@ -1,0 +1,37 @@
+{
+  "name": "SpeedRunner.Editor",
+  "rootNamespace": "SpeedRunner.EditorTools",
+  "references": [
+    "SpeedRunner.Contracts",
+    "SpeedRunner.Domain",
+    "SpeedRunner.Keys",
+    "SpeedRunner.Floor",
+    "SpeedRunner.UI",
+    "SpeedRunner.Gameplay",
+    "SpeedRunner.Playtest",
+    "SpeedRunner.EditorArt",
+    "GameFactory.Core.Runtime",
+    "GameFactory.Core.Unity",
+    "GameFactory.Core.Unity.UI",
+    "GameFactory.GameKit.Domain",
+    "GameFactory.GameKit.Runtime",
+    "GameFactory.GameKit.UI",
+    "GameFactory.GameKit.Playtest",
+    "GameFactory.GameKit.Editor",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

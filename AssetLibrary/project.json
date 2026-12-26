@@ -1,0 +1,8 @@
+{
+  "schema": "gamefactory.asset-project/1",
+  "project": "SpeedRunner3D",
+  "stage": "development",
+  "product_name": "Speed Runner",
+  "application_id": "com.gamefactory.dev.speedrunner3d",
+  "evidence_folder": "speed-runner-unity"
+}

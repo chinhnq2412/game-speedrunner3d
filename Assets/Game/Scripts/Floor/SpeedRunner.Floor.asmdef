@@ -1,0 +1,17 @@
+{
+  "name": "SpeedRunner.Floor",
+  "rootNamespace": "SpeedRunner.Floor",
+  "references": [
+    "SpeedRunner.Contracts",
+    "SpeedRunner.Keys"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

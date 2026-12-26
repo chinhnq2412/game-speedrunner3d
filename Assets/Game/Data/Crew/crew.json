@@ -1,0 +1,28 @@
+{
+  "schema": "speedrunner.crew/1",
+  "crew": [
+    {"name": "Bax", "pair": 0, "offset": -1, "pause": [1.3, 1.8, 2.4], "line": 1.0, "mistakes": [1, 1, 1], "slips": ["edge", "stare", "stay"], "waitPastLine": 3, "height": 1.6, "jacket": "#A9B4D0", "shortHop": true, "waitsUp": false, "banksInDoubt": true, "otherLane": false, "alwaysCheers": false},
+    {"name": "Tabbo", "pair": 0, "offset": -1, "pause": [0.65, 1.6, 1.2], "line": 0.98, "mistakes": [5, 4, 4], "slips": ["lip", "stare", "stay"], "waitPastLine": 5, "height": 1.47, "jacket": "#FFF4DE", "shortHop": false, "waitsUp": false, "banksInDoubt": false, "otherLane": false, "alwaysCheers": false},
+    {"name": "Enta", "pair": 1, "offset": 0, "pause": [0.9, 1.4, 1.7], "line": 1.0, "mistakes": [1, 1, 1], "slips": ["lip", "stare", "stay"], "waitPastLine": 5, "height": 1.6, "jacket": "#7BE3B4", "shortHop": false, "waitsUp": true, "banksInDoubt": true, "otherLane": false, "alwaysCheers": false},
+    {"name": "Tilda", "pair": 1, "offset": 0, "pause": [0.8, 1.5, 1.4], "line": 0.96, "mistakes": [2, 2, 2], "slips": ["edge", "close", "late"], "waitPastLine": 5, "height": 1.8, "jacket": "#A9CFFF", "shortHop": true, "waitsUp": true, "banksInDoubt": false, "otherLane": false, "alwaysCheers": false},
+    {"name": "Uppa", "pair": 2, "offset": 1, "pause": [1.2, 1.6, 2.2], "line": 0.99, "mistakes": [2, 2, 2], "slips": ["lip", "stare", "late"], "waitPastLine": 6, "height": 1.47, "jacket": "#B9A6FF", "shortHop": false, "waitsUp": false, "banksInDoubt": false, "otherLane": false, "alwaysCheers": true},
+    {"name": "Altie", "pair": 2, "offset": 1, "pause": [1.0, 1.4, 1.9], "line": 0.97, "mistakes": [2, 2, 3], "slips": ["early", "close", "late"], "waitPastLine": 7, "height": 1.68, "jacket": "#3FC59A", "shortHop": false, "waitsUp": false, "banksInDoubt": false, "otherLane": true, "alwaysCheers": false},
+    {"name": "Eski", "pair": 3, "offset": 2, "pause": [1.0, 1.2, 1.9], "line": 1.0, "mistakes": [4, 3, 3], "slips": ["early", "close", "early"], "waitPastLine": 8, "height": 1.68, "jacket": "#BDEFFA", "shortHop": false, "waitsUp": false, "banksInDoubt": false, "otherLane": false, "alwaysCheers": false},
+    {"name": "Asti", "pair": 3, "offset": 3, "pause": [0.9, 1.3, 1.7], "line": 1.0, "mistakes": [1, 1, 1], "slips": ["edge", "close", "late"], "waitPastLine": 6, "height": 1.38, "jacket": "#17163F", "shortHop": false, "waitsUp": false, "banksInDoubt": false, "otherLane": false, "alwaysCheers": false}
+  ],
+  "forms": [
+    { "name": "sharp", "pause": 0.2, "lockWait": 0.52, "letOnePass": 0 },
+    { "name": "steady", "pause": 1, "lockWait": 1, "letOnePass": 0.35 },
+    { "name": "slow", "pause": 1.6, "lockWait": 1.36, "letOnePass": 0.6 }
+  ],
+  "zones": [
+    { "zone": 1, "first": [2, 3], "second": [4, 5] },
+    { "zone": 2, "first": [2], "second": [3, 4] },
+    { "zone": 3, "first": [2], "second": [3] }
+  ],
+  "cards": 10,
+  "mostFailures": 2,
+  "mostOut": 3,
+  "longestSitOut": 2,
+  "longerWaitWeight": 2
+}

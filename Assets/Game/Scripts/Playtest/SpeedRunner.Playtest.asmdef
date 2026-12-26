@@ -1,0 +1,28 @@
+{
+  "name": "SpeedRunner.Playtest",
+  "rootNamespace": "SpeedRunner.Playtest",
+  "references": [
+    "SpeedRunner.Contracts",
+    "SpeedRunner.Domain",
+    "SpeedRunner.Floor",
+    "SpeedRunner.UI",
+    "GameFactory.Core.Runtime",
+    "GameFactory.Core.Unity",
+    "GameFactory.GameKit.Domain",
+    "GameFactory.GameKit.Runtime",
+    "Unity.InputSystem",
+    "SpeedRunner.Gameplay",
+    "GameFactory.GameKit.Playtest"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

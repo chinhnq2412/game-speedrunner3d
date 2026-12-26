@@ -1,0 +1,41 @@
+{
+  "summary": "Independent read-only review of SR-10 part 1 (rules and data of zone 2), by a reviewer that did not write the code. Verdict: changes requested, no blocker. It read the difference to the backup taken before SR-10; it could not run the checks itself. Every finding of part 1 was repaired or answered afterwards by the author, and the whole suite ran again. The repairs themselves have not been seen by a second pair of eyes yet; the review of part 2 has to include them. Nothing has run in Unity.",
+  "files": [
+    "Assets/Game/Scripts/Domain/CrewBrain.Yard.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Walk.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Room.cs",
+    "Assets/Game/Scripts/Domain/CrewDirector.cs",
+    "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+    "Assets/Game/Scripts/Domain/CourseMap.cs",
+    "Assets/Game/Scripts/Domain/RunRules.cs",
+    "Assets/Game/Scripts/Keys/AreaSpace.cs",
+    "Assets/Game/Tests/Domain",
+    "Assets/Game/Tests/PlayMode/RoadDataTests.cs",
+    "Assets/Game/Tests/PlayMode/RequiredDataTests.cs"
+  ],
+  "findings": [
+    {"id": 1, "severity": "major", "what": "RoadDataTests opened zone 2 but not the shut gate, so the play mode test had to fail from zone 3 on.", "answer": "Repaired: the test sets go.shutFrom to 0 as well. It runs for the first time in part 2."},
+    {"id": 2, "severity": "major", "what": "On plaza 2 a runner that had not chosen yet became a fan of a banking Tavi and never took its prize; the test did not notice.", "answer": "Repaired: a fan in front of a shut gate takes the prize at once. F10_TheSecondPlazaIsTheEnd now asks that nobody who has been there for 8 s is without a choice."},
+    {"id": 3, "severity": "minor to major", "what": "The card test had one limit for boxes B, C and D together.", "answer": "Repaired: box B has its own limits again (more than 200 hits, at most 12 cards without a ring in 1,000 runs; measured 347 and 1). C and D have a limit of their own (measured 59 hits, 34 without a ring)."},
+    {"id": 4, "severity": "minor", "what": "The limit for runners held back behind fence B had no reason beside it.", "answer": "Repaired: the measured number stands in the comment (22 of 1,000, limit 32)."},
+    {"id": 5, "severity": "minor", "what": "In box A nobody kept 5 m from a ring that Klonk aims at a Tavi who stays there, and no test looked at it.", "answer": "Repaired, with the new test NobodyIsNearARingInBoxA at four levels."},
+    {"id": 6, "severity": "minor", "what": "The inner row of waiting places on the plazas is at u -5.4; plaza.json says -5.5 to -7.5.", "answer": "Kept, with the reason in the code: at -5.5 two runners in neighbouring places stand 1.47 m apart, and the rule is 1.5 m. The outer row cannot move out, because a runner keeps 0.95 m from the edge."},
+    {"id": 7, "severity": "minor", "what": "A comment said a runner knows a ring that locked before it came into the box; it did not.", "answer": "Repaired: the runner remembers in which boxes a ring has locked."},
+    {"id": 8, "severity": "minor", "what": "The party on plaza 2 had no test, and a required field would forbid the value 0 that SR-11 needs.", "answer": "Repaired. The new test found that all cheers were used up before the first fan arrived; that is repaired too. F9_NobodyStandsTooLong still leaves out zone 2, as before SR-10."},
+    {"id": 9, "severity": "minor", "what": "Comments and style.", "answer": "Repaired."}
+  ],
+  "foundByTheAuthorAfterwards": [
+    "At level 12 a runner between Tavi and the edge of the yard stopped just inside his way and stood there for up to 3.8 s. Repaired, with the new test NobodyStopsBetweenTaviAndTheEdgeOfTheYard. Runs with somebody in his way behind fence B at level 12: 60 of 400 before, 31 after.",
+    "In run 640 a runner on its way to the mouth was held up by Tavi's way and stood 4.4 m from a landing ring instead of 5 m. Repaired: it goes on out of the ring first."
+  ],
+  "proof": "Command-line checks of the final code: DevTools/compile.sh, DevTools/domain_tests.sh in both float modes with 1,000 seeded runs, DevTools/check_layout.py. The counts are in WA_HANDOFF.md after the hand-in.",
+  "forPart2": [
+    "FloorLab.cs:131, LabCapture.cs:113 and 314-316, FloorLabBuilder.cs:182: open the shut gate for the lab, or the picture of zone 3 has no keys.",
+    "HudPresenter.cs:59-63, 95, 149-155 and ResultPanel.cs:193-194: no invitation to zone 3, and the text for the end of this build on plaza 2.",
+    "AreaStreamer.cs:108-111, 135-141: the light of zone 3 must not fade in before the shut gate.",
+    "WorldBuilder.cs:48, WorldColliders.cs:78 and 166-183, WorldScenery.cs:113-125 and 314-337: plaza 2, fences C and D, the walls beside the arch, the shut gate.",
+    "AuditWorld.cs:219-223 and 257-267, Audit.cs:231: checks that skip silently now, and one that nothing stands behind the shut gate.",
+    "RunBot.cs:226-231, RunPilot.cs:94-97, CaptureTour.cs:217 and 357-362, WorldStage.cs:344-359: play and pictures up to plaza 2.",
+    "CrewWorldTests.cs:34, 116, 119 and WholeRunTests.cs:56, 65: they still expect the closed fence."
+  ]
+}

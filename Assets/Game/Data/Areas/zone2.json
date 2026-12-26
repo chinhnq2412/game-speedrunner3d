@@ -1,0 +1,8 @@
+{ "schema": "speedrunner.area/1", "id": "zone2", "originZ": 235, "length": 110, "width": 26, "closedAt": 0, "keyFactor": 2, "palette": "zone2", "threshold": 1, "firstRowM": 2,
+  "rows": "ABABABABAABABABABABABAABABABABABABABBABABABABABABBABAB",
+  "boxes": [ { "id": "A", "line": 6, "spot": [18, 0], "fence": 24, "mouth": [-5, 5] }, { "id": "B", "line": 32, "spot": [44, 4], "fence": 50, "mouth": [-1, 9] },
+             { "id": "C", "line": 58, "spot": [70, -4], "fence": 76, "mouth": [-9, 1] }, { "id": "D", "line": 84, "spot": [96, 0], "fence": 102, "mouth": [-5, 5] } ],
+  "practice": [12, -7], "fence": { "height": 2.6, "thickness": 0.8 },
+  "klonk": { "demoLock": 0.3, "demoLand": 1.2, "demoFree": 3.0, "walk": 1.5, "walkSpeed": 6.8, "follow": 0.35, "lockTime": 0.9, "stuck": 1.8, "springBack": 1.4, "ring": 3.0, "bootRadius": 0.8, "clampU": 11.5, "height": 6, "keepFromArch": 4, "ringFromArch": 5 },
+  "light": { "height": 65, "turn": 124, "sky": "#59D3AC" },
+  "crew": { "entryM": [27, 53, 79, 105], "besideU": [6, 7], "keepFromRing": 5, "waitPastLine": [3, 8] } }

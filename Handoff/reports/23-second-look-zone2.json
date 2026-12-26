@@ -1,0 +1,127 @@
+{
+  "summary": "Second independent read-only review of SR-10 part 2, by a reviewer that did not write it, after the scene was built in Unity: the difference against the backup, the answers in report 22, the pictures in artifacts/speed-runner-unity/u2 and the first PlayMode run (166 of 168). Verdict: changes requested, one blocker. No defect in the rules of the yard, plaza 2, the shut gate or the automatic player. All answers in report 22 were confirmed in the code. The author repaired six findings and left two open with a reason.",
+  "files": [
+    "Assets/Game/Scripts/Keys/KeyLod.cs",
+    "Assets/Game/Scripts/Keys/KeyLooks.cs",
+    "Assets/Game/Scripts/Keys/KeyMap.cs",
+    "Assets/Game/Scripts/Keys/AreaSpace.cs",
+    "Assets/Game/Scripts/Floor/FloorPlan.cs",
+    "Assets/Game/Scripts/Floor/KeyMeshBuilder.cs",
+    "Assets/Game/Scripts/Floor/SnowCrown.cs",
+    "Assets/Game/Scripts/Floor/SnowKick.cs",
+    "Assets/Game/Scripts/Domain/XorShift.cs",
+    "Assets/Game/Scripts/Domain/CrewDeck.cs",
+    "Assets/Game/Scripts/Gameplay/HudPresenter.cs",
+    "Assets/Game/Scripts/UI/InkOutline.cs",
+    "Assets/Game/Scripts/Playtest/RunPilot.cs",
+    "Assets/Game/Tests/PlayMode/BudgetTests.cs",
+    "Assets/Game/Tests/PlayMode/YardTests.cs",
+    "Assets/Game/Tests/Floor/FloorMeshTests.cs",
+    "Assets/Game/Tests/Floor/KeyLayoutTests.cs",
+    "Assets/Game/Tests/Floor/SnowTests.cs",
+    "ArtSource/blender/sr_backdrop.py",
+    "Assets/Game/Art/Models/prop-yard-stand.fbx",
+    "Assets/Game/Scripts/Contracts/Contracts.cs",
+    "Assets/Game/Scripts/UI/GameUi.cs",
+    "Assets/Game/Tests/PlayMode/CrewWorldTests.cs"
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "severity": "blocker",
+      "what": "The first view of the yard drew 128,126 triangles, the limit is 120,000. The test stopped there, so nothing farther into the yard was measured.",
+      "answer": "Repaired, the limit is unchanged. A count of the keys at every half metre showed that m 15 to 20 was worse than m 2. The keys of the yard now have shorter detail distances than the road: piled snow to 4.5 m as in the hall, bevels to 10 m (hall 12 m); letters and signs are the same to 60 m. The snow crown of a co-player has 448 triangles instead of 1,344, Tavi's is unchanged. The outline of a letter in the interface has 8 copies instead of 12. The peg stand has 3,020 triangles instead of 3,392 and a rounder front row. The test now measures the yard every 8 m and judges at the end. Measured in the second PlayMode run: at most 113,047 of 120,000 triangles (yard, m 10) and 107 of 120 batches (yard, m 2)."
+    },
+    {
+      "id": 2,
+      "severity": "major",
+      "what": "The step of the whole game allocated once: the full step test failed, cause not proven.",
+      "answer": "Cause found by counting bytes for every step outside Unity: 24 bytes when a co-player comes into the zone later, for a new number generator in CrewDeck.DrawLater. Before SR-10 nobody came so late. The deck now starts one generator again; the numbers it draws are the same. The full step test passed in the second PlayMode run."
+    },
+    {
+      "id": 3,
+      "severity": "minor",
+      "what": "V5 and V6 were checked in the scene for box B only.",
+      "answer": "Repaired: who stays is hit, and every landing is announced for 0.9 s with ring and tabs, in the boxes B, C and D."
+    },
+    {
+      "id": 4,
+      "severity": "minor",
+      "what": "In yard-spring-player.jpg a co-player who stands beside the ring covers part of its near edge.",
+      "answer": "Not changed. The co-player stands outside the ring at the distance of the design, and the rest of the ring and all tabs stay in sight. Drawing a mark over a body that stands in front of it would look like a fault; the other way is a rule for waiting places that knows the camera. Open point in WA_HANDOFF.md section 7."
+    },
+    {
+      "id": 5,
+      "severity": "minor",
+      "what": "The danger arrow still pointed at Klonk past the last fence, where the design calls the road safe.",
+      "answer": "Repaired: the arrow ends at the last fence. The reviewer found that the first repair also gave up the place that labels keep free around a ring, which may still lie there; now only the arrow ends (HudModel.DangerPassed, a new field in Contracts.cs). Test NoArrowPastTheLastFence looks at both."
+    },
+    {
+      "id": 6,
+      "severity": "minor",
+      "what": "The aqua arrows and the aqua bar on the floor of plaza 2 led into the shut gate.",
+      "answer": "Repaired: in front of a shut gate those thirteen keys are blank keys in the colour of the zone. New test NoKeyLeadsIntoAShutGate. With an open gate nothing changes."
+    },
+    {
+      "id": 7,
+      "severity": "minor",
+      "what": "Inherited from U1: the snow cloud around the stuck boot is almost invisible.",
+      "answer": "Not changed: it belongs to the snow the owner approved. Open point in WA_HANDOFF.md section 7."
+    },
+    {
+      "id": 8,
+      "severity": "style",
+      "what": "Five-sided heads in the peg stand, two numbers that lie over a tab or a face for a moment, one inexact comment in RunPilot.",
+      "answer": "The front row of the stand is rounder and the comment is exact. The numbers are as in U1."
+    }
+  ],
+  "criteria": {
+    "T6": "covered for all four boxes",
+    "T7": "covered for B, C and D",
+    "V4": "covered at levels 1, 4, 20 and 52",
+    "V5": "box B in full; who stays is hit in B, C and D",
+    "V6": "B, C and D",
+    "V8": "covered at levels 4 and 20"
+  },
+  "notCheckedByTheReviewer": [
+    "The repair of 13 and the last test runs.",
+    "Motion, anything on a phone, touch, and play by hand."
+  ],
+  "confirmation": {
+    "summary": "The same reviewer read the repairs. Repaired: 1, 2, 3, 5, 6. Partly: 8. Open with a reason: 4, 7. No wrong range, stale crown or empty upload in the snow crowns; the deck draws the same numbers as before; no limit was loosened. The reviewer asked for green runs before signing off.",
+    "newFindings": [
+      {
+        "id": 9,
+        "severity": "minor",
+        "what": "The repair of 5 also ended the free place for labels around a live ring between m 102 and 108.",
+        "answer": "Repaired, see 5."
+      },
+      {
+        "id": 10,
+        "severity": "minor",
+        "what": "This report and WA_HANDOFF.md called repairs proven before a run had shown it.",
+        "answer": "Now with the measured numbers of the second PlayMode run."
+      },
+      {
+        "id": 11,
+        "severity": "style",
+        "what": "The yard has not quite the detail distances of the hall; a comment in SnowTests stood above the wrong method.",
+        "answer": "Both corrected."
+      },
+      {
+        "id": 12,
+        "severity": "minor",
+        "what": "At 10 m a strip of keys gains bevels and piled snow at once; a small pop at walking speed is possible, and stills cannot show it.",
+        "answer": "Not changed. For the owner's trial."
+      },
+      {
+        "id": 13,
+        "severity": "minor",
+        "what": "CrewWorldTests.TheCrewNeverChangesTavisRun no longer proved that the compared run goes through the yard: a bank on plaza 1 would have satisfied it.",
+        "answer": "Repaired: the run has to end on plaza 2."
+      }
+    ],
+    "testsOfTheAuthor": "Four new cases of YardTests failed in the second PlayMode run because the tests put Tavi straight into a box while Klonk still trained in box A. The arrow test now waits for Klonk in box D; the landing test lets only the first landing be in box A. No limit was changed.",
+    "signOff": "After a third look the reviewer signed off under the condition that the last PlayMode run passes completely, with nothing skipped. No limit was loosened; with 13 no test proves less than before."
+  }
+}

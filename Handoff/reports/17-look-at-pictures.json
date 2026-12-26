@@ -1,0 +1,132 @@
+{
+ "verdict": "U1 looks like the approved concepts at first glance. The keyboard floor in snow is right, and I found no Blocker. I would not show it to the owner yet: ten Major points, most of them small, sit in the moments he will look at longest (the first standing picture, the bank, Klonk's hop, the knock-out).\n\nClean in every picture:\n- No pink, no wrong letter, no hole in the key meshes, no z-fighting, and no cut-off text inside the panels.\n- One key colour per zone.\n- English text is readable.\n\nNot checked:\n- **Vietnamese:** neither folder holds a picture in Vietnamese, nor one of the pause or settings panel, so I can only judge the English text.\n- **Phone:** all pictures come from the Editor. I ran no Unity and no tests.\n\nAI labels: you asked me to report missing ones. No co-player carries an AI label, and no panel says \"AI\" (\"Ran with you: Bax, Altie, Asti\"). /Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/AGENTS.md lines 35 and 36 quote the owner removing both on 2026-12-24. The repository's own AGENTS.md still asks for AI participants to be identified. I state the conflict once and do not grade it as a defect. I only saw the owner's words as quoted in that file, so please confirm them with him.",
+ "worksForTheOwner": "What he would like:\n- The floor is what he asked for: large keys lying in snow, indigo in the hall, blue in zone 1, green in the yard, one cream letter per key, readable to about 20 m.\n- A stepped key sinks, glows amber and gets a wall of snow round it. Clods and powder fly up at Tavi's feet, and at top speed a real cloud trails behind.\n- The gates, spin rings, shoe stands, medal pad and warning ring are very close to the concept pictures.\n- The AI characters have their own hats and back signs. In zone 1 and after a fall they really run, jump and wave beside Tavi, and one runs level with Tavi through the yard.\n\nWhat would disappoint him:\n- Klonk is mostly a torso and boots. The angry face, which makes the concept picture, shows for only about 0.4 s in the yard frame series.\n- Being flattened is not funny yet: Tavi disappears into the boot, then sits with the back to us.\n- Banking a medal has no joy: Tavi stands stiffly with the back to the camera, nobody cheers, and a broken ridge of snow pokes out round the pad.\n- Standing still, Tavi's scarf looks like a pink apron. That is the first picture he sees.\n- On the first screen, two signs cover the gate and the friends running behind it.\n- From a distance, the orange jump row looks like black slots.",
+ "findings": [
+  {
+   "severity": "Major",
+   "where": "Klonk's Yard: every hop, seen from the player camera",
+   "issue": "Klonk's face is out of the picture at the key moments. While he hangs over the ring only torso and boots show; when he comes down ahead of Tavi, the goal plate at the top covers his head. 0.5 s before a landing in the level 12 run he is not in the picture at all, so the ring has no owner. Only the landing beside Tavi shows the angry face. In concepts 06 and 07 the face is the picture.",
+   "fix": "First use the camera within the GDD numbers: tilt up and pull back while he is in the air near Tavi. Also hide or slide away the top goal plate while he is above the ring, and turn him to face the camera on landing. If that is not enough, show the owner these pictures and ask for a wider camera limit. Hop height and boot size stay as decided.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/yard-demo-ring.jpg (no head), yard-ring.jpg (plate over the head), yard-stop.jpg (no Klonk; timeline.json: picture at 174.42 s, boot lands at 174.92 s). series-yard-every-133ms.jpg: the full face shows in about 3 of 16 frames. Compare /Users/chinhnq/Game/AI-Game-Factory/docs/designs/speed-runner/concepts/06-yard.jpg and 07-duel.jpg."
+  },
+  {
+   "severity": "Major",
+   "where": "Knock-out in the yard and the \"Flattened!\" panel",
+   "issue": "The moment is hard to read and not funny. Tavi stands inside the boot for the first frames, the fin poking through the red leather. A thick white goal post stands in the picture, no snow bursts round Tavi, and the puffs look like grey smudges on the green keys. The spiral eyes appear for about one frame, upside down. Then Tavi sits with the back to the camera beside a headless Klonk, in front of a sign that reads \"next / sion\". Concept 11 shows a dizzy face in a ring of fresh snow.",
+   "fix": "Push Tavi out from under the boot at contact, or squash flat before the tumble. End the tumble with the face to the camera and the spiral eyes held while the panel is open. Give this hit the same snow ring as the fall. Turn the knock-out camera so that no goal post or closed-fence sign stands between or behind the two.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/series-knock-out-every-67ms.jpg frames 1 to 5 (inside the boot), 7 (face upside down), 10 to 16 (back view); play/knock-out-500ms.jpg; play/fail-panel.jpg. Compared crop by crop with concepts/11-fail.jpg."
+  },
+  {
+   "severity": "Major",
+   "where": "Plaza: snow round the medal pad while Tavi stands on it",
+   "issue": "A broken, rounded-square ridge of snow sticks out of the ground round the round pad, with loose ends and separate splinters. It does not follow the pad and looks like a torn mesh. It appears exactly at the reward moment and is gone again when the panel is up.",
+   "fix": "Give the round pad its own round snow wall that follows its radius, or switch the raised wall off for this key and use only the snow puffs.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/plaza-bank-as-10-bank.jpg (left, right and front of the pad), play/plaza-bank.jpg, play/plaza-bank-1920.jpg (splinters). Clean at rest in bank-panel-player.jpg. Concept 10 has a soft round rim."
+  },
+  {
+   "severity": "Major",
+   "where": "Plaza: banking a medal, and the \"Banked!\" panel",
+   "issue": "There is no reward feeling. Tavi stands stiffly with the back to the camera and the medal sits on top of the helmet. The medal never moves, although UI_DESIGN.md line 625 lets it rise to the panel from 200 to 700 ms. No co-player cheers or is even in view. Concept 10 shows Tavi jumping with arms up, four friends cheering, flying medals and confetti. At 1920x1080 the panel also cuts off part of the medal and pad.",
+   "fix": "Play the existing cheer pose with Tavi turned to the camera, let the medal fly to the panel, and call one or two co-players to the pad to cheer. Raise the medal clear of the helmet. Move the camera a little further left at 16:9 so that medal and pad stay free of the panel. Confetti would be a later extra if the plan has no room.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/series-bank-every-133ms.jpg frames 5 to 12 (medal and Tavi do not move), play/bank-panel.jpg, play/bank-panel-1920.jpg. measures.csv: 1 co-player seen in bank-panel. Concept: /Users/chinhnq/Game/AI-Game-Factory/docs/designs/speed-runner/concepts/10-bank.jpg."
+  },
+  {
+   "severity": "Major",
+   "where": "Plaza: co-players behind the light column over the medal pad",
+   "issue": "Co-players seen through the amber light column turn brown from head to foot: navy hats, dark jackets and boots lose their colours and look like wood. Fence posts and indigo keys behind it turn brown too. The column's straight side edges are also visible. The companions stop beside this pad, so the owner will see it.",
+   "fix": "Draw the column so that it only adds light and does not tint dark colours. Make it fainter and fade its side edges, or let it start above head height.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/plaza-arch-1920.jpg (two brown figures behind the medal) and play/plaza-bank-1920.jpg (one brown figure right beside a correctly coloured one). Concept 10 has no column."
+  },
+  {
+   "severity": "Major",
+   "where": "Keys that carry a picture, seen from about 15 m and farther (first amber jump row, aqua landing row, hall arrows)",
+   "issue": "The pictures break into blocks in the distance. The amber jump row becomes orange frames with black slots, which look like holes in the floor. The aqua chevrons of the next island become aqua frames, and the farthest hall arrow becomes a broken white bar. The first jump row is in view during the whole run-up, so this is seen on every run.",
+   "fix": "Fade the picture out, or swap it for a simple bold shape, before it falls apart. I suspect the small mip levels of the picture atlas at a flat viewing angle, but I have not checked the shader. The cream letters already fade cleanly, so the same treatment could work.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/kick-06-default-player.jpg (five black slots), pressed-50ms.jpg top right, play/arrival.jpg, hall-s0-as-15-crew-training.jpg near x 1990 y 730 (white bar), play/hall-s0.jpg just under START GATE."
+  },
+  {
+   "severity": "Major",
+   "where": "Tavi standing still (first screen, bank, gear, fence)",
+   "issue": "At rest the two scarf tails hang as one flat pink sheet down to the knees, with the backpack poking through. From behind it reads as an apron or a dress. This is the first picture the owner sees. While running it looks right.",
+   "fix": "In the idle pose spread the two tails into a narrow V as in concept 03, with a gap that shows the jacket. Make them shorter or curved, and lay them over the pack instead of through it.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/hall-s0-player.jpg, floor-hall-still-picture.jpg, fall-return-player.jpg, bank-panel-player.jpg, set beside the same crop of /Users/chinhnq/Game/AI-Game-Factory/docs/designs/speed-runner/concepts/03-hub.jpg."
+  },
+  {
+   "severity": "Major",
+   "where": "Opening screen of the hall, with the HUD",
+   "issue": "The speed plate (\"You 22 km/h / Needed 23 km/h\") and the START GATE plate fill the gate opening. They hide the blue start of zone 1 and the co-players running there. The zone name is also shown twice. The measure counts 8 co-players, but a viewer sees about 3, all small and far away. Concept 03 has friends large in the foreground.",
+   "fix": "Put the speed comparison into the top plate or below the gate, and show START GATE only when Tavi comes near. Start one or two co-players within 6 to 8 m of Tavi, with one waving. Count the crew in the measure with the HUD drawn.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/hall-s0.jpg and hall-s0-1920.jpg against u1/hall-s0-player.jpg and concepts/03-hub.jpg. measures.csv: hall-s0-player crewSeen 8."
+  },
+  {
+   "severity": "Major",
+   "where": "Co-players near Tavi in the yard, on the plaza and late in zone 1",
+   "issue": "There are too few friends close by in the places meant to feel full: 2 in the yard, 1 at the stopped ring, 1 at the plaza arch and pad, 0 at the fence panel. Some of those are cut by the picture edge or lie under a button. Concepts 06 and 09 show four to five round Tavi. One series in zone 1 runs almost to its end without anyone near.",
+   "fix": "Keep at least two companions between about 4 and 12 m ahead or to the side in the yard and on the plaza, inside the middle of the picture and clear of the stick and JUMP. Send one of them into the ring area so that he visibly dodges Klonk too.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/measures.csv (crewSeen); play/yard-ring.jpg (one cut off at the right edge), play/yard-stop.jpg (one under the stick), play/plaza-choice.jpg (one under JUMP), play/series-run-later-every-50ms.jpg. Concepts 06-yard.jpg and 09-choice.jpg."
+  },
+  {
+   "severity": "Major",
+   "where": "Closed fence at the end of the yard: prize text",
+   "issue": "The HUD promises \"+3\" all through the yard and the progress bar reaches the end. Then the panel says \"Banked! +1 medal\" with no explanation. The plan does say that the closed fence pays the last prize, but the player reads it as being cheated of two medals.",
+   "fix": "Add one line to the panel, in both languages, saying that the way ends here in this version and that the last safe prize is paid. Or do not show +3 in the yard while the fence is closed.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/closed-fence.jpg (+3 in the top plate) followed by play/fence-panel.jpg (+1 medal)."
+  },
+  {
+   "severity": "Minor",
+   "where": "Evidence for Vietnamese, pause and settings",
+   "issue": "No picture shows the game in Vietnamese, and none shows the pause or settings panel. Vietnamese strings are longer, so cut-off or wrapped labels cannot be ruled out from these folders.",
+   "fix": "Before showing the owner, capture in Vietnamese at 2400x1080 and 1920x1080: hall, gate, plaza, bank panel, fail panel, gear panel, closed-fence sign, pause and settings.",
+   "evidence": "I went through every picture in /Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/ and u1/play/; all text in them is English. The strings themselves exist in both languages in projects/SpeedRunner3D/Assets/Game/Data/Text/text.json."
+  },
+  {
+   "severity": "Minor",
+   "where": "Co-players fading out close to the camera",
+   "issue": "A co-player passing the camera is drawn with a coarse dot pattern, large and in the foreground. It looks like a broken texture, not a soft fade.",
+   "fix": "Fade over a shorter distance so the pattern shows for only a few frames, use a finer pattern, or steer companions out of the strip between camera and Tavi.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/closed-fence-player.jpg bottom left; play/series-jump-every-50ms.jpg frames 5 to 10; play/series-fall-every-100ms.jpg frame 12."
+  },
+  {
+   "severity": "Minor",
+   "where": "Fall between the islands, and long shadow edges elsewhere",
+   "issue": "Shadow edges are saw-toothed: island shadows in the basin, the deck edge in zone 1, the nearest trees and the rail in the hall. At one island corner the snow cap stands off the deck like a thin plank with a dark slit. The fall itself reads well, with a snow ring and a mound, but it is small between large flat indigo walls.",
+   "fix": "Raise the shadow resolution or softness near the camera and adjust the bias. Seat the snow cap on the deck edge. Move the fall camera nearer and make the snow burst bigger, as in concept 11.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/fall-player.jpg, play/series-fall-every-100ms.jpg frames 1 to 6, kick-24-default-picture.jpg (tree at the left, deck edge at the right), arrival-player.jpg."
+  },
+  {
+   "severity": "Minor",
+   "where": "Co-players in the spin rings of the hall",
+   "issue": "Both runners hold exactly the same pose, legs together and off the slats, so they seem to float in step. Almost no snow flies in their rings, and the aqua light strip on the plinths is missing. In concept 15 both rings throw a big spray and the strips glow.",
+   "fix": "Give each runner its own stride offset, set the feet on the ring floor, add a cheap snow spray while a ring turns, and add the aqua strip to the plinth.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/hall-s0-as-15-crew-training.jpg beside /Users/chinhnq/Game/AI-Game-Factory/docs/designs/speed-runner/concepts/15-crew-training.jpg, same crop."
+  },
+  {
+   "severity": "Minor",
+   "where": "Closed-fence sign seen from inside the yard",
+   "issue": "\"Opens in the next version\" is crossed by the goal post and net from almost everywhere in the yard, so letters are missing. It is clear only when Tavi stands at the fence.",
+   "fix": "Hang the sign above the net line or move the posts apart. From far away the padlock alone would do.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/yard-stop-player.jpg, floor-zone2-still-picture.jpg and floor-zone2-fast-player.jpg; clear in play/closed-fence.jpg."
+  },
+  {
+   "severity": "Minor",
+   "where": "Edge rows of the zone 1 islands",
+   "issue": "The first and last rows carry no letter by design. From the player camera the cream lip that should explain the last row lies on its far side and can hardly be seen, so the row looks like keys someone forgot to letter. The owner asked for a letter on every ordinary key and may ask about it.",
+   "fix": "No change without the owner. Tell him about it when showing the build. If he dislikes it, make the lip bar visible on the top face, as the design describes it.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/floor-plaza-still-picture.jpg (blue row in front), floor-zone1-still-player.jpg, fall-return-player.jpg. LEVEL_DESIGN.md line 325."
+  },
+  {
+   "severity": "Minor",
+   "where": "Snow at top speed (24 m/s)",
+   "issue": "For information only, since the owner approved this strong snow. At top speed the cloud covers Tavi's legs and most of the lit key, where concept 22 keeps the shoe sole and the amber letter visible. The changed picture area rises from 6 to 12 m/s and then falls slightly at 24, because the camera pulls back.",
+   "fix": "Leave the look as approved. If the owner wants to see more of the key, thin only the powder directly behind the shoes at top speed.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/kick-24-default-player.jpg beside concepts/22-kick-speed.jpg (right panel). measures.csv: 66909, 108123 and 94445 changed pixels at 6, 12 and 24 m/s."
+  },
+  {
+   "severity": "Minor",
+   "where": "Small text and layout points",
+   "issue": "In the gear panel \"Now 1, then 2 sparks a / step\" leaves one word on the second line, and the shoe of stand 1 stands huge behind JUMP. On the plaza BANK +1 and GO FOR +3 each appear twice, and the lower GO FOR +3 plate covers Klonk. In the first half of a jump Tavi's arms and legs hang stiffly.",
+   "fix": "Shorten the gear line or widen the panel slightly, and shift the gear camera. Drop the floating plates while the top buttons show, or place them beside the gate. Lift the knees and arms in the rising pose.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/gear-panel.jpg, play/plaza-arch-1920.jpg, play/plaza-choice.jpg, play/zone1-gap1.jpg, play/series-jump-every-50ms.jpg frames 3 to 8."
+  }
+ ]
+}

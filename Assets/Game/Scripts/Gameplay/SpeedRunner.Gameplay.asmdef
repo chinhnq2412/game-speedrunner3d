@@ -1,0 +1,23 @@
+{
+  "name": "SpeedRunner.Gameplay",
+  "rootNamespace": "SpeedRunner.Gameplay",
+  "references": [
+    "SpeedRunner.Contracts",
+    "SpeedRunner.Domain",
+    "SpeedRunner.Floor",
+    "GameFactory.Core.Runtime",
+    "GameFactory.Core.Unity",
+    "GameFactory.GameKit.Domain",
+    "GameFactory.GameKit.Runtime",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

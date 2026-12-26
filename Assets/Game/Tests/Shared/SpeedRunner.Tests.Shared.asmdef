@@ -1,0 +1,18 @@
+{
+  "name": "SpeedRunner.Tests.Shared",
+  "rootNamespace": "SpeedRunner.Tests.Shared",
+  "references": [
+    "SpeedRunner.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

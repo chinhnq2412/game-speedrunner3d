@@ -1,0 +1,16 @@
+{
+  "name": "SpeedRunner.Keys",
+  "rootNamespace": "SpeedRunner.Keys",
+  "references": [
+    "SpeedRunner.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

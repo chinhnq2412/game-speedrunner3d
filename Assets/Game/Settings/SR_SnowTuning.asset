@@ -1,0 +1,932 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 529049290988b4317929c34e2b30b6d6, type: 3}
+  m_Name: SR_SnowTuning
+  m_EditorClassIdentifier: SpeedRunner.Floor::SpeedRunner.Floor.SnowTuning
+  _activeSet: default
+  _values:
+    schema: speedrunner.snow/1
+    pool: 128
+    flakes: 24
+    speedLow: 6
+    speedHigh: 24
+    lifeMost: 0.7
+    lifeShare: 0.8
+    sets:
+    - id: default
+      wall: 1
+      triggers:
+      - id: step-tavi
+        puff: puff-tavi
+        clod: clod-tavi
+        pops: 8
+        puffsLow: 3
+        puffsHigh: 8
+        clodsLow: 5
+        clodsHigh: 11
+        streaksLow: 0
+        streaksHigh: 5
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0
+        outward: 0
+      - id: step-near
+        puff: puff-near
+        clod: clod-near
+        pops: 0
+        puffsLow: 2
+        puffsHigh: 2
+        clodsLow: 3
+        clodsHigh: 3
+        streaksLow: 0
+        streaksHigh: 1
+        within: 12
+        every: 0
+        spread: 0
+        radius: 0
+        outward: 0
+      - id: step-far
+        puff: puff-far
+        clod: clod-far
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 1
+        clodsHigh: 1
+        streaksLow: 0
+        streaksHigh: 0
+        within: 30
+        every: 0
+        spread: 0
+        radius: 0
+        outward: 0
+      - id: take-off
+        puff: puff-takeoff
+        clod: 
+        pops: 0
+        puffsLow: 6
+        puffsHigh: 6
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: land
+        puff: puff-land
+        clod: clod-burst
+        pops: 0
+        puffsLow: 12
+        puffsHigh: 12
+        clodsLow: 6
+        clodsHigh: 6
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: land-short
+        puff: puff-land
+        clod: clod-burst
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 3
+        clodsHigh: 3
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: poof
+        puff: puff-deep
+        clod: clod-burst
+        pops: 0
+        puffsLow: 16
+        puffsHigh: 16
+        clodsLow: 8
+        clodsHigh: 8
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 1.1
+        outward: 1.4
+      - id: poof-out
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: tumble
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: arrival-drop
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.9
+        outward: 1.4
+      - id: arrival-hop
+        puff: puff-land
+        clod: clod-burst
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 4
+        clodsHigh: 4
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.8
+        outward: 1.4
+      - id: stomp-ring
+        puff: puff-deep
+        clod: 
+        pops: 0
+        puffsLow: 24
+        puffsHigh: 24
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 3
+        outward: 2.6
+      - id: stomp-cloud
+        puff: puff-cloud
+        clod: 
+        pops: 0
+        puffsLow: 12
+        puffsHigh: 12
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 1.8
+        radius: 2.2
+        outward: 0.15
+      - id: bank
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 12
+        puffsHigh: 12
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 2.2
+        outward: 1.4
+      - id: spin-ring
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0.25
+        spread: 0
+        radius: 0.5
+        outward: 0
+      - id: tyre
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 30
+        every: 0.1
+        spread: 0
+        radius: 0.5
+        outward: 0
+      pieces:
+      - id: pop
+        startMin: 0.24
+        startMax: 0.38
+        endLow: 0.46
+        endHigh: 0.92
+        life: 0.42
+        upMin: 0.9
+        upMax: 2
+        side: 0.25
+        carryMin: 0.05
+        carryMax: 0.12
+        gravity: 0
+        opacity: 1
+        grow: 1.5
+        rise: 1.4
+      - id: puff-tavi
+        startMin: 0.3
+        startMax: 0.36
+        endLow: 0.62
+        endHigh: 1.35
+        life: 0.5
+        upMin: 1.3
+        upMax: 2.3
+        side: 0.8
+        carryMin: 0.55
+        carryMax: 0.75
+        gravity: 0
+        opacity: 1
+        grow: 1.7
+        rise: 1.55
+      - id: clod-tavi
+        startMin: 0.12
+        startMax: 0.24
+        endLow: 0
+        endHigh: 0
+        life: 0.7
+        upMin: 3
+        upMax: 4.8
+        side: 1.6
+        carryMin: 0.35
+        carryMax: 0.75
+        gravity: 9.8
+        opacity: 1
+        grow: 1.15
+        rise: 1.35
+      - id: streak
+        startMin: 1.1
+        startMax: 1.5
+        endLow: 2.2
+        endHigh: 4.6
+        life: 0.6
+        upMin: 0.3
+        upMax: 0.8
+        side: 0.5
+        carryMin: 0.55
+        carryMax: 0.75
+        gravity: 0
+        opacity: 0.9
+        grow: 1.7
+        rise: 1.2
+      - id: puff-near
+        startMin: 0.3
+        startMax: 0.3
+        endLow: 0.72
+        endHigh: 0.72
+        life: 0.42
+        upMin: 1.5
+        upMax: 2.7
+        side: 0.7
+        carryMin: 0.55
+        carryMax: 0.55
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-near
+        startMin: 0.14
+        startMax: 0.22
+        endLow: 0
+        endHigh: 0
+        life: 0.65
+        upMin: 3.2
+        upMax: 4.8
+        side: 1.5
+        carryMin: 0.3
+        carryMax: 0.7
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: puff-far
+        startMin: 0.3
+        startMax: 0.3
+        endLow: 0.64
+        endHigh: 0.64
+        life: 0.4
+        upMin: 1.5
+        upMax: 2.7
+        side: 0
+        carryMin: 0.55
+        carryMax: 0.55
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-far
+        startMin: 0.16
+        startMax: 0.16
+        endLow: 0
+        endHigh: 0
+        life: 0.6
+        upMin: 3
+        upMax: 4
+        side: 1.2
+        carryMin: 0.45
+        carryMax: 0.45
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: puff-takeoff
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.35
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-land
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.4
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-deep
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.5
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-cloud
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.5
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.4
+        grow: 1
+        rise: 1
+      - id: clod-burst
+        startMin: 0.1
+        startMax: 0.16
+        endLow: 0
+        endHigh: 0
+        life: 0.6
+        upMin: 2.5
+        upMax: 3.5
+        side: 2
+        carryMin: 0
+        carryMax: 0
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: flake
+        startMin: 0.07
+        startMax: 0.07
+        endLow: 0.07
+        endHigh: 0.07
+        life: 4
+        upMin: -0.8
+        upMax: -0.8
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.7
+        grow: 1
+        rise: 1
+    - id: soft
+      wall: 0.55
+      triggers:
+      - id: step-tavi
+        puff: puff-tavi
+        clod: clod-tavi
+        pops: 4
+        puffsLow: 3
+        puffsHigh: 6
+        clodsLow: 3
+        clodsHigh: 4
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0
+        outward: 0
+      - id: step-near
+        puff: puff-near
+        clod: clod-near
+        pops: 0
+        puffsLow: 2
+        puffsHigh: 2
+        clodsLow: 1
+        clodsHigh: 1
+        streaksLow: 0
+        streaksHigh: 0
+        within: 12
+        every: 0
+        spread: 0
+        radius: 0
+        outward: 0
+      - id: step-far
+        puff: puff-far
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 30
+        every: 0
+        spread: 0
+        radius: 0
+        outward: 0
+      - id: take-off
+        puff: puff-takeoff
+        clod: 
+        pops: 0
+        puffsLow: 6
+        puffsHigh: 6
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: land
+        puff: puff-land
+        clod: clod-burst
+        pops: 0
+        puffsLow: 12
+        puffsHigh: 12
+        clodsLow: 6
+        clodsHigh: 6
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: land-short
+        puff: puff-land
+        clod: clod-burst
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 3
+        clodsHigh: 3
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: poof
+        puff: puff-deep
+        clod: clod-burst
+        pops: 0
+        puffsLow: 16
+        puffsHigh: 16
+        clodsLow: 8
+        clodsHigh: 8
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 1.1
+        outward: 1.4
+      - id: poof-out
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: tumble
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 1.4
+      - id: arrival-drop
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.9
+        outward: 1.4
+      - id: arrival-hop
+        puff: puff-land
+        clod: clod-burst
+        pops: 0
+        puffsLow: 8
+        puffsHigh: 8
+        clodsLow: 4
+        clodsHigh: 4
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 0.8
+        outward: 1.4
+      - id: stomp-ring
+        puff: puff-deep
+        clod: 
+        pops: 0
+        puffsLow: 24
+        puffsHigh: 24
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 3
+        outward: 2.6
+      - id: stomp-cloud
+        puff: puff-cloud
+        clod: 
+        pops: 0
+        puffsLow: 12
+        puffsHigh: 12
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 1.8
+        radius: 2.2
+        outward: 0.15
+      - id: bank
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 12
+        puffsHigh: 12
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0
+        spread: 0
+        radius: 2.2
+        outward: 1.4
+      - id: spin-ring
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 0
+        every: 0.25
+        spread: 0
+        radius: 0.5
+        outward: 0
+      - id: tyre
+        puff: puff-land
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 30
+        every: 0.1
+        spread: 0
+        radius: 0.5
+        outward: 0
+      pieces:
+      - id: pop
+        startMin: 0.18
+        startMax: 0.18
+        endLow: 0.3
+        endHigh: 0.3
+        life: 0.3
+        upMin: 1.2
+        upMax: 1.2
+        side: 0
+        carryMin: 0.1
+        carryMax: 0.1
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-tavi
+        startMin: 0.25
+        startMax: 0.25
+        endLow: 0.55
+        endHigh: 0.7
+        life: 0.35
+        upMin: 1.6
+        upMax: 1.6
+        side: 0.8
+        carryMin: 0.1
+        carryMax: 0.1
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-tavi
+        startMin: 0.1
+        startMax: 0.16
+        endLow: 0
+        endHigh: 0
+        life: 0.6
+        upMin: 2.5
+        upMax: 3.5
+        side: 1.6
+        carryMin: 0.1
+        carryMax: 0.1
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: streak
+        startMin: 1.1
+        startMax: 1.5
+        endLow: 2.2
+        endHigh: 4.6
+        life: 0.6
+        upMin: 0.3
+        upMax: 0.8
+        side: 0.5
+        carryMin: 0.55
+        carryMax: 0.75
+        gravity: 0
+        opacity: 0.9
+        grow: 1.7
+        rise: 1.2
+      - id: puff-near
+        startMin: 0.25
+        startMax: 0.25
+        endLow: 0.55
+        endHigh: 0.7
+        life: 0.35
+        upMin: 1.6
+        upMax: 1.6
+        side: 0.7
+        carryMin: 0.1
+        carryMax: 0.1
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-near
+        startMin: 0.1
+        startMax: 0.16
+        endLow: 0
+        endHigh: 0
+        life: 0.6
+        upMin: 2.5
+        upMax: 3.5
+        side: 1.5
+        carryMin: 0.1
+        carryMax: 0.1
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: puff-far
+        startMin: 0.25
+        startMax: 0.25
+        endLow: 0.55
+        endHigh: 0.7
+        life: 0.35
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0.1
+        carryMax: 0.1
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-far
+        startMin: 0.16
+        startMax: 0.16
+        endLow: 0
+        endHigh: 0
+        life: 0.6
+        upMin: 3
+        upMax: 4
+        side: 1.2
+        carryMin: 0.45
+        carryMax: 0.45
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: puff-takeoff
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.35
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-land
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.4
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-deep
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.5
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.9
+        grow: 1
+        rise: 1
+      - id: puff-cloud
+        startMin: 0.28
+        startMax: 0.28
+        endLow: 0.6
+        endHigh: 0.6
+        life: 0.5
+        upMin: 1.6
+        upMax: 1.6
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.4
+        grow: 1
+        rise: 1
+      - id: clod-burst
+        startMin: 0.1
+        startMax: 0.16
+        endLow: 0
+        endHigh: 0
+        life: 0.6
+        upMin: 2.5
+        upMax: 3.5
+        side: 2
+        carryMin: 0
+        carryMax: 0
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: flake
+        startMin: 0.07
+        startMax: 0.07
+        endLow: 0.07
+        endHigh: 0.07
+        life: 4
+        upMin: -0.8
+        upMax: -0.8
+        side: 0
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 0.7
+        grow: 1
+        rise: 1

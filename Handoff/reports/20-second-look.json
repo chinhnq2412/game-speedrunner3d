@@ -1,0 +1,90 @@
+{
+ "verdict": "YES, the owner may play it now, in the Unity Editor on this Mac, as a play test of milestone U1. It is not a finished game and it is not proven on a phone. I found no Blocker.\n\nBASIS. I looked at the new pictures, read the test XML and the code, and recomputed the company of co-players from the recorded playthrough. I ran no test and did not start Unity. The last results are 637 of 637 EditMode tests (18:45) and 155 of 155 PlayMode tests (18:41). No script, scene, prefab or data file is newer than the last PlayMode result. Two ProjectSettings files were saved again at 18:41; I cannot compare them with an older version, because the project was never committed. Nothing is staged or committed.\n\nTHE 16 MAJORS OF THE FIRST LOOK\nFixed (10):\n- L3 snow around the medal pad.\n- L4 the prize moment (one rest at 16:9, see findings).\n- L6 pictures on far keys.\n- L7 the scarf at rest.\n- L8 the opening screen.\n- L10 the text at the closed fence, in both languages.\n- T1/C1 company in zone 1. In the recording, somebody is within 60 m ahead of Tavi in 100% of the rows of every zone 1 run. Before, the later runs had 50 to 93%.\n- T2 the drawing budget with the interface.\n- T3 the buttons. I read the new tests; they press the real buttons through the event system.\n- T4 the saved game. The tests write real files, cover quitting, leaving the app and a damaged file, and compare what is on disk. Only a real quit and restart by hand is missing.\nPartly fixed (5): L1 Klonk's face, L2 the knock-out picture, L5 the amber light column, L9 company in the yard and at the fence, T5 other frame rates.\nNot fixed: none.\n(T1 and C1 were two Majors with the same repair.)\n\nNEW OR WORSE\n- Tavi is hidden longer on the way back from one kind of fall.\n- A dotted ghost of a co-player lies in the shoe stand picture.\n- The test for wasted memory in zone 1 and in the yard measures a standing Tavi, although its text says he runs.\n\nTELL THE OWNER FIRST\n1. The game is completely silent. There are no sound files in the project. The plan puts sound in U3, so this is not a fault, but 'no sound was judged' in the repair report says too little.\n2. Everything was checked by an automatic player in the Editor. Nobody has played it by hand and it has never run on a phone, so smoothness, touch and heat are unknown.\n3. The way ends at a closed fence about 56 m into the yard. It pays the last safe prize (1 Medal), although '+3' still shows in the yard.\n4. At higher speed levels Klonk's head is cut off at the top of the picture when he is close.\n5. In the knock-out picture a white goal post stands in front of Tavi.\n6. Co-players who come close to the camera turn into see-through dots.\n7. The first and last key rows of each island have no letters. That is the approved design.\n8. Tavi reached the arch first in 766 of 1,000 simulated runs. Who should win is his decision (CP-4).\n9. All art records are still marked as candidates.\n10. After playing he should quit and start once, to see that his progress is there. No saved game is left from the tests, so he begins with a new one.\n\nAI LABELS. My task text says the co-players 'are labelled as AI'. No picture shows such a label. The project's own AGENTS.md records two later decisions of the owner (2026-12-24, 12:45 and 15:10) to remove it, so I did not count it as a fault. The repository AGENTS.md and DECISIONS.md still ask for the label. I cannot confirm the owner's words myself; the coordinator should make these texts agree.\n\nNOT CHECKED BY ME: the picture comparison sheet, most kick and floor stills, the picture series of the run, the ring and the arrival, four Vietnamese pictures (pause, count, plaza, prize panel), and the computer keys. W, A, S, D, the arrows and Space are in the input file, but I did not try them.\n\nABOUT MY OWN WORK. One read-only command was refused, because it named the Unity program in a process search. I did not repeat it, so I do not know whether a Unity Editor is open now. I also used Python here-documents to read result files, although the task forbids here-documents. They changed nothing in the repository; a few picture crops are in the scratch folder.",
+ "worksForTheOwner": "WHAT HE WOULD LIKE\n- The start is clear and inviting: Tavi on an indigo letter keyboard in snow, the gate open, two co-players beside him, and the scarf no longer hides his jacket.\n- Keys sink and glow amber under the feet, also far away, without black holes.\n- The snow grows with speed. The measured snow area goes from about 61,000 pixels at 6 m/s to 106,000 at 24 m/s.\n- He is hardly ever alone in zone 1. In the recorded playthrough somebody was ahead of him all the time, and within 20 m in 82 to 95% of the time.\n- The prize feels like a prize now: the medal flies to the panel, Tavi throws his arms up and two co-players come to cheer.\n- The knock-out shows Tavi's face with spiral eyes, which is funny and easy to read.\n- The Vietnamese texts I looked at fit on the screen.\n\nWHAT WOULD DISAPPOINT HIM\n- There is no sound at all.\n- It ends soon: one zone, the plaza and the first part of the yard, then a closed fence.\n- Klonk is best at low speed. At higher levels his head is cut off exactly when he is close and should be frightening.\n- In the first moments of a knock-out Tavi is partly inside the boot, and a white goal post stands in front of him.\n- After some falls the camera passes behind an island on the way back, and a dark wall fills the picture for a moment.\n- The yard feels emptier than zone 1, and at the closed fence he may see nobody beside him.\n- Co-players near the camera turn into dots, which can look like a fault.\n- With Vietnamese switched on, the name on the big gate stays English.",
+ "findings": [
+  {
+   "severity": "Major",
+   "where": "L1, Klonk near Tavi in the yard at higher speed levels",
+   "issue": "PARTLY FIXED. At levels 5 and 6 the whole face is visible and the plate at the top fades out. At level 12 the head is cut through the eyes, and at top speed only the teeth and one eye are left.",
+   "fix": "Raise or tilt the camera a little, or move it back, while Klonk is close and the level is high. Add a test that his eyes and mouth are inside the picture at levels 5, 12, 24 and 52 in the last 0.7 s before a landing.",
+   "evidence": "Good: /Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/yard-demo-ring.jpg and yard-ring.jpg. Cut: play/yard-stop.jpg and floor-zone2-fast-player.jpg in the same u1 folder. I found no test that measures his face."
+  },
+  {
+   "severity": "Major",
+   "where": "L2, knock-out picture in box B of the yard",
+   "issue": "PARTLY FIXED. Tavi's face and spiral eyes are clear once the panel is open. In the first frame he is inside the toe of the white boot. The white goal post stands in front in frames 1 to 3 and between Tavi and the panel later. Klonk's head is cut, and there are only loose clumps of snow, no clear ring of snow around Tavi.",
+   "fix": "Let the camera choice of the knock-out avoid posts as it already avoids walls, or fade the post. Move Tavi out of the boot in the first frame.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/series-knock-out-every-67ms.jpg (frames 1 to 3), play/knock-out-500ms.jpg and play/fail-panel.jpg. A good example is vi-fail-panel-1920.jpg."
+  },
+  {
+   "severity": "Minor",
+   "where": "L9, company in the yard, at the closed fence and beside the result panels",
+   "issue": "PARTLY FIXED. The plaza is lively. In the recorded yard runs somebody is ahead of Tavi in 78% and 74% of the rows, with gaps of up to 2.5 s. At the closed fence I see nobody, except one dotted figure under the jump button. The measure also counts people who stand behind the result panel.",
+   "fix": "Place one or two co-players at the fence on the free side of the panel. Let WorldSight.IsSeen treat the open result panel as covering, as it already does for the other interface parts.",
+   "evidence": "My own count from /Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/timeline.json. play/closed-fence.jpg shows nobody clearly. measures.csv says 3 for bank-panel-player-1920 and 2 for fence-panel-player, but none is really visible in those pictures. UnderHud in /Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Playtest/WorldSight.cs does not list the result panel."
+  },
+  {
+   "severity": "Minor",
+   "where": "L5, amber light column over the medal pad",
+   "issue": "PARTLY FIXED. Below head height the column is gone. Above it, a straight hard edge still cuts the beret into two shades, and the black hood still looks brown.",
+   "fix": "Fade the lower edge of the column softly over about 0.5 m, or start it above the tallest co-player.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/plaza-bank-1920.jpg, the group beside the pad."
+  },
+  {
+   "severity": "Minor",
+   "where": "T5, frame rates other than 60",
+   "issue": "PARTLY FIXED. New tests with the real game loop and real touches pass at steady 30 and 45 pictures a second. Uneven rates, as on a warm phone, were not tried, and nobody has watched the game move.",
+   "fix": "Add a test that changes the picture rate during the run. Then watch one run in the Editor and, with the owner's approval, one on a phone.",
+   "evidence": "TheGameMovesEvenlyAtOtherRates in /Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/TouchTests.cs: Tavi is off by at most 0.0002 m a picture. Result in /Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/test-results/u1-fix-play5.xml."
+  },
+  {
+   "severity": "Minor",
+   "where": "NEW OR WORSE: camera on the way back from a fall beside an island",
+   "issue": "In one tested place Tavi is hidden in 7 of 89 pictures; the first look had 3 of 89. In the picture series he disappears behind an island, and in the next frame a dark indigo wall fills most of the picture. It is short, but a new player will fall often.",
+   "fix": "Keep the camera out of the island's side on the way back, for example by also testing the line from the camera to Tavi and not only the room at the camera. Set the limit of the test back to 3 pictures.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/series-fall-every-100ms.jpg, frames 9 and 10. Case (22.0, 0.0) in u1-fix-play5.xml. HasRoom in /Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Gameplay/SpeedCamera.cs tests only a ball at the height of the keys."
+  },
+  {
+   "severity": "Minor",
+   "where": "NEW: test for wasted memory (garbage) in zone 1 and in the yard",
+   "issue": "The text of the test says 'a run through zone 1', but nobody pushes the stick, so Tavi stands still for the whole measurement. Only the hall case makes him run. The result '0 of 240 steps' for zone 1 is therefore no proof for a real run.",
+   "fix": "Call Stage.Head(0f) after Stage.Enter in both tests, long enough on one island, and state the new numbers.",
+   "evidence": "TheWayMakesNoGarbage and TheYardMakesNoGarbage in /Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/WorldMemoryTests.cs. Enter in Scripts/Playtest/WorldStage.cs begins with LetGo(), and no later line sets a direction."
+  },
+  {
+   "severity": "Minor",
+   "where": "NEW: co-players close to the camera, also in the still of the shoe stand",
+   "issue": "A dotted, see-through co-player lies over the keys E and G at the lower left of the shoe stand picture; the old picture had none. The same dots show in the yard, jump, fall and fence pictures. The repair report calls this point done.",
+   "fix": "Keep co-players out of the space between camera and Tavi where possible, or hide them fully a little earlier instead of showing dots for long. Take the still of the shoe stand again.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/gear-panel.jpg, play/series-yard-every-133ms.jpg from frame 8, play/yard-demo-landing.jpg at the lower right, play/closed-fence.jpg at the right."
+  },
+  {
+   "severity": "Minor",
+   "where": "Drawing budget in the hall",
+   "issue": "The budget is kept, but with little room: 114 of 120 batches and 111,969 of 120,000 triangles. The way of counting the interface changed after a run had failed with 132,218 triangles, and the repair report does not say so. I checked the new way and it is justified: the old one also counted snow and shades as interface.",
+   "fix": "Write the change of the counting method into the report. Save some batches before more things are added to the hall.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/test-results/u1-fix-play4.xml (failed at 18:29) and u1-fix-play5.xml (passed at 18:41). BudgetTests.cs, SnowKick.cs and SnowCrown.cs were changed at 18:30 and 18:31. 19,223 - 8,382 = 10,841 = 9,408 crowns + 1,414 snow + 18 shades."
+  },
+  {
+   "severity": "Minor",
+   "where": "Gate of zone 1, Vietnamese and close view",
+   "issue": "With Vietnamese on, the big gate still says WARM-UP WAY while the top plate says 'Đường Khởi Động'. The design lists both names for this zone. Near the gate the top plate covers half of the gate name.",
+   "fix": "Let the owner decide: a gate name in the chosen language, or an English name as part of the art. Fade the top plate near the gate, as it already does for Klonk.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/vi-hall-1920.jpg and vi-gate-1920.jpg. Both names are in /Users/chinhnq/Game/AI-Game-Factory/docs/designs/speed-runner/UI_DESIGN.md line 378 and in Data/Text/text.json line 29."
+  },
+  {
+   "severity": "Minor",
+   "where": "Signs on the plaza and at the closed fence",
+   "issue": "BANK +1 and GO FOR +3 still show twice on the plaza, and at 16:9 the lower BANK plate stands under the speed display, away from its pad. '+3' still shows in the yard although this version pays 1 Medal there. The sign 'Opens in the next version' is partly covered by Klonk or Tavi in some pictures.",
+   "fix": "Show each offer once. Hide '+3' in this version, or add 'soon'. Hang the fence sign higher.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/plaza-arch-1920.jpg, play/yard-ring.jpg, play/yard-stop.jpg and play/fence-panel.jpg."
+  },
+  {
+   "severity": "Minor",
+   "where": "L4 rest: prize panel at 16:9",
+   "issue": "The prize moment is good at 20:9. At 16:9 no co-player can be seen beside the panel, and the panel touches the pad, so the cheering is lost.",
+   "fix": "At 16:9 turn the camera a little further to the left, or place the two cheering co-players on the left side of the pad.",
+   "evidence": "/Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1/play/bank-panel-1920.jpg, compared with play/bank-panel.jpg."
+  }
+ ]
+}

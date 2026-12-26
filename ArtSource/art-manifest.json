@@ -1,0 +1,4425 @@
+{
+ "schema": "speedrunner.art-manifest/1",
+ "records": [
+  {
+   "id": "anim-crew-extra",
+   "file": "Assets/Game/Art/Animation/anim-crew-extra.fbx",
+   "kind": "animation",
+   "sha256": "64eec85ac2d49ae922ad84ba21187282c4f9edcf2b0d5aef251c007f2896f41a",
+   "bytes": 272732,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_runner_clips.py",
+   "scriptSha256": "b42788adf03f778669ea343f48639c80bd76824790f560fc29f6ffd31698320f",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_body.py",
+     "sha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "anim-klonk",
+   "file": "Assets/Game/Art/Animation/anim-klonk.fbx",
+   "kind": "animation",
+   "sha256": "52067ddbc283a8c64e9c02c2ee705bf1c542dbeb34280d0d009bd007299d1bb9",
+   "bytes": 268748,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_klonk.py",
+   "scriptSha256": "7f421ff40df8929187f0f5ef1fbebfe864fde4301add412916874d4274c98632",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_backdrop.py",
+     "sha256": "dec452af8659a2b901d63ed12d1b9d8549de1661a2de85f4d35d314da14822f5"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_body.py",
+     "sha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_clips.py",
+     "sha256": "b42788adf03f778669ea343f48639c80bd76824790f560fc29f6ffd31698320f"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "six clips in one take",
+   "state": "candidate"
+  },
+  {
+   "id": "anim-sr-runner",
+   "file": "Assets/Game/Art/Animation/anim-sr-runner.fbx",
+   "kind": "animation",
+   "sha256": "c3dbd93d6cdaff28ff5231efe8f8461a312e3484308aabb2e053d24eabbed0ec",
+   "bytes": 543756,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_runner_clips.py",
+   "scriptSha256": "b42788adf03f778669ea343f48639c80bd76824790f560fc29f6ffd31698320f",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_body.py",
+     "sha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-altie",
+   "file": "Assets/Game/Art/Characters/char-crew-altie.fbx",
+   "kind": "mesh",
+   "sha256": "7bb0c1cea162311ba2c319a4f857fa245511c68a1c2f729e08153f4a815a75ac",
+   "bytes": 161468,
+   "triangles": 3046,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-asti",
+   "file": "Assets/Game/Art/Characters/char-crew-asti.fbx",
+   "kind": "mesh",
+   "sha256": "89185b55e1bf64c3e74963309165d47f8edd5924881249622289d2511f1f6d19",
+   "bytes": 159084,
+   "triangles": 3031,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-bax",
+   "file": "Assets/Game/Art/Characters/char-crew-bax.fbx",
+   "kind": "mesh",
+   "sha256": "4d7bb9a6fb32ea7f02c5c3d8e191e340dbaa5956879c951ac82d00773b3ccaa1",
+   "bytes": 158508,
+   "triangles": 3012,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-enta",
+   "file": "Assets/Game/Art/Characters/char-crew-enta.fbx",
+   "kind": "mesh",
+   "sha256": "325e32417b336b9605a031523df7ea1ea3e317d64c3319738333af759c6dca61",
+   "bytes": 154812,
+   "triangles": 2920,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-eski",
+   "file": "Assets/Game/Art/Characters/char-crew-eski.fbx",
+   "kind": "mesh",
+   "sha256": "e2a659de96b6ddd7c40c579de640d8764e392ef2e44344370290733d8163c31d",
+   "bytes": 153612,
+   "triangles": 2820,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-tabbo",
+   "file": "Assets/Game/Art/Characters/char-crew-tabbo.fbx",
+   "kind": "mesh",
+   "sha256": "57f0b28af891652de7fff16decd6f5950ac90cb93771375f48fb7046585df026",
+   "bytes": 154652,
+   "triangles": 2846,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-tilda",
+   "file": "Assets/Game/Art/Characters/char-crew-tilda.fbx",
+   "kind": "mesh",
+   "sha256": "a17328860dc1a9be177c95558c714ed6a18d5c7b55c9da29f13fcf14d1cf80b5",
+   "bytes": 159260,
+   "triangles": 3043,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-crew-uppa",
+   "file": "Assets/Game/Art/Characters/char-crew-uppa.fbx",
+   "kind": "mesh",
+   "sha256": "4db63403e60957ce85faba3e695d6fcf55ab578cdaaaf8e7652f6a844096f57d",
+   "bytes": 154780,
+   "triangles": 2898,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "char-klonk",
+   "file": "Assets/Game/Art/Characters/char-klonk.fbx",
+   "kind": "mesh",
+   "sha256": "524c6a81a028ac6c05775238a01a43784062a76384c388cf4f9784f30114d854",
+   "bytes": 152316,
+   "triangles": 4494,
+   "script": "ArtSource/blender/sr_klonk.py",
+   "scriptSha256": "7f421ff40df8929187f0f5ef1fbebfe864fde4301add412916874d4274c98632",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_backdrop.py",
+     "sha256": "dec452af8659a2b901d63ed12d1b9d8549de1661a2de85f4d35d314da14822f5"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_body.py",
+     "sha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_clips.py",
+     "sha256": "b42788adf03f778669ea343f48639c80bd76824790f560fc29f6ffd31698320f"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "13 rigid bones",
+   "state": "candidate"
+  },
+  {
+   "id": "char-tavi",
+   "file": "Assets/Game/Art/Characters/char-tavi.fbx",
+   "kind": "mesh",
+   "sha256": "c57a9163ae29bb4a0bf0a56dafb4d03d536b3c38e78cab1fcbfa8606aec09a65",
+   "bytes": 205372,
+   "triangles": 3130,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "closed-gate",
+   "file": "Assets/Game/Art/Models/closed-gate.fbx",
+   "kind": "mesh",
+   "sha256": "ecf9cf31ffb3ae5cf461f8d740daac1f0e5b1c20037cce389eb90f9864e9c4e6",
+   "bytes": 21516,
+   "triangles": 230,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "blank board for the text fence.closed: middle (0.62, 1.62, 0.292) in the space of the file, 4.55 x 1.12 m",
+   "state": "candidate"
+  },
+  {
+   "id": "data-backdrop",
+   "file": "Assets/Game/Data/Art/backdrop.json",
+   "kind": "data",
+   "sha256": "8936385ec8f9e2ed3c9b3cc13d2391dccdf09cd8cdb1a315a07bf6148c1373ff",
+   "bytes": 49329,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_backdrop_layout.py",
+   "scriptSha256": "eb8e57f4b44e0b9e6096299c5bef25cc96bae7d3b19e7e872fc352f0c36eadb2",
+   "sources": [
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "where the town stands",
+   "state": "candidate"
+  },
+  {
+   "id": "data-characters",
+   "file": "Assets/Game/Data/Art/characters.json",
+   "kind": "data",
+   "sha256": "2e35312590466f7907e2662cccfa9fa3a972c132e6d8ff72d540200d21b0700f",
+   "bytes": 1501,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "data-clips",
+   "file": "Assets/Game/Data/Art/clips.json",
+   "kind": "data",
+   "sha256": "9e5c222b5c886dc02bac1e2b008ea7787bbfd69ca2f72edee606f73619088de2",
+   "bytes": 4287,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_runner_clips.py",
+   "scriptSha256": "b42788adf03f778669ea343f48639c80bd76824790f560fc29f6ffd31698320f",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_backdrop.py",
+     "sha256": "dec452af8659a2b901d63ed12d1b9d8549de1661a2de85f4d35d314da14822f5"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_klonk.py",
+     "sha256": "7f421ff40df8929187f0f5ef1fbebfe864fde4301add412916874d4274c98632"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_runner_body.py",
+     "sha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "data-keycaps",
+   "file": "Assets/Game/Data/Art/keycaps.json",
+   "kind": "data",
+   "sha256": "f027f551069bab4e9b130dee9d18298af36c18828033aaac8cfe2874d61de6c7",
+   "bytes": 37354,
+   "triangles": 548,
+   "script": "ArtSource/blender/sr_keycaps.py",
+   "scriptSha256": "41cca521b8bdd5417a7aef8677f3916192fc87f91c04a2bf12d166daf08cb1ea",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "triangles: the seven templates together",
+   "state": "candidate"
+  },
+  {
+   "id": "data-keys-hall",
+   "file": "Assets/Game/Data/Keys/keys-hall.json",
+   "kind": "data",
+   "sha256": "444289f9db7c4cf96da3f6ae4b55f558d0dffc725f448a1aa38af39f665ccf81",
+   "bytes": 23012,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_key_layout.py",
+   "scriptSha256": "0bf946c5c939030ee3b522c16e1aed5980ccf3085746c3b845d4dcfe683582de",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/SURFACE_AND_CREW.md",
+     "sha256": "61cd1b65d1ee1171de0fe19e58fcf997a44ed62e9e896ef46769ed75a0bf43fe"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_check_keys.py",
+     "sha256": "bf2f45850c6d8fd0ad57f5c67b05f1c92787ca64dbb0447cab5c2444d1ada87c"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_letters.py",
+     "sha256": "11dd1bd93fea718d7509c0513c9bada37256f92c0434df0c062faa7aa317e82a"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "364 keys, seed 1",
+   "state": "candidate"
+  },
+  {
+   "id": "data-keys-plaza",
+   "file": "Assets/Game/Data/Keys/keys-plaza.json",
+   "kind": "data",
+   "sha256": "5c91f3a8ce7020235abae6dbd69cfab7d6c576f304d6602aad62c92bcadf3aed",
+   "bytes": 4723,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_key_layout.py",
+   "scriptSha256": "0bf946c5c939030ee3b522c16e1aed5980ccf3085746c3b845d4dcfe683582de",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/SURFACE_AND_CREW.md",
+     "sha256": "61cd1b65d1ee1171de0fe19e58fcf997a44ed62e9e896ef46769ed75a0bf43fe"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_check_keys.py",
+     "sha256": "bf2f45850c6d8fd0ad57f5c67b05f1c92787ca64dbb0447cab5c2444d1ada87c"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_letters.py",
+     "sha256": "11dd1bd93fea718d7509c0513c9bada37256f92c0434df0c062faa7aa317e82a"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "78 keys, seed 3",
+   "state": "candidate"
+  },
+  {
+   "id": "data-keys-zone1",
+   "file": "Assets/Game/Data/Keys/keys-zone1.json",
+   "kind": "data",
+   "sha256": "3895ea3363a89517f8698784d925de3cbada799610b12e63b367a57cc483125a",
+   "bytes": 18081,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_key_layout.py",
+   "scriptSha256": "0bf946c5c939030ee3b522c16e1aed5980ccf3085746c3b845d4dcfe683582de",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/SURFACE_AND_CREW.md",
+     "sha256": "61cd1b65d1ee1171de0fe19e58fcf997a44ed62e9e896ef46769ed75a0bf43fe"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_check_keys.py",
+     "sha256": "bf2f45850c6d8fd0ad57f5c67b05f1c92787ca64dbb0447cab5c2444d1ada87c"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_letters.py",
+     "sha256": "11dd1bd93fea718d7509c0513c9bada37256f92c0434df0c062faa7aa317e82a"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "296 keys, seed 2",
+   "state": "candidate"
+  },
+  {
+   "id": "data-keys-zone2",
+   "file": "Assets/Game/Data/Keys/keys-zone2.json",
+   "kind": "data",
+   "sha256": "84b0d7202350bdd4e5d9f635a8c98041055ddc672b87bba6a1502a9360a3abee",
+   "bytes": 39396,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_key_layout.py",
+   "scriptSha256": "0bf946c5c939030ee3b522c16e1aed5980ccf3085746c3b845d4dcfe683582de",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/SURFACE_AND_CREW.md",
+     "sha256": "61cd1b65d1ee1171de0fe19e58fcf997a44ed62e9e896ef46769ed75a0bf43fe"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_check_keys.py",
+     "sha256": "bf2f45850c6d8fd0ad57f5c67b05f1c92787ca64dbb0447cab5c2444d1ada87c"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_letters.py",
+     "sha256": "11dd1bd93fea718d7509c0513c9bada37256f92c0434df0c062faa7aa317e82a"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "675 keys, seed 4",
+   "state": "candidate"
+  },
+  {
+   "id": "data-keys-zone3",
+   "file": "Assets/Game/Data/Keys/keys-zone3.json",
+   "kind": "data",
+   "sha256": "a4cabf8e41ee62e2cf6c9593cbb5b8f86d8d5a662675e92c62145144abc7ba16",
+   "bytes": 48309,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_key_layout.py",
+   "scriptSha256": "0bf946c5c939030ee3b522c16e1aed5980ccf3085746c3b845d4dcfe683582de",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/SURFACE_AND_CREW.md",
+     "sha256": "61cd1b65d1ee1171de0fe19e58fcf997a44ed62e9e896ef46769ed75a0bf43fe"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_check_keys.py",
+     "sha256": "bf2f45850c6d8fd0ad57f5c67b05f1c92787ca64dbb0447cab5c2444d1ada87c"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_letters.py",
+     "sha256": "11dd1bd93fea718d7509c0513c9bada37256f92c0434df0c062faa7aa317e82a"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone3.json",
+     "sha256": "2c46681f9da46096ba6405404e6378329b8afc32a71e4ba1076e784d86c1e21a"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "791 keys, seed 5",
+   "state": "candidate"
+  },
+  {
+   "id": "data-legend-cells",
+   "file": "Assets/Game/Data/Art/legend-cells.json",
+   "kind": "data",
+   "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8",
+   "bytes": 1703,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_legend_atlas.py",
+   "scriptSha256": "3e3695653198d2827ad2f030cd8db69cb63ba8b8843ac66a854c9c2e290532cb",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "data-palette",
+   "file": "Assets/Game/Data/Art/sr-palette.json",
+   "kind": "data",
+   "sha256": "f94c55fce9b32c2df6845f8344cad8c03e6353aa5828f9f7beddb3fd15fa5f8b",
+   "bytes": 3158,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_common.py",
+   "scriptSha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "data-snow-tiers",
+   "file": "Assets/Game/Data/Art/snow-tiers.json",
+   "kind": "data",
+   "sha256": "8ba4b43351d3e14b2e8caf951b2c4c4efb5ee4ff7972b2afac094352e1db246d",
+   "bytes": 24226,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_snow_tiers.py",
+   "scriptSha256": "5f349f38c6e0d3c59195fa10762214588a4ebc0ab9a9a17a262af4fba53d66b6",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/SURFACE_AND_CREW.md",
+     "sha256": "61cd1b65d1ee1171de0fe19e58fcf997a44ed62e9e896ef46769ed75a0bf43fe"
+    },
+    {
+     "file": "docs/designs/speed-runner/UNITY_PLAN.md",
+     "sha256": "93e2eb6ddce266b829a865d76ee2aae220f8e4baa01494e44de489167b374dae"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "default set active; soft set for the comparison at Gate A",
+   "state": "candidate"
+  },
+  {
+   "id": "data-vfx-cells",
+   "file": "Assets/Game/Data/Art/vfx-cells.json",
+   "kind": "data",
+   "sha256": "f3fe030514e4ab41507a70725a578741a1e51d9380e697e64d6c0e01e8d104dc",
+   "bytes": 347,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_vfx_atlas.py",
+   "scriptSha256": "810186d76fcc3b7adaabb2a049561dc7f604725952bf7da763968c7f4113fb2b",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "dynamo",
+   "file": "Assets/Game/Art/Models/dynamo.fbx",
+   "kind": "mesh",
+   "sha256": "c00cbdbf962d11c567966f5cbbecb11deb93558faa14eb65616781b39bf5b8c9",
+   "bytes": 34924,
+   "triangles": 698,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "locked state only; the ready state is U3",
+   "state": "candidate"
+  },
+  {
+   "id": "fence-panel",
+   "file": "Assets/Game/Art/Models/fence-panel.fbx",
+   "kind": "mesh",
+   "sha256": "c7316e985066cf7fa70edba59ae6cb6f6e04fb990a5d21de1c4c9c2bb539d849",
+   "bytes": 19100,
+   "triangles": 124,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "gate",
+   "file": "Assets/Game/Art/Models/gate.fbx",
+   "kind": "mesh",
+   "sha256": "e9ff39f8747e91cce128f765f531f2c82f262ed5bfe50ebe55249f0bbe34c9b4",
+   "bytes": 27052,
+   "triangles": 454,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "header 6.2: lower edge 5.05 m, upper edge 6.65 m; one body for Gate 1, the Go gate and the cleared arch",
+   "state": "candidate"
+  },
+  {
+   "id": "goal-post",
+   "file": "Assets/Game/Art/Models/goal-post.fbx",
+   "kind": "mesh",
+   "sha256": "f4832cc85a24c2c7ce6767743e13425755e96a0974f8cd8540323b8cd4627205",
+   "bytes": 16540,
+   "triangles": 52,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "hall-rail-a",
+   "file": "Assets/Game/Art/Models/hall-rail-a.fbx",
+   "kind": "mesh",
+   "sha256": "5cb6b500cb3838ec310bf58017db371add9dbebefb9d412fde74939f9c273fb3",
+   "bytes": 18204,
+   "triangles": 102,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "hall-rail-alcove",
+   "file": "Assets/Game/Art/Models/hall-rail-alcove.fbx",
+   "kind": "mesh",
+   "sha256": "4f6c66c71903949a4bfcfd035a1b0e03a9fde9d5aca00a1c7742ed0925f8e686",
+   "bytes": 26316,
+   "triangles": 478,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "stands for four rail pieces",
+   "state": "candidate"
+  },
+  {
+   "id": "hall-rail-b",
+   "file": "Assets/Game/Art/Models/hall-rail-b.fbx",
+   "kind": "mesh",
+   "sha256": "99468163b51d911fae5cb1a443864e72cc22c5c683334749974e7c37e98efa6c",
+   "bytes": 18444,
+   "triangles": 102,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "hall-rail-post",
+   "file": "Assets/Game/Art/Models/hall-rail-post.fbx",
+   "kind": "mesh",
+   "sha256": "3c80a0dbe73f4807ac6e1fbf491798fdb9b1b9c8f19e3300cb9ec56ab8601c2e",
+   "bytes": 16076,
+   "triangles": 30,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "head-start-gate",
+   "file": "Assets/Game/Art/Models/head-start-gate.fbx",
+   "kind": "mesh",
+   "sha256": "77053b61de345bf258eaf9647c9107b1ce21f3e217336ec9df2c3711d927e428",
+   "bytes": 22780,
+   "triangles": 280,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "mark-bank-column",
+   "file": "Assets/Game/Art/Models/mark-bank-column.fbx",
+   "kind": "mesh",
+   "sha256": "2052274ac1143dd8b6284bb4d2afed3c4b787b8193612a6df5ef14ac3de14a34",
+   "bytes": 16284,
+   "triangles": 48,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "see-through, material SR_MarkFlat",
+   "state": "candidate"
+  },
+  {
+   "id": "mark-head-start-curtain",
+   "file": "Assets/Game/Art/Models/mark-head-start-curtain.fbx",
+   "kind": "mesh",
+   "sha256": "0bd3d5665af350c41b16498d4839eda9ebda9ce8dfbc63a2b813c7061aae9c56",
+   "bytes": 15628,
+   "triangles": 12,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "see-through, material SR_MarkFlat",
+   "state": "candidate"
+  },
+  {
+   "id": "medal",
+   "file": "Assets/Game/Art/Models/medal.fbx",
+   "kind": "mesh",
+   "sha256": "d65949d25c90913736f5170f3cfa08797b8625148f2fdea61592b1faa9ce76ae",
+   "bytes": 20012,
+   "triangles": 179,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "one wing on the right, as ART_DIRECTION.md says; the pictures show two",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-banner-a",
+   "file": "Assets/Game/Art/Models/prop-banner-a.fbx",
+   "kind": "mesh",
+   "sha256": "0f60b3aa2a41637218a42c798193e05a0a38385260017a7f23b65f8acf383899",
+   "bytes": 16252,
+   "triangles": 40,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "violet cloth",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-banner-b",
+   "file": "Assets/Game/Art/Models/prop-banner-b.fbx",
+   "kind": "mesh",
+   "sha256": "90086b344569462dbfee5d6fb98805b94d02ff62cdb48010ea64d4513f8f121d",
+   "bytes": 16252,
+   "triangles": 40,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "aqua cloth: only beside the road",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-banner-line",
+   "file": "Assets/Game/Art/Models/prop-banner-line.fbx",
+   "kind": "mesh",
+   "sha256": "3775f7b7fe819a5fa428375ce5408721564e86b2951c749d73ee38c2dfbb7647",
+   "bytes": 17580,
+   "triangles": 74,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "seven pennants between two poles, 8 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-a",
+   "file": "Assets/Game/Art/Models/prop-city-block-a.fbx",
+   "kind": "mesh",
+   "sha256": "34bbfa5c41c4f517d6bf202c2e4fb88668e31fcc1a37806cce9ea8afb391c0fd",
+   "bytes": 22140,
+   "triangles": 260,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "near detail, for the first row",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-a-far",
+   "file": "Assets/Game/Art/Models/prop-city-block-a-far.fbx",
+   "kind": "mesh",
+   "sha256": "cf9aa59b7ef4ab232224bd7edfc183d7f832267b712d136e713b84a1c4342c9f",
+   "bytes": 18668,
+   "triangles": 124,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "far detail, for more than 70 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-b",
+   "file": "Assets/Game/Art/Models/prop-city-block-b.fbx",
+   "kind": "mesh",
+   "sha256": "729d1d94c73cedae825f2f451f737c63b28e0a530d9bd481a7985ce1eb84bae4",
+   "bytes": 21676,
+   "triangles": 250,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "near detail, for the first row",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-b-far",
+   "file": "Assets/Game/Art/Models/prop-city-block-b-far.fbx",
+   "kind": "mesh",
+   "sha256": "bec5f78ceeb65327b608a7f657b6c0fa1c84b6dabd828449e5825d128ba4c0fe",
+   "bytes": 17628,
+   "triangles": 85,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "far detail, for more than 70 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-c",
+   "file": "Assets/Game/Art/Models/prop-city-block-c.fbx",
+   "kind": "mesh",
+   "sha256": "04f30ee16f9b4667d3c77c537d4e6c4d12504df7c9125110b1995e9fad60f893",
+   "bytes": 21964,
+   "triangles": 246,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "near detail, for the first row",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-c-far",
+   "file": "Assets/Game/Art/Models/prop-city-block-c-far.fbx",
+   "kind": "mesh",
+   "sha256": "1ca1870876df9acc75bcd60282f8f8c5b6fc67a485cedd5a1454f842b198d993",
+   "bytes": 18748,
+   "triangles": 120,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "far detail, for more than 70 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-d",
+   "file": "Assets/Game/Art/Models/prop-city-block-d.fbx",
+   "kind": "mesh",
+   "sha256": "23f64e0985e42d7ec2bb58a2dbf26111bfc36e60ecec897dfd09dcbabb386f49",
+   "bytes": 21692,
+   "triangles": 250,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "near detail, for the first row",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-d-far",
+   "file": "Assets/Game/Art/Models/prop-city-block-d-far.fbx",
+   "kind": "mesh",
+   "sha256": "7ab0d87255c1a2d965389835cb9f5ca9841f397b40b53e4040a2451d76743b59",
+   "bytes": 17804,
+   "triangles": 93,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "far detail, for more than 70 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-e",
+   "file": "Assets/Game/Art/Models/prop-city-block-e.fbx",
+   "kind": "mesh",
+   "sha256": "34f48d15fbd7f02150fdc9173984022391957d355ad6be6145ae59e4e99b1f93",
+   "bytes": 21948,
+   "triangles": 250,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "near detail, for the first row",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-e-far",
+   "file": "Assets/Game/Art/Models/prop-city-block-e-far.fbx",
+   "kind": "mesh",
+   "sha256": "26b9460d5080b0fd6c3c67ef7d42f982dc63b064ca47855a8a130ff191f29cae",
+   "bytes": 18748,
+   "triangles": 124,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "far detail, for more than 70 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-f",
+   "file": "Assets/Game/Art/Models/prop-city-block-f.fbx",
+   "kind": "mesh",
+   "sha256": "f796fb26667ecd85cf5fc69ef4e4e225779f8912d79c9cd281874b5d86cd2aca",
+   "bytes": 21548,
+   "triangles": 248,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "near detail, for the first row",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-city-block-f-far",
+   "file": "Assets/Game/Art/Models/prop-city-block-f-far.fbx",
+   "kind": "mesh",
+   "sha256": "63d66325ed2ae8f216e8ffd62d787b144d28adb9621659e2fc8fef17d2e275b9",
+   "bytes": 17660,
+   "triangles": 88,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "far detail, for more than 70 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-cloud-a",
+   "file": "Assets/Game/Art/Models/prop-cloud-a.fbx",
+   "kind": "mesh",
+   "sha256": "08d4527409655917e2f6e58c9be27235b288717aed73a0cd2bdc42f3bc926358",
+   "bytes": 20844,
+   "triangles": 288,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "six balls",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-cloud-b",
+   "file": "Assets/Game/Art/Models/prop-cloud-b.fbx",
+   "kind": "mesh",
+   "sha256": "2935b5df0bd53cb58183634410a95d5424bb621280b589c525eb8d35681801f1",
+   "bytes": 19916,
+   "triangles": 240,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "five balls",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-crown-hill",
+   "file": "Assets/Game/Art/Models/prop-crown-hill.fbx",
+   "kind": "mesh",
+   "sha256": "94d4342a28830c42b6628252c895cb9770cf1fee0f94b7596a26f860a9decaf0",
+   "bytes": 23948,
+   "triangles": 362,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "silhouette for about 150 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-grove-a",
+   "file": "Assets/Game/Art/Models/prop-grove-a.fbx",
+   "kind": "mesh",
+   "sha256": "659536fa5011880de13655eef22c345c4cb2c926a9f8dd86de130a583c0118d3",
+   "bytes": 27340,
+   "triangles": 350,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "4 snow pines in one model",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-grove-b",
+   "file": "Assets/Game/Art/Models/prop-grove-b.fbx",
+   "kind": "mesh",
+   "sha256": "eb1aa7d7ffd4e5261d6d65b28ab72c0e3a68da1de2f2b7a8a01d7e2a407ae74d",
+   "bytes": 24204,
+   "triangles": 258,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "3 snow pines in one model",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-pine-l",
+   "file": "Assets/Game/Art/Models/prop-pine-l.fbx",
+   "kind": "mesh",
+   "sha256": "2f8f3380fc7797da34d1230547d96ff22fbd3b8187f1887d0063689fd9534efa",
+   "bytes": 18540,
+   "triangles": 92,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "snow pine, 7.4 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-pine-m",
+   "file": "Assets/Game/Art/Models/prop-pine-m.fbx",
+   "kind": "mesh",
+   "sha256": "240a1ecb228ff1c41016756622bad38bd1f7bfb766eb96130ff376a01f1931e3",
+   "bytes": 18508,
+   "triangles": 92,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "snow pine, 5.0 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-pine-s",
+   "file": "Assets/Game/Art/Models/prop-pine-s.fbx",
+   "kind": "mesh",
+   "sha256": "9b351e07a24ffac78f7ca724d560c6033caec008e69a8c593cabfaf60f40dc9c",
+   "bytes": 17868,
+   "triangles": 74,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "snow pine, 3.2 m",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-road-lamp",
+   "file": "Assets/Game/Art/Models/prop-road-lamp.fbx",
+   "kind": "mesh",
+   "sha256": "54dbe202f622d4c3e5903f965f26b2140c02cbf37fcf4458376a3edb31426433",
+   "bytes": 17804,
+   "triangles": 80,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "head 7 m above the road, mast down to 6 m below it",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-snow-hill-a",
+   "file": "Assets/Game/Art/Models/prop-snow-hill-a.fbx",
+   "kind": "mesh",
+   "sha256": "47a3a7906f4e79fe48658eb1350510a58d57209d1534c25ef0c8281399273866",
+   "bytes": 18412,
+   "triangles": 128,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "horizon",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-snow-hill-b",
+   "file": "Assets/Game/Art/Models/prop-snow-hill-b.fbx",
+   "kind": "mesh",
+   "sha256": "4e70bb08baaad39cf78426b0c4e3ba3fb559ea531c05e5a6b2f47870c7fb4ef4",
+   "bytes": 18444,
+   "triangles": 128,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "horizon",
+   "state": "candidate"
+  },
+  {
+   "id": "prop-yard-stand",
+   "file": "Assets/Game/Art/Models/prop-yard-stand.fbx",
+   "kind": "mesh",
+   "sha256": "9e9bfa9f46f21429969294a567812c5813272ae2ad723ad8ef3ea864a45620a7",
+   "bytes": 106604,
+   "triangles": 3020,
+   "script": "ArtSource/blender/sr_backdrop.py",
+   "scriptSha256": "bd9ab7931699c8a52da43d6d799a011e1734cba2f16cbf6081c86db7921b8b52",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "bc52f9b93796c00de152b1cf16ea93553c39f34acfe2aa5c2da1fa0935b5f343"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_worker_render.py",
+     "sha256": "4ebf39dc151d9c4f290046effb119bab9be4b10ac495a8bd34d1868cb028d3aa"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_map.py",
+     "sha256": "a8d5e503804cfd8aa9dce6d6e71a9d7d2a99bce279a95a1847a3a6c704e3bb93"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "peg stand, one on each side of the yard",
+   "state": "candidate"
+  },
+  {
+   "id": "road-rail-a",
+   "file": "Assets/Game/Art/Models/road-rail-a.fbx",
+   "kind": "mesh",
+   "sha256": "cfd2cb63c043255f8c3c840b14dad6a0b11899f84d25370bd9d3a710feead9f8",
+   "bytes": 17660,
+   "triangles": 88,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "road-rail-b",
+   "file": "Assets/Game/Art/Models/road-rail-b.fbx",
+   "kind": "mesh",
+   "sha256": "48cb3459e8ff7dbe6cb3a50618b18445119d097c35787f6e2f459e349098666f",
+   "bytes": 17836,
+   "triangles": 88,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "road-rail-end",
+   "file": "Assets/Game/Art/Models/road-rail-end.fbx",
+   "kind": "mesh",
+   "sha256": "308792703de0b075f1434c058e3fa22852c40cb2594b5ee767849442fc023d84",
+   "bytes": 16076,
+   "triangles": 30,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "shoe",
+   "file": "Assets/Game/Art/Models/shoe.fbx",
+   "kind": "mesh",
+   "sha256": "42a5512722cfb201b8cac17ea4f2585331837d8150ca67548aff8d458d80b79c",
+   "bytes": 20892,
+   "triangles": 236,
+   "script": "ArtSource/blender/sr_runner_body.py",
+   "scriptSha256": "75a0cf5084e2a568ec73bb45ae92033973857b50d544400a845d58d9557bfca6",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "asset-library/sources/blender/gk_humanoid.py",
+     "sha256": "6ea400f08f98734686f07561ebe75af9788fc8498b61c51977cb6164dee82561"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "shoe-stand",
+   "file": "Assets/Game/Art/Models/shoe-stand.fbx",
+   "kind": "mesh",
+   "sha256": "a6c35d58739be39092ba6919c11266c3d305c215db6f1fe7d730c8a82e9f1741",
+   "bytes": 30028,
+   "triangles": 264,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "plinth and three states",
+   "state": "candidate"
+  },
+  {
+   "id": "sign-gate-1",
+   "file": "Assets/Game/Art/Models/sign-gate-1.fbx",
+   "kind": "mesh",
+   "sha256": "e909fd32335423d23dc351d236858770e8255a7fafd0278c953ef09b5cefea4f",
+   "bytes": 18540,
+   "triangles": 22,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "number and name, material SR_Sign",
+   "state": "candidate"
+  },
+  {
+   "id": "sign-gate-2",
+   "file": "Assets/Game/Art/Models/sign-gate-2.fbx",
+   "kind": "mesh",
+   "sha256": "bb00654c2f6ebbdccb6ad817c00cff2dfe1822681538d8ac1f3dac331a1265a1",
+   "bytes": 18636,
+   "triangles": 24,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "number and name, material SR_Sign",
+   "state": "candidate"
+  },
+  {
+   "id": "sign-gate-3",
+   "file": "Assets/Game/Art/Models/sign-gate-3.fbx",
+   "kind": "mesh",
+   "sha256": "e1e9d46e83db0fd7e56a6fd7fd52e35070c63009e15d2fd14e78f86ccdad41fc",
+   "bytes": 18492,
+   "triangles": 22,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "number and name, material SR_Sign",
+   "state": "candidate"
+  },
+  {
+   "id": "sign-gate-clear",
+   "file": "Assets/Game/Art/Models/sign-gate-clear.fbx",
+   "kind": "mesh",
+   "sha256": "2cea84fac0cbe978dedd1815d931e233c92416c6139f1e2e70c74333e7ce8c5e",
+   "bytes": 15628,
+   "triangles": 8,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "chevrons for the cleared arch, material SR_Sign",
+   "state": "candidate"
+  },
+  {
+   "id": "sign-stand",
+   "file": "Assets/Game/Art/Models/sign-stand.fbx",
+   "kind": "mesh",
+   "sha256": "a2080ace68b32cd64101b7f24fe57573ce325b4e783477eee8f45f2455639b48",
+   "bytes": 26636,
+   "triangles": 20,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "labels of pairs 1 to 5, material SR_Sign",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-bank",
+   "file": "Assets/Game/Art/Models/snow-bank.fbx",
+   "kind": "mesh",
+   "sha256": "2c42af89eafa0f9feba115c4ba286ec5c729adc4504c8d2956d049d72df414f3",
+   "bytes": 23180,
+   "triangles": 300,
+   "script": "ArtSource/blender/sr_snow.py",
+   "scriptSha256": "bdcd3dc1e503a710617e98c3cb27a9b05ae481c62a6cce73fef5ea1241d2fdce",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-basin",
+   "file": "Assets/Game/Art/Models/snow-basin.fbx",
+   "kind": "mesh",
+   "sha256": "a8c7d097f6f418c6cb77e376f30497538baf0f22247975e0c3cd2317486bc6a6",
+   "bytes": 23260,
+   "triangles": 300,
+   "script": "ArtSource/blender/sr_snow.py",
+   "scriptSha256": "bdcd3dc1e503a710617e98c3cb27a9b05ae481c62a6cce73fef5ea1241d2fdce",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-clod",
+   "file": "Assets/Game/Art/Models/snow-clod.fbx",
+   "kind": "mesh",
+   "sha256": "ea479ca0928c1f321e456e21a443f3f6a529079c14f741a7dfad9cc6b1dafeb6",
+   "bytes": 16284,
+   "triangles": 20,
+   "script": "ArtSource/blender/sr_vfx_atlas.py",
+   "scriptSha256": "810186d76fcc3b7adaabb2a049561dc7f604725952bf7da763968c7f4113fb2b",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-drift-l",
+   "file": "Assets/Game/Art/Models/snow-drift-l.fbx",
+   "kind": "mesh",
+   "sha256": "875f8f410b9a6dceb189ea36cb1a86e7befe146cf40c988dcc32e48873a36b3f",
+   "bytes": 19756,
+   "triangles": 153,
+   "script": "ArtSource/blender/sr_snow.py",
+   "scriptSha256": "bdcd3dc1e503a710617e98c3cb27a9b05ae481c62a6cce73fef5ea1241d2fdce",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-drift-m",
+   "file": "Assets/Game/Art/Models/snow-drift-m.fbx",
+   "kind": "mesh",
+   "sha256": "b346683a7c52f4a4dde21bc5167128ff4b1e24eec84ba5cb1e919c0b8464fcd1",
+   "bytes": 17996,
+   "triangles": 91,
+   "script": "ArtSource/blender/sr_snow.py",
+   "scriptSha256": "bdcd3dc1e503a710617e98c3cb27a9b05ae481c62a6cce73fef5ea1241d2fdce",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-drift-s",
+   "file": "Assets/Game/Art/Models/snow-drift-s.fbx",
+   "kind": "mesh",
+   "sha256": "3581f4d4053f0e06ba4de6b32e74c2e83a4b241d3036f37c721c674744661300",
+   "bytes": 16684,
+   "triangles": 45,
+   "script": "ArtSource/blender/sr_snow.py",
+   "scriptSha256": "bdcd3dc1e503a710617e98c3cb27a9b05ae481c62a6cce73fef5ea1241d2fdce",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "snow-ground",
+   "file": "Assets/Game/Art/Models/snow-ground.fbx",
+   "kind": "mesh",
+   "sha256": "254a48102197e2f689f6711c3d6866f4626b624ebe6547375adfd3e1a11b574a",
+   "bytes": 27980,
+   "triangles": 512,
+   "script": "ArtSource/blender/sr_snow.py",
+   "scriptSha256": "bdcd3dc1e503a710617e98c3cb27a9b05ae481c62a6cce73fef5ea1241d2fdce",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "spin-ring",
+   "file": "Assets/Game/Art/Models/spin-ring.fbx",
+   "kind": "mesh",
+   "sha256": "d7101cb79a5195b5af4430d726750cf80f1ac9d419294ad31fd30262fa7bbec4",
+   "bytes": 41676,
+   "triangles": 798,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "base, hoop with its pivot on the axle, lit parts, snow of an idle ring",
+   "state": "candidate"
+  },
+  {
+   "id": "tex-key-legends",
+   "file": "Assets/Game/Art/Textures/tex-key-legends.png",
+   "kind": "texture",
+   "sha256": "4652e5f812efe0b4692b69fd27a2c0b0d2c8c21b4d244d0c433e83a718bb13c2",
+   "bytes": 77027,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_legend_atlas.py",
+   "scriptSha256": "3e3695653198d2827ad2f030cd8db69cb63ba8b8843ac66a854c9c2e290532cb",
+   "sources": [
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    }
+   ],
+   "blender": "",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "512 x 512, one channel, linear, distance field, no compression",
+   "state": "candidate"
+  },
+  {
+   "id": "tex-vfx",
+   "file": "Assets/Game/Art/Textures/tex-vfx.png",
+   "kind": "texture",
+   "sha256": "ae5ea21faa1806ab1eca18aefbc0319192a88f357d8774ee466a44ff588d4d5d",
+   "bytes": 109560,
+   "triangles": 0,
+   "script": "ArtSource/blender/sr_vfx_atlas.py",
+   "scriptSha256": "810186d76fcc3b7adaabb2a049561dc7f604725952bf7da763968c7f4113fb2b",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "trail-kiosk",
+   "file": "Assets/Game/Art/Models/trail-kiosk.fbx",
+   "kind": "mesh",
+   "sha256": "daff870abbdb826de01ef0a8e7d383011f496fa53f14c9f3af013e3045fb37f0",
+   "bytes": 28748,
+   "triangles": 538,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  },
+  {
+   "id": "warn-tab",
+   "file": "Assets/Game/Art/Models/warn-tab.fbx",
+   "kind": "mesh",
+   "sha256": "b11f5fcb5514ff25fb347f7b2c5c7864d4bc0b699ee98550c2e592171e7dc037",
+   "bytes": 16012,
+   "triangles": 28,
+   "script": "ArtSource/blender/sr_course_props.py",
+   "scriptSha256": "a86c2708ada37a2a6367c54bb574447f6f8ad607572f875f636c4413cd1b1129",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_way.py",
+     "sha256": "b7b219e7c25538f5b4dec00e325fb7f7508af01d3455c0d4256949372ea7215f"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_yard.py",
+     "sha256": "5ac83d6b1804d152f41af670745f07c63c0c4fffaa0c3a0a3c463106bdf8b0e8"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+     "sha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/plaza.json",
+     "sha256": "6a9ff42266fc86bf7ab55170dfb9320ecf7cf84473d077460a9a4843762bbf0f"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone1.json",
+     "sha256": "d7e3a24fabb6e848a38db66347d14bb20c31ae6ddb2b8e6854384615eaf36434"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/zone2.json",
+     "sha256": "fdd699d4df2ac35b1b6811f0de3e51ec5980722c677ca40c75659e61afe74554"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "one-sided",
+   "state": "candidate"
+  },
+  {
+   "id": "zone-board",
+   "file": "Assets/Game/Art/Models/zone-board.fbx",
+   "kind": "mesh",
+   "sha256": "1725b2e655f584c5b5e367d7cbc6b03925666d06b200ae068359adaeb7b9a050",
+   "bytes": 22332,
+   "triangles": 245,
+   "script": "ArtSource/blender/sr_hall_props.py",
+   "scriptSha256": "120329c882cbd7cff32ba6c0b15154115af367d1737108a87bfee90365db1dc7",
+   "sources": [
+    {
+     "file": "asset-library/sources/blender/gk_char_common.py",
+     "sha256": "52fcd27014d6e99ffdf0e1fbee7a93e344808e5b1fb7d2ee44de69c53137967a"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/cast.py",
+     "sha256": "0f142fb1b3d0f06febb11ab94ee1dde37f1ed27c96dc3aef4d2d3c8877c9c357"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/glyphs.py",
+     "sha256": "7672c65c8708b6a237cd787059f04f63696853ad08b54ae050f3b574f0bfd1de"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/kit.py",
+     "sha256": "0b7a46b1b39f20d4ca77f11d70fd938a62e65d5c2ea995b141a74a09dcbab1e0"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/s_hub.py",
+     "sha256": "0c6262cf8027216e0501e387ee57c27820cde14024df5dc4f43dc9563e6239a9"
+    },
+    {
+     "file": "docs/designs/speed-runner/source/blender/world.py",
+     "sha256": "2ff1ba853bd90eb4dcb18324ebde546774ae27b2b8672db218d36f83c3aa3380"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_common.py",
+     "sha256": "c8eba29e956c67afa027c33ea2da2af95f16a1bf9fe9085ea27c8a19ca94f7d1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/ArtSource/blender/sr_mesh.py",
+     "sha256": "bf497759cd196249e7f810ebce0491a460fd54c9f20c65c24d65a4408d652eea"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Areas/hall.json",
+     "sha256": "24d2df04aec324ef5d3725193ed93e45d72e94c07be935e04c922380b85e23b1"
+    },
+    {
+     "file": "projects/SpeedRunner3D/Assets/Game/Data/Art/legend-cells.json",
+     "sha256": "721d0b9c160262d7a74841ddcbace7a1a54da566f4c5849003195960801446c8"
+    }
+   ],
+   "blender": "5.3.1",
+   "origin": "made in this project from our own scripts, no outside input",
+   "note": "",
+   "state": "candidate"
+  }
+ ]
+}

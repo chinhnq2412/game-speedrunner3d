@@ -1,0 +1,18 @@
+{ "schema": "speedrunner.area/1", "id": "hall", "originZ": 0, "keyFactor": 1, "palette": "hall",
+  "deck": { "centre": [0, 7], "radius": 24, "neckHalfWidth": 6, "neckToY": 31 },
+  "alcoves": [ { "at": [-17.3, 24.5], "radius": 3.4 }, { "at": [17.3, 24.5], "radius": 3.4 } ],
+  "spawns": [ { "id": "S0", "at": [0, 0] }, { "id": "S1", "at": [0, 24] }, { "id": "S2", "at": [-4.6, 7.4] } ],
+  "bays": [ { "id": "1", "at": [-7.4, 8.8], "owner": "tavi" }, { "id": "2", "at": [-7.4, 14.0], "owner": "crew" }, { "id": "3", "at": [-7.4, 19.2], "owner": "crew" } ],
+  "bayRadius": 1.75,
+  "stands": [ { "id": "1", "at": [8.4, 4.2] }, { "id": "2", "at": [8.4, 8.8] }, { "id": "3", "at": [8.4, 13.4] }, { "id": "4", "at": [8.4, 18.0] }, { "id": "5", "at": [8.4, 22.6] } ],
+  "props": [ { "id": "zone-board", "at": [-8.5, 28.5] }, { "id": "head-start-gate", "at": [8.5, 28.5] }, { "id": "trail-kiosk", "at": [17.3, 24.5] }, { "id": "dynamo", "at": [-17.3, 24.5] } ],
+  "gate": { "at": [0, 31], "opening": 8.5, "header": 6.2, "post": 1.4 },
+  "blockers": [ { "id": "stand", "radius": 0.9 }, { "id": "bay-post", "radius": 0.4 }, { "id": "zone-board", "radius": 0.8 }, { "id": "head-start-gate", "radius": 0.8 }, { "id": "trail-kiosk", "radius": 1.5 }, { "id": "dynamo", "radius": 1.5 } ],
+  "keys": { "rowDepth": 2, "field": { "maxRadius": 19.25, "lockedHalfWidth": 3 }, "arrowsY": [4, 8, 12, 16, 20],
+            "loop": { "inner": 19.25, "outer": 21.75, "count": 64 }, "rim": { "inner": 21.75, "outer": 24, "count": 48 }, "alcove": { "radius": 25.1, "count": 3 } },
+  "light": { "height": 50, "turn": -127, "sky": "#A394FA" },
+  "crew": { "loopRadius": 21.25, "loopSpacing": 8, "loopMax": 2, "restRadius": 22.9, "apronM": [2.1, 4.5], "apronU": [3.5, -3.5],
+    "openings": [
+      { "spawn": "S0", "places": ["ring:2", "ring:3", "loop:49", "greet:left", "greet:right", "shop:4", "apron:0", "apron:1"], "few": ["ring:2", "loop:49", "apron:0"] },
+      { "spawn": "S1", "places": ["ring:2", "ring:3", "loopYield:75", "shop:4", "walkIn:left", "rest:188", "apron:0", "apron:1"], "few": ["loopYield:75", "walkIn:left", "apron:0"] },
+      { "spawn": "S2", "places": ["ring:2", "ring:3", "loop:125", "shop:4", "shop:3", "rest:188", "apron:0", "apron:1"], "few": ["ring:2", "loop:125", "apron:0"] } ] } }

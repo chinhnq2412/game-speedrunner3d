@@ -1,0 +1,63 @@
+{
+ "summary": "All props for the hall and the road are built as candidates in the staging folder: 33 FBX models from two new Blender scripts. Both scripts end with \"problems 0\". Nothing was installed, and nothing has been in Unity yet.\n\nThe previews sit beside the concept crops on the real key floor. The shapes hold up; the visible differences are listed under open.\n\n- Gate header: one constant (HEADER in sr_course_props.py) read from the area files, value 6.2. The header's lower edge is built at 5.05 m and its upper edge at 6.65 m, as in the pictures and as WorldLabelPlacer.HeaderEdge. 6.2 is the post height in the design script, not the clear height.\n- Fit with the scene code: WorldScenery.cs, PropList.cs and PrefabBuilder.cs appeared while I worked. I matched the rail ends, the fence panels and the closed fence to the WorldScenery.cs version of 11:33. Two faults remain on their side, see contractRequests.\n- README-props.md holds the measured size, pivot, front, triangles and place of every model. props-manifest.json has 33 records, all in state \"candidate\".\n- No C# was written, so compile.sh and domain_tests.sh were not run.",
+ "files": [
+  "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/ArtSource/blender/sr_hall_props.py",
+  "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/ArtSource/blender/sr_course_props.py",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/README-props.md",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/props-manifest.json"
+ ],
+ "proof": [
+  "blender -b --factory-startup -t 5 --python sr_hall_props.py -- --out <staging>: \"[SpeedRunner art] sr_hall_props: problems 0\", 12 files. Each is built twice with equal bytes, re-imported and checked for triangles only, untransformed nodes, vertex colours, no texture or path, at most 64 KB, object names and triangle limit",
+  "Hall triangles/limit: spin-ring 798/800, shoe-stand 264/280, sign-stand 20/20, zone-board 245/250, hall-rail-a and -b 102/120, hall-rail-post 30/40, hall-rail-alcove 478/480, trail-kiosk 538/600, dynamo 698/700, head-start-gate 280/280, curtain 12/20",
+  "blender -b --factory-startup -t 5 --python sr_course_props.py -- --out <staging>: \"[SpeedRunner art] sr_course_props: problems 0\", 21 files, same checks; \"a fence: 600 triangles; header value 6.2, lower edge built at 5.05 m\"",
+  "Road triangles/limit: gate 454/500, sign-gate-1/-2/-3 22/24/22 of 40, sign-gate-clear 8/8, bank column 48/48, medal 179/220, six islands 104/120 each, plaza-body 38/120, road-rail-a and -b 88/120, road-rail-end 30/40, fence-panel 124/124, goal-post 52/52, closed-gate 230/300, warn-tab 28/28",
+  "Hash check of files and scripts against props-manifest.json: records 33, mismatches [], largest file 41676 bytes, all states 'candidate', 5626 triangles in all; the only file without a record is shoe.fbx, a copy used for the previews",
+  "Preview runs of both scripts: 25 pictures written without errors; I looked at each of them. Some were re-rendered after a later rebuild that did not change the models they show"
+ ],
+ "captures": [
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/hall.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/spin-ring.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/spin-ring-hub.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/shoe-stand.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/zone-board.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/hall-rail.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/trail-kiosk.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/dynamo.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/head-start-gate.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/gate-1.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/gate-2.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/gate-front.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/plaza.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/bank.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/medal.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/medal-close.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/road-rail.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/way.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/islands.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/island-side.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/yard.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/fence.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/closed-fence.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/warn-tab.png",
+  "/private/tmp/claude-501/-Users-chinhnq--claude-spares-spare-nThjKe/83bc9ec2-eac6-42c8-b07e-24c613d5bd85/scratchpad/props/previews/warn-tab-close.png"
+ ],
+ "contractRequests": [
+  "Scripts/Editor/WorldScenery.cs, Stand(): the shoes hang 0.9 m too high, because shoe.fbx has its pivot under the sole and the design's shoe at the ankle. After the line that sets shoe.rotation add: shoe.position += shoe.rotation * new Vector3(0f, -0.25f * ShoeScale, 0f);",
+  "Scripts/Editor/WorldScenery.cs, Gate(): the cleared arch is stretched by 1.18 but its sign is not, so the chevrons miss the amber plate by about 0.66 m. Replace Put(sign, gate, at, FacesRunner); with Put(sign, gate, at, FacesRunner).localScale = new Vector3(width, 1f, 1f);",
+  "ArtSource/blender/sr_build_all.py, STEPS, for the integration step: append (\"sr_hall_props\", \"blender\"), (\"sr_course_props\", \"blender\")",
+  "Only if the island and plaza bodies are wanted: Scripts/Floor/DeckMeshBuilder.cs line 262 draws straight walls down to -5.4 m, which hide island-1 to -6 and plaza-body. Replace -deck.Depth - 0.4f with about -0.9f and place the models. Otherwise do not install these seven files.",
+  "Optional: PrefabBuilder already gives sign-* and mark-* their materials. For the same at import, ModelRules.MaterialPathOf would map \"sign-\" to MaterialBuilder.Sign and \"mark-\" to MaterialBuilder.MarkFlat, and GetVersion would return 2."
+ ],
+ "open": [
+  "Not verified in Unity: import, axes, materials, SR_Sign letters, see-through marks and draw order. The preview light has no glow, fog or town, so aqua, amber and white look duller than in the concept pictures.",
+  "The crew's hoop (SpinHoop.cs) puts its axle 1.15 m above the runner's feet, but the rollers of spin-ring.fbx are made for an axle at 1.5 m. A runner in a bay should stand about 0.35 m higher, or the hoop cuts through the base.",
+  "Medal, for the owner: built with one wing on the right and a cream rim, as ART_DIRECTION.md and the Bank glyph say. Pictures 09 and 10 show two wings and a gold rim. The bolt leans like the interface icon; the pictures show it mirrored.",
+  "The fence net is coarser than in picture 06 (diamonds of 0.57 x 0.73 m), because a whole fence is already at its limit of 600 triangles. A finer net needs a texture or a higher limit.",
+  "Facets show close up on the hoop rims, the rollers and the knobs of the goal posts, and the warn tab has corners where the picture has curves. All of these are at or near their triangle limits.",
+  "Gate names on the models are English only, because the atlas has no Vietnamese letters. The name is a separate object, so the interface can replace it. Nobody writes fence.closed on the closed gate's board yet; the README gives the free area.",
+  "warn-tab.fbx is not used by the code yet. The Bank column lacks the soft fade at its outline. The dynamo exists only in its locked state.",
+  "Own limits not found in the plan: trail kiosk 600, alcove rail 480 (four pieces), closed gate 300. Every model is a candidate and needs a person's approval.",
+  "Do not install shoe.fbx from the staging folder: it is only a copy for the previews."
+ ],
+ "blocked": false
+}

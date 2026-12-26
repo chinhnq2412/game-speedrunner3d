@@ -1,0 +1,5 @@
+{ "schema": "speedrunner.area/1", "id": "plaza", "length": 24, "width": 16, "keyFactor": 1, "palette": "hall", "rows": "BABABABABABA",
+  "bank": { "m": 7, "u": 4.5, "diameter": 5, "dwell": 0.5, "column": 4.6 },
+  "go": { "lineM": 22, "u": -2, "opening": 8.5, "header": 6.2, "barM": [22, 24], "barU": [-6, 2], "shutFrom": 2 },
+  "chevronRows": [6, 8, 10], "chevronU": [-6, 2], "leaveOut": { "bank": 10, "goBar": 4 }, "backBarrierM": 0.2,
+  "crew": { "waitM": [8, 14], "waitU": [-7.5, -5.5], "goU": [-6, -4], "apronM": [2.1, 4.5], "apronU": [3.5, -3.5] } }

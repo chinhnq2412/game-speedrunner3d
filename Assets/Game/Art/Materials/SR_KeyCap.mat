@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SR_KeyCap
+  m_Shader: {fileID: 4800000, guid: 9ec610a036d8b4679be0b2deafc641c3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Legends:
+        m_Texture: {fileID: 2800000, guid: b7fd7aa27cc0545fe9ffccac6c3e3fb2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 11d217fece2894903b029186ac857bb7, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SRKeyState:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats: []
+    m_Colors:
+    - _Amber: {r: 1, g: 0.6431373, b: 0.07058824, a: 1}
+    - _Aqua: {r: 0.12156863, g: 0.78431374, b: 0.8901961, a: 1}
+    - _BankCell: {r: 32, g: 2, b: 0.64, a: 0.3}
+    - _Coral: {r: 1, g: 0.30980393, b: 0.2901961, a: 1}
+    - _Cream: {r: 1, g: 0.95686275, b: 0.87058824, a: 1}
+    - _Distant: {r: 24, g: 54, b: 0, a: 0}
+    - _GoCell: {r: 33, g: 2.2, b: 0.704, a: 0}
+    - _Ink: {r: 0.13333334, g: 0.101960786, b: 0.33333334, a: 1}
+    - _Legend: {r: 1, g: 0.32, b: 0.08, a: -0.6}
+    - _Lit: {r: 1, g: 0.8784314, b: 0.4, a: 1}
+    - _NoiseScale: {r: 0.4, g: 0.92, b: 0, a: 0}
+    - _Picture: {r: 13, g: 19, b: 0.6, a: 0.2}
+    - _Snow: {r: 0.9529412, g: 0.96862745, b: 1, a: 1}
+    - _Track: {r: 0.58431375, g: 0.5686275, b: 0.7764706, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

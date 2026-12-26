@@ -1,0 +1,139 @@
+{
+ "verdict": "The models can stay as candidates for U1. The set is not ready to show the owner yet, mostly because of how the scene uses the models.\n\nNUMBERS I CHECKED MYSELF\n- I imported 60 FBX files into Blender: all 33 props, the shoe, 25 town models and Klonk. The Klonk animation file was only hash-checked.\n- Triangles, sizes, node names and pivots match both READMEs, and every limit is kept. The tightest are spin-ring 798/800, hall-rail-alcove 478/480, dynamo 698/700, fence 600/600 and Klonk 4,496/4,500. The largest prop file is 41,676 bytes.\n- The limits for the kiosk, the alcove rail and the closed gate are the team's own. They are not in the plan.\n- Fronts face the right way in every preview and Unity capture I opened.\n\nPROVENANCE\n- All 88 installed records match their files, scripts and sources. All are in state \"candidate\" with origin \"our own scripts\", and no installed art file lacks a record.\n- island-1 to island-6 and plaza-body are staged only, as decided.\n- The town FBX files are no longer in staging. I checked the installed copies against the town manifest instead.\n\nPLACING\n- The staged and installed backdrop.json are identical: 225 objects in 57 batches.\n- The nearest object is 3.9 m from a deck and the nearest pine 6.0 m, so the 3 m rule holds.\n- The prop coordinates agree with hall.json, plaza.json and zone2.json.\n\nNOT CHECKED\n- Frame rate and real draw calls.\n- The team's 28,664-triangle worst view.\n- Any scene built after the Unity captures of 12:04 to 12:05. I read the scene code after those captures, and the faults below were still in it.\n\nCLOSE THESE FIRST\n1. Put the real Klonk in the scene.\n2. Keep his face in the picture.\n3. Lower the stand shoes by 0.9 m and give the five pairs different colours.\n4. Replace the crude running ring.\n5. Use the rounded warn tabs.\n6. Write the text on the closed fence.\n7. Line up the sign on the cleared arch.",
+ "worksForTheOwner": "WHAT THE OWNER WOULD LIKE\n- The hall is recognisably picture 03. Rings stand left, shoe stands right and the gate in the middle, with the board, kiosk, dynamo and small arch in the right places. Everything has the right size beside Tavi.\n- The violet gate is almost the picture: snow on top, gold balls with snow caps, a gold number plate and clean cream letters.\n- Snow lies on the rails, gates, kiosk, roofs and pines. The pastel town with lit windows and the white pines with green edges give the right winter mood.\n- Klonk's finished model is the best piece. The bucket head, angry brows, lamp eyes, teeth, coil arms, wind-up key and big red-and-white boots match his picture. With one boot raised he looks dangerous and funny at once.\n\nWHAT WOULD DISAPPOINT\n- In the game Klonk is still a robot made of plain boxes. Close up you see only his belly and legs, because his face is above the picture.\n- All five pairs of shoes are the same blue-and-white pair, and they hang far above their stands. The picture shows five colours, just above the discs.\n- The ring Tavi runs in looks like a rough sketch beside the good rings next to it.\n- Klonk's warning marks are thin red spikes, not the friendly rounded zigzags of the picture.\n- The sign on the last fence is empty, so the road looks unfinished rather than \"coming next\".\n- Some houses near the road have a few giant windows and look like cardboard.\n- Close up, round things show corners: ring rims, gold balls, lamps and clouds. The aqua lines look painted, not lit.\n\nTWO CHOICES FOR THE OWNER\n- Medal: one wing, as the text says, or two wings, as in the pictures.\n- Klonk's boots: 1.6 m, as decided now, or the bigger 2.26 m boots of the picture.",
+ "findings": [
+  {
+   "severity": "Blocker",
+   "where": "Zone 2 preview in Unity: Scripts/Editor/WorldBuilder.cs line 94, Scripts/Gameplay/KlonkView.cs",
+   "issue": "The finished Klonk is installed but not shown. The game shows a stand-in with cubes for hands and boots, a steel barrel and violet box boots with a red plate. The plan allows a grey-box Klonk only with real boots, and these are boxes.",
+   "fix": "Apply the town report's requests 2 and 3: KlonkView drives the Animator of char-klonk, a controller holds the six states, and WorldBuilder passes the model. The six clip rows are already in clips.json and _Opacity is already in SRVertexLit.shader. Then repeat the yard captures.",
+   "evidence": "WorldBuilder.cs line 94 still calls klonk.Configure(solid, ring, null, null, null). The box robot is visible in yard-ring-as-07-duel.jpg, plaza-arch-player.jpg and plaza-bank-as-10-bank.jpg. The good model is in town/previews/sheet-klonk.png beside concepts/16-cast-klonk.jpg."
+  },
+  {
+   "severity": "Major",
+   "where": "Klonk near Tavi, player camera",
+   "issue": "His head leaves the top of the picture. The player sees a belly and two legs, so the face that makes him funny and dangerous is missing at the most important moment.",
+   "fix": "Solve it with the camera, as already decided: tilt up or step back while he is close, within the numbers of GDD 3 and UI_DESIGN 7. Keep the hop height. Accept it only when eyes and teeth are visible at the ring lock, at the landing and while he is stuck.",
+   "evidence": "view-klonk.png and view-stuck.png in town/previews; yard-demo-ring-player.jpg and yard-demo-landing-player.jpg from Unity. In view-stuck.png the top is cut although he stands on the ground."
+  },
+  {
+   "severity": "Major",
+   "where": "Shoe stands in the hall: WorldScenery.cs, Stand(), lines 151 and 152",
+   "issue": "The shoes hang about 0.9 m too high, with a wide empty gap above every stand. In picture 03 they float just above the disc.",
+   "fix": "After the line that sets shoe.rotation add: shoe.position += shoe.rotation * new Vector3(0f, -0.25f * ShoeScale, 0f);",
+   "evidence": "Same crop of hall-s0-as-03-hub.jpg and concepts/03-hub.jpg compared side by side. The correction is not in the current code. README-props.md line 30 gives the same 0.9 m, and the staging preview, which applies it, looks right."
+  },
+  {
+   "severity": "Major",
+   "where": "Shoe stands in the hall: shoe.fbx used five times",
+   "issue": "All five pairs are the same aqua, white and orange shoe, so the stands do not look like a shop with five different rewards. The shape is also a flat, angular high-top, where the picture has a puffy toy shoe with round toe, heel and collar.",
+   "fix": "Make five colour versions with vertex colours from the sneaker table in ART_DIRECTION.md, or from the five colours of picture 03. Then round the toe, heel and collar. The shoe has 236 triangles against a 250 limit, so rounding needs triangles moved around or a small increase.",
+   "evidence": "In concepts/03-hub.jpg the five shoes are aqua, crimson, blue, green and violet. In hall-s0-as-03-hub.jpg and props/renders all five are identical."
+  },
+  {
+   "severity": "Major",
+   "where": "Spin Ring around a runner: Scripts/Gameplay/SpinHoop.cs",
+   "issue": "The ring Tavi trains in is a second, cruder shape made in code: flat band rims, square orange blocks, thin bars and no base. It stands beside the good spin-ring.fbx and looks unfinished. From the side the near rim also crosses his body.",
+   "fix": "Use the geometry of spin-ring-hoop for the turning ring, with its round studs and wide indigo slats. In a bay, stand the runner about 0.35 m higher: the code's axle is 1.15 m above the feet, while the rollers of the model are made for an axle at 1.5 m.",
+   "evidence": "ring-as-04-ring.jpg beside concepts/04-ring.jpg. SpinHoop.cs builds the rungs and lamps with solid.Box at radius 1.2 and lifts the hoop by Radius - 0.05. README-props.md gives the model's axle as (0, 1.5, 0)."
+  },
+  {
+   "severity": "Major",
+   "where": "Warning marks round Klonk's ring: KlonkView.cs, MakeTab()",
+   "issue": "The eight warn tabs are thin red spikes. They nearly vanish when seen from the side and do not look like picture 06. The model warn-tab.fbx exists and is not used. That model still has hard corners where the picture has curves.",
+   "fix": "Show warn-tab.fbx, turned towards the camera because it is made to be seen from the front only. Round the zigzag corners. It is at 28 of 28 triangles, so allow about 12 more. Keep the ink edge, coral blade and white core.",
+   "evidence": "In yard-ring-as-07-duel.jpg the two tabs at the sides of the ring are almost lines. props/previews/warn-tabs.png beside props/concept-crops/warn-tabs.png. README-props.md says: Not used by the code yet."
+  },
+  {
+   "severity": "Major",
+   "where": "Closed fence at m 56 of zone 2",
+   "issue": "The sign board carries a lock and an empty cream area. The plan asks for \"Opens in the next version\". Without it the player meets a dead end with no explanation.",
+   "fix": "Write the text fence.closed as a world label or sign on the free area: middle (0.62, 1.62, 0.292), room 4.55 x 1.12 m, in English and Vietnamese. Add a capture check for it.",
+   "evidence": "The board is empty in closed-fence-player.jpg, closed-fence-player-hud.png and yard-ring-as-07-duel.jpg. The text exists in text.json line 38 and the id in TextIds.cs, but no script places it."
+  },
+  {
+   "severity": "Major",
+   "where": "Cleared arch at the end of zone 1: WorldScenery.cs, Gate()",
+   "issue": "The arch body is stretched by 1.18, but its sign is not. The double chevron slides off the gold plate onto the violet bar and looks like a mistake on the first arch the player reaches.",
+   "fix": "Give the sign the same scale: Put(sign, gate, at, FacesRunner).localScale = new Vector3(width, 1f, 1f); as README-props.md says (same place, turn and scale as the gate).",
+   "evidence": "Enlarged crop of zone1-islands-player.jpg: the chevrons sit on the right edge of the hexagon and half outside it. The current Gate() scales only body."
+  },
+  {
+   "severity": "Major",
+   "where": "Houses near the road: backdrop.json, prop-city-block-*-far",
+   "issue": "Low-detail house models stand as close to the road as the detailed ones. They have two columns of giant windows and look like cardboard beside the pictures, which show four or five small columns.",
+   "fix": "Use the near models for the 17 far-type blocks with |x| under 72 m, and give the two detailed hall blocks at x = +/-78.6 back to the far type. Run sr_backdrop_layout.py again, because the team's worst view is already 28,664 of 30,000 triangles. If it goes over, redraw the far texture of windows as three smaller columns instead.",
+   "evidence": "My distance check: 51 far-type blocks begin at 50.4 m from a deck, while 20 detailed blocks stand between 44.4 and 94.3 m. Seen at the left edge of zone1-islands-player.jpg, zone1-run-up-player.jpg and view-zone1b.png."
+  },
+  {
+   "severity": "Major",
+   "where": "Town and trees: WorldScenery.cs, Town()",
+   "issue": "The 225 surroundings are placed one by one. The limit of 60 draws in a view holds only when each of the 57 batches is one mesh. This does not change the look, but it decides whether this scenery can stay on a phone.",
+   "fix": "Combine by the batch field as decided, using request 1 of the town report. Then measure real draw calls in Unity.",
+   "evidence": "Town() calls Put for every object. No script reads the batch field or calls CombineMeshes. README-town.md states up to 150 objects in a straight view without combining."
+  },
+  {
+   "severity": "Minor",
+   "where": "Spin Ring, dynamo, goal posts, lamps, kiosk, head-start disc",
+   "issue": "Round parts show corners close up. The gold balls on the goal posts look like hex nuts with a white tip, the lamp bulbs are octagons, and the ring rims and rollers are visibly angular. This is the largest remaining gap to the soft toy look of the pictures.",
+   "fix": "Start with the goal-post balls, because the player stands right beside them: use smooth normals and 8 to 10 sides, with a round snow cap like the one on the gate. Then smooth the normals on the ring rims. Most of these models are at their limit, so take triangles from hidden faces or raise the limit a little.",
+   "evidence": "Goal posts in closed-fence-player-hud.png; spin-ring.png, dynamo.png and head-start-gate.png in props/previews beside their concept crops. Measured triangles: goal post 52/52, ring 798/800, dynamo 698/700, head-start gate 280/280, lamp 80/80."
+  },
+  {
+   "severity": "Minor",
+   "where": "Aqua light lines on gates, rails and the ring base",
+   "issue": "They are flat mid-cyan stripes. In the pictures they are pale in the middle and look lit.",
+   "fix": "Put a lighter, nearly white aqua core in the vertex colours, with the present aqua at the edges, on the unlit setting that the lamps already use. No bloom.",
+   "evidence": "plaza-bank-as-10-bank.jpg beside concepts/10-bank.jpg, and plaza-arch-player.jpg beside concepts/09-choice.jpg."
+  },
+  {
+   "severity": "Minor",
+   "where": "Bank column on the plaza: mark-bank-column.fbx",
+   "issue": "The light over the Bank key reads as a faint tinted glass box with hard upright edges, and it muddies the keys and the co-player behind it.",
+   "fix": "Fade the colour out towards the left and right outline and keep a warmer amber at the foot. A camera-facing shape with a soft edge in the vertex colours is enough and costs fewer than 48 triangles.",
+   "evidence": "The straight vertical edges are visible in plaza-arch-player.jpg and plaza-bank-as-10-bank.jpg. The props report also names the missing soft fade."
+  },
+  {
+   "severity": "Minor",
+   "where": "Medal over the Bank key: medal.fbx",
+   "issue": "It has one wing and a cream rim, as ART_DIRECTION says. The approved pictures 09 and 10 show two wings, a gold rim and the bolt leaning the other way. With one wing it looks lopsided, and the white wing is lost against the snowy rail.",
+   "fix": "Ask the owner once: one wing or two. If two, mirror the wing. The model has 179 of 220 triangles, so check that the second wing fits. In both cases give the wing a thin violet or ink edge so that it stands out on snow.",
+   "evidence": "plaza-arch-player.jpg and plaza-bank-as-10-bank.jpg beside concepts/10-bank.jpg. UNITY_PLAN decision 13 sets one wing by default."
+  },
+  {
+   "severity": "Minor",
+   "where": "Klonk, clip klonk-stuck",
+   "issue": "He does not look stuck. Both boots stand flat side by side, the boot is hardly in the snow, and the mitts hang in front of the dial instead of pulling the leg. The player should understand at once that now is the moment to run past.",
+   "fix": "Lean the body further back, put both mitts on the right shin, let the leg stretch and snap with each tug, and put a snow mound round the boot. Keep the 1.6 m boots and the 0.8 s loop.",
+   "evidence": "Row stuck in town/previews/sheet-klonk-clips.png and view-stuck.png, beside concepts/07-duel.jpg and 16-cast-klonk.jpg."
+  },
+  {
+   "severity": "Minor",
+   "where": "Fence and road rails: fence-panel.fbx, road-rail-a and road-rail-b",
+   "issue": "The net is coarser than in picture 06, and the rail posts end in sharp points where the pictures show flat, slightly rounded ends. Both look harder than the soft style around them.",
+   "fix": "Flatten the lower tip of the rail posts first; the rails have 32 triangles free each. Leave the net for U1, because the fence is at its limit of 600. A finer net needs a small texture or a higher limit.",
+   "evidence": "The post tips are clear in plaza-bank-as-10-bank.jpg beside concepts/10-bank.jpg. Measured: rail 88/120, fence panel 124/124."
+  },
+  {
+   "severity": "Minor",
+   "where": "Sky and horizon: prop-cloud-a, prop-cloud-b, prop-crown-hill",
+   "issue": "The clouds are rows of angular lumps with a flat underside, not soft puffs. The hill with the Crown looks like a violet dome with a small lighthouse, so the goal of the whole game is not recognisable.",
+   "fix": "Clouds: smooth normals and fewer, larger lumps of different size. They have 96 to 144 triangles free. Hill: add three to five clear crown points and a warm light on top. It has 38 triangles free.",
+   "evidence": "zone1-run-up-as-05-way.jpg, zone1-islands-player.jpg and plaza-arch-player.jpg. LEVEL_DESIGN.md line 21 wants the Crown visible from every plaza. Measured: clouds 288 and 240 of 384, hill 362 of 400."
+  },
+  {
+   "severity": "Minor",
+   "where": "Near pines in Unity",
+   "issue": "Saw-tooth shadow stripes run over the white snow of the closest pines and look like a drawing error.",
+   "fix": "Raise the normal bias of the sun a little, or stop the pines from receiving their own shadow while they still cast one on the ground. Check it on the phone profile.",
+   "evidence": "Left pines in zone1-run-up-player.jpg and zone1-islands-player.jpg; the pine behind the fence in closed-fence-player-hud.png."
+  },
+  {
+   "severity": "Minor",
+   "where": "Lamps along zone 1: backdrop.json",
+   "issue": "Sixteen white masts in one straight line on the right form a picket fence that draws the eye away from the road. Picture 05 has only banners there. Near the end the spacing drops from 12 m to 6 m.",
+   "fix": "Keep the design's 12 m if it is wanted, but alternate the sides of the road and remove the extra lamps at z 193 and 205.",
+   "evidence": "zone1-run-up-as-05-way.jpg beside concepts/05-way.jpg. The lamps stand at x 9.3, z 43 to 187 every 12 m, then 193, 199 and 205."
+  }
+ ]
+}

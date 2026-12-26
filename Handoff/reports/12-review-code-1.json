@@ -1,0 +1,118 @@
+{
+ "verdict": "U1 is not done yet. I found no blocker in the running game: nothing stops it from starting, and nothing loses progress. What is missing is mostly proof, plus some visible faults.\n\nSnapshot: I read files, pictures and test results up to 12:18 on 2026-12-24. Another agent was changing the shaders, WorldScenery, SceneryBatches, WorldSign and UiModule during the review. Those edits are not built, tested or photographed. As they stand, the editor code cannot compile (finding 1).\n\nChecked and in order:\n- **Start-up:** the five modules run in the planned order, and services exist before anyone asks for them. Audit checks the references.\n- **Axes:** X = -u is right in fence mouths, colliders, course and camera.\n- **Step order and presentation:** fixed step in FixedUpdate, interpolated picture in Update. The camera cuts cleanly.\n- **Two thumbs:** each finger stays with what it landed on, and interface buttons win.\n- **Save:** it is flushed on quit and on app pause, and a prize is paid once.\n- **Camera:** the numbers of GDD 3 and UI_DESIGN 7 match CameraRules.\n- **Phone pipeline is clean:** no ambient occlusion feature, HDR, depth texture, opaque texture or post-processing. MSAA is 4 and render scale 0.8. Only the asset's name is tested, so somebody could add ambient occlusion and no test would fail.\n- **EditMode:** 578 of 578 passed in editmode-3.xml, run at 11:47. That is before the editor changes of 12:00 to 12:17.\n- **PlayMode:** 59 of 66 passed in playmode-5.xml.\n- **Reachable by input:** of the \"In U1\" column, the only item I found that cannot be reached is the sentence on the closed fence.\n\nNot verified:\n- Anything on a phone: frame rate, draw calls, memory, touch and return from the background.\n- Sound.\n- The Audit and art-record counts, which I have only as claims.\n- These files, which I did not read: AuditReport, Capture, FloorLabBuilder, LabCapture, LabMeasure, U1Batch, ArtFiles, ArtImport, TextureRules, BotTimeline, SafeRoutine, StillCapture, FloorLabTests, FullStepTests, LetterReader, MotorAgreementTests, RoadDataTests. In ModelRules I only looked up the material lines.\n\nI ran no Unity, compile or test, and I changed nothing.",
+ "worksForTheOwner": "What the owner would like: the floor really is a keyboard lying in snow, with one clear colour per zone and one big cream letter on each ordinary key. Keys sink and glow amber under the feet. Snow jumps up and clearly grows from 6 to 12 to 24 m/s. In zone 1 the co-players run beside Tavi with an \"AI\" chip, and the result panels say who ran along and that they are AI.\n\nWhat would disappoint:\n- In the very first picture of the hall, nobody carries an AI label.\n- In the yard with Klonk, Tavi is alone for about 40% of the time.\n- Klonk is still built of blocks, and his head can leave the picture.\n- While Tavi lies knocked out under the fail panel, Klonk keeps stomping on him and the picture shakes.\n- In the pictures, giant identical shoes float above the stands and the sign on the closed fence is empty. Both repairs are written but not built.\n- Several pictures show half-transparent panels, stacked numbers and a red wash that a player would not see like that. The set is also incomplete: no fall, no 1920 x 1080 and no comparison sheet. These pictures should not go to the owner as they are.",
+ "findings": [
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Editor/WorldBuilder.cs, BuildScene (lines 94 and 96) and BuildModules; EditorArt/ModelRules.cs, MaterialPathOf (line 97); Gameplay/KlonkView.cs, Prepare (153) and ShowFigure (342); Gameplay/RunnerAnimator.cs, FindParts (269)",
+   "issue": "The edits of 12:13 to 12:17 are half connected (state at 12:18).\n1. The WorldScenery constructor now needs four arguments, but BuildScene still passes three, so the editor assembly cannot compile.\n2. Nobody calls UiModule.SetSigns, so the new sign on the closed fence would stay empty.\n3. The new fading material SR_VertexLitFade is used by nobody. KlonkView and RunnerAnimator decide 'can fade' by asking for the property _Opacity, which every SR/VertexLit material now has. The holes are only cut with the keyword _SR_FADES. Klonk used to be hidden below 50% opacity. Now he would stay fully solid between the camera and Tavi, and co-players would still pop away at close range instead of fading.",
+   "fix": "Pass the solid material to WorldScenery and collect the WorldSigns for UiModule.SetSigns. Give SR_VertexLitFade to the runner models and to Klonk. Let both _fades checks ask for the keyword (IsKeywordEnabled) and not for the property. Add one test: Klonk 3 m behind Tavi is either drawn with the fading material or hidden.",
+   "evidence": "A search for VertexLitFade finds only its definition and creation in MaterialBuilder. WorldBuilder line 80 loads VertexLit and line 94 hands it to Klonk. SRVertexLit.shader runs clip only inside #ifdef _SR_FADES. The WorldScenery constructor at line 70 has four parameters, the call at WorldBuilder line 96 has three. SetSigns has no caller in Editor or EditorArt."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode: BudgetTests, HudWorldTests, KeyFloorWorldTests, SaveTests, SnowWorldTests, TouchTests, RequiredDataTests, WholeRunTests; and CrewWorldTests.TheCrewNeverChangesTavisRun",
+   "issue": "Eight test files have never run in Unity. So these U1 checks have no result yet: P2 (two thumbs on buttons), V13 (snow grows with speed), V14 (interface places and AI chips), V15 (cost), V16 (save and load) and V17 (the owner's floor in the real scene). V10 (the crew never changes Tavi's run) is unproven too: its test failed on its precondition before it compared anything. Reporting '59 of 66' hides this.",
+   "fix": "Run the whole PlayMode suite again after the next build. Report per check of plan section 9: passed, failed or not run. Do not call U1 done while one of these is 'not run'.",
+   "evidence": "The eight files have no .meta file and do not appear in /Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/test-results/playmode-5.xml, which is the newest result (12:06). TheCrewNeverChangesTavisRun: 'Expected: String containing \"Fell\" ... But was: RunStarted, ZoneEntered, ArchCrossed, WentOn, RunEnded, FenceReached, PanelDue'."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Playtest/CaptureTour.cs, Watch (line 323); Playtest/RunPilot.cs",
+   "issue": "The capture tour stopped half way, so the evidence of plan 9.4 is incomplete. The automatic player did not fall at gap 2, and Watch throws at once. Everything after it is lost: the 1920 x 1080 pictures, the measurements and the sheet beside the concept pictures. There is no picture of a fall or of the return. RunPilot was changed at 12:06, but no run has happened since.",
+   "fix": "Collect the fault, finish the second size, the measurements and the sheet, and only then fail. Then run it again with the changed RunPilot.",
+   "evidence": "playmode-5.xml: 'the automatic play did not pass: moment fall came: never in the first run; moment fall-return came: never in the first run; fell once at gap 2: 0 falls'. The folder /Users/chinhnq/Game/AI-Game-Factory/artifacts/speed-runner-unity/u1 has no file with 1920, no measures.csv, no sheet and no fall picture."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/UI/GameUi.cs, Show (line 165) and ShowCrew (line 219); Playtest/CaptureTour.cs and RunBot.cs",
+   "issue": "The milestone pictures show an interface that no player would see. The game runs with Time.captureFramerate = 60, but the interface counts real time with Time.unscaledDeltaTime. In a picture taken 500 ms after the hit, the whole HUD is still there with a strong red wash. By design the HUD is gone at 200 ms and the edge at 400 ms. Panels are half transparent, 'Medals: 0' stands beside '+1 medal', and '+1.0' numbers lie on top of each other. The owner would judge the wrong thing, and a real interface fault could hide behind this.",
+   "fix": "Give the interface its time step from the game (one clock that the capture can set), or let the bot wait in interface seconds before each picture. Then take all pictures with HUD again.",
+   "evidence": "In the u1 folder: knock-out-500ms-player-hud.png, fail-panel-player-hud.png, bank-panel-player-hud.png, fence-panel-player-hud.png and ring-player-hud.png (three stacked '+1.0'). GameUi.cs lines 165 and 219 read Time.unscaledDeltaTime."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/UI/CrewLabels.cs, TryFigure (line 138); UI/CrewLabelPlacer.cs, PlaceLabel (line 155)",
+   "issue": "The first picture of the game shows three co-players and not one AI label. The two in the Spin Rings are about 100 px tall. In the hall a name plate needs 140 px, and the small chip is switched off there (ChipWhenSmall is false in the hall). The code follows UI_DESIGN.md line 309. But plan 9.4 asks for readable AI labels in this picture, and the owner wants the characters 'always labelled AI'. HudWorldTests.EveryCoPlayerIsMarkedAsAi will fail here when it first runs.",
+   "fix": "Allow the chip from 80 px in the hall as well: set ChipWhenSmall to true everywhere and correct line 309 of UI_DESIGN.md with it. This is a small design decision for the lead. Check afterwards that a chip finds room between Speedo, hint chip and START GATE.",
+   "evidence": "In the u1 folder: hall-s0-player-hud.png and ring-player-hud.png (figures at x about 785 and 870, no label). The code is 'ChipWhenSmall = view.State.Area != AreaId.Hall' with PlateFrom = 140 and ChipFrom = 80. The test asks for 1 to 3 labels in the first picture of the hall."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Gameplay/RunSession.cs, Command (Resume), Advance, Pause, OnApplicationPause; Gameplay/GameInput.cs, Poll",
+   "issue": "What a thumb does during 3-2-1 is kept and happens in the first step after it. The pause panel is closed during the count, so fingers reach the jump button and the camera area, but no step uses them up. Example: the player pauses before a gap, taps Jump at '1' and swipes. At 'go' Tavi jumps at once and the camera swings, and he can fall. A second gap: when the app goes to the background during the count, Pause changes nothing new and the count goes on after the return (read from code, not tried on a phone). No PlayMode test touches pause, resume, count, Give up or background, although pause with 3-2-1 is a U1 item.",
+   "fix": "On Resume, throw away the stored jump and camera turn but keep the stick. On app pause, stop the count and open the pause panel again. Add a test: tap Jump during the count, resume, and Tavi stays on the ground.",
+   "evidence": "RunSession.Command: 'case UiCommand.Resume: _rules.Paused = false;' and nothing else. Advance returns while paused, before ReadInput consumes jump and look. GameUi.OwnsTouch blocks only for an open panel or a button. A search for Pause and Resume over Tests/PlayMode and Playtest found nothing."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode: CrewWorldTests.SomebodyIsAlwaysThereAndNeverInTheWay, SlideTests.EveryObstacleLetsARunnerSlide, WorldCameraTests.ThePlazaIsShownFromFartherBack, and the note of CaptureTour",
+   "issue": "Four faults that the lead already knows are confirmed in the test result:\n1. In the yard somebody is in the picture only 59% of the time (90% wanted), so Tavi often runs alone. That goes against the wish for co-players who really play alongside.\n2. At Gate 1, at both Go gate posts and at fences A and B, the body goes into the wall of the scene.\n3. Behind the Go gate the camera is 0.23 m off to the side.\n4. A co-player stands 3.9 m from Klonk's ring where the plan asks for 5 m.",
+   "fix": "Fix 1 and 4 in crew.json or the crew director and measure again. For 2, make the rule and the collider use the same shape, square or round. For 3, end the plaza shift at the gate. Do not loosen the test limits.",
+   "evidence": "playmode-5.xml: '0.588516414f' against 0.9; the list of five places at levels 4 and 20; '-0.232071459f' against 0 +/- 0.12 with calm camera on and off; 'metres from the nearest co-player to the ring 3.899, the plan asks for 5 or more'. The pictures yard-stop, closed-fence and fence-panel show Tavi alone."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Gameplay/RunSession.cs, Advance; Gameplay/SessionEffects.cs, Stomp; Domain/KlonkClock.cs, Guard and TickWalk",
+   "issue": "After a knock-out Klonk goes on. He walks, aims at the lying Tavi and stomps on him again about every four seconds under the fail panel, with snow, sound and a camera shake at full strength because Tavi is right there. UI_DESIGN section 7 and check V9 say the camera then holds still. The rules are safe (Tavi is not hit twice), but it looks as if he is.",
+   "fix": "Give KlonkClock no new target once Tavi is knocked out: let him finish the stuck phase and then stand and look. Send no shake in the phases KnockOut and Result. Let the camera test read the real camera transform for 6 s.",
+   "evidence": "Advance ticks every DangerClock in all phases except the first 80 ms. TickWalk checks only area and box, not the mode of the runner. The shake depends only on the settings Calm camera and Less motion, and SpeedCamera.Shake has no guard for a knock-out. WorldCameraTests.AKnockOutShowsItsReason reads View.Pose, which does not contain the shake."
+  },
+  {
+   "severity": "Major",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Editor/SceneryBatches.cs and WorldScenery.cs, Town; Gameplay/AreaStreamer.cs; Tests/PlayMode/BudgetTests.cs",
+   "issue": "The cost on a phone is unknown. The scene that was built and photographed holds 385 separate props, and the town alone can cost up to 150 draws, where the plan allows 120 batches for everything. Putting the town into batches was written at 12:15 but is not built. Klonk's eight warning tabs are eight more draws. AreaStreamer switches whole areas on during a run, which can cause a short hitch. The last game in this repository ran at 9 fps on the Galaxy A15, so this should not wait until U4.",
+   "fix": "Finish the batching, build, and run BudgetTests in the hall with eight and in the yard with seven co-players. Write the numbers down. Measure the longest frame when an area is switched on.",
+   "evidence": "WorldBuilder's report of 385 props comes from the lead. The figure of 150 draws stands in the summary of SceneryBatches. The limit of 120 batches is in UNITY_PLAN.md line 471. BudgetTests has never run."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Editor/WorldScenery.cs, ShoeOver, Dress and Yard; UI/WorldSign.cs",
+   "issue": "In all current pictures the shoes float about 0.9 m above the stands and all five pairs look the same, so the pair for sale does not look new. The closed fence shows an empty board, although the plan asks for 'Opens in the next version'. Both repairs were written between 12:16 and 12:17 but have not been built or seen.",
+   "fix": "Rebuild and take hall-s0, gear-panel and closed-fence again. Check that the text stands in the middle of the board in English and Vietnamese. Add a test that WorldSign.Shown is the sentence of the current language.",
+   "evidence": "In the u1 folder: hall-s0-player-hud.png, gear-panel-player-hud.png, closed-fence-player-hud.png. props.json line 45 names the 0.9 m. The text id fence.closed exists in text.json and had no user before 12:16."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Editor/WorldBuilder.cs, BuildScene (line 94); Editor/Audit.cs, KlonkParts (line 28)",
+   "issue": "Klonk is made of stand-in blocks, his boots too. The plan allows a grey-box Klonk but asks for real boots, and the model file is in the project. Audit skips his three missing references without a word, so '0 grey boxes' sounds better than it is.",
+   "fix": "Give KlonkView at least the real boots. It needs body and boot together, so either load both from char-klonk.fbx or relax that rule. Let Audit write a note 'Klonk is a stand-in'.",
+   "evidence": "klonk.Configure(solid, ring, null, null, null). Audit.KlonkParts = '_body _boot _key' is exempt from the reference check. UNITY_PLAN 1.2: 'a grey-box Klonk with real boots'."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Domain/RunnerMotion.cs and KnockOutTimeline.cs (callers of CourseMap.PushOut)",
+   "issue": "Klonk's body and legs do not push a runner aside. Tavi and the co-players can run straight through him, although LEVEL_DESIGN 4.2 says they are pushed.",
+   "fix": "Add Klonk's body as a moving round obstacle to the push-out, for Tavi and the crew alike, and test one straight run at him.",
+   "evidence": "PushOut looks only at the fixed obstacles of the course; its two callers are RunnerMotion and KnockOutTimeline. LEVEL_DESIGN.md 4.2 line 366 and UNITY_PLAN.md line 640 ask for the push."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Tests/PlayMode/SetbackTests.cs, KnockOutAndArrivalKeepTheirTimes; ProjectSettingsTests.cs, OnePipelineForAll",
+   "issue": "Two tests pass without the thing they name.\n1. The colour test reads only the C# number mood.Softness. It was green while no shader used that number, so the colours did not change at all.\n2. The pipeline test compares only the name of the asset, so it stays green if somebody switches on ambient occlusion, HDR or the depth texture.",
+   "fix": "For the colours, compare the saturation of a picture before the hit and 400 ms after it. For the pipeline, also check HDR, depth and opaque texture, and that the renderer has no extra features.",
+   "evidence": "_SRSoften was missing in all shaders until SRUrp.hlsl changed at 12:13, and playmode-5.xml (12:06) shows no failure in SetbackTests. OnePipelineForAll checks only the asset name."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Playtest/WorldStage.cs, Enter; Editor/WorldScenery.cs, BuildFar",
+   "issue": "The two default snow pictures at 6 m/s are spoilt: a huge pale hill lies across the road. The horizon follows the camera once per frame, but the picture is taken in the same frame in which the camera was moved. One of the two is meant for the sheet beside the concept picture of the snow.",
+   "fix": "Wait one frame after Enter before taking a picture, or move the horizon in code together with the camera.",
+   "evidence": "kick-06-default-player.jpg and kick-06-default-picture.jpg show the hill; the pictures at 12 and 24 m/s do not. BuildFar uses a PositionConstraint. The link between the two is my reading of the code, not a test."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Gameplay/ProgressService.cs, LoadAsync",
+   "issue": "If the save file comes from a newer version or cannot be read, the game protects the file by writing nothing for the whole session, but only a log line says so. The player trains for half an hour and all of it is gone at the next start.",
+   "fix": "Show one short sentence at the start, for example 'Progress is not saved this time', in both languages.",
+   "evidence": "LoadAsync sets _mayWrite = false for UnsupportedVersion and Inaccessible and only writes to the log."
+  },
+  {
+   "severity": "Minor",
+   "where": "/Users/chinhnq/Game/AI-Game-Factory/projects/SpeedRunner3D/Assets/Game/Scripts/Gameplay/RunSession.cs, Advance (phase Result); UI/WorldLabels.cs; the bank pad of the key floor; Gameplay/GameModule.cs, CheckReferences",
+   "issue": "Small things:\n1. Whoever banks inside the Spin Ring keeps running in it under the result panel, with steps and sparks, because nobody leaves the ring.\n2. The BANK label stands as a ghost in the opening of the Go gate in one picture.\n3. Snow triangles stick through the pressed orange bank pad.\n4. CheckReferences does not check the number of area and key files, so a missing file shows up later as a harder error.",
+   "fix": "Leave the ring when a run ends. Look at the label again after the clock of the pictures is repaired. Lower the snow rim together with the pad. Compare the number of area files and key files in CheckReferences.",
+   "evidence": "Advance ticks the motor in the phase Result, and LeaveRing is called only by ToggleRing. Pictures: plaza-arch-player-hud.png and bank-panel-player-hud.png in the u1 folder."
+  }
+ ]
+}
