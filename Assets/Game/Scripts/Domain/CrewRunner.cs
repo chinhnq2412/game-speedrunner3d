@@ -336,9 +336,9 @@ namespace SpeedRunner.Domain
     }
 
     /// <summary>
-    /// A co-player that is out. The boot makes it bounce over the nearest fence, no faster than it can run; beside the yard it dives into
-    /// the snow field, so that nobody sees it vanish. On the hill the tyre bowls it over and takes it along, down the ramp and out of the
-    /// picture. A press pops it out sideways to the wall, a roller throws it back there, and there it stays until nobody sees it.
+    /// A co-player that is out. The boot throws it into the snow field beside the yard, no faster than it can run, and there nobody sees it
+    /// vanish. On the hill the tyre bowls it over and takes it along, down the ramp and out of the picture. A press pops it out sideways to the
+    /// wall, a roller throws it back there, and there it stays until nobody sees it.
     /// </summary>
     internal sealed class CrewTumble
     {
@@ -368,7 +368,6 @@ namespace SpeedRunner.Domain
         private V3 _to;
         private float _yaw;
         private float _length;
-        private float _depth;
         private double _time;
         private bool _toWall;
 
@@ -447,53 +446,25 @@ namespace SpeedRunner.Domain
             Active = true;
         }
 
-        /// <summary>Starts the tumble in the yard.</summary>
+        /// <summary>
+        /// Starts the tumble in the yard: into the snow at the side, which hides it from everywhere. It does not land behind a fence: whoever is
+        /// hit there stands before the mouth or right beside it, and Tavi can look through that at the place where it would lie.
+        /// </summary>
         /// <param name="runner">The co-player at the hit.</param>
         /// <param name="yard">Data of the yard.</param>
         /// <param name="course">The course.</param>
         /// <param name="speed">Its level speed.</param>
-        /// <param name="tavi">Tavi. A fence hides the landing only from below it.</param>
-        /// <param name="taviSpeed">The top speed of Tavi.</param>
-        /// <param name="fence">The camera looks along the road, so a fence can hide the landing at all.</param>
-        public void Begin(in RunnerState runner, AreaData yard, CourseMap course, float speed, in RunnerState tavi, float taviSpeed, bool fence)
+        public void Begin(in RunnerState runner, AreaData yard, CourseMap course, float speed)
         {
-            float half = yard.width * 0.5f + Clear;
-            float side = half - Math.Abs(runner.U);
-            float u = runner.U >= 0f ? half : -half;
-            float m = runner.M;
-            _depth = IntoTheSnow;
-            foreach (BoxData box in yard.boxes)
-            {
-                float ahead = box.fence + Clear - runner.M;
-                bool solid = runner.U < box.mouth[0] || runner.U > box.mouth[1];
-                bool nearer = fence && solid && ahead > Clear && ahead < side && (yard.closedAt <= 0f || box.fence < yard.closedAt);
-
-                // Tavi can be through the mouth by then, and he would see it vanish on the open floor behind the fence. The snow hides it
-                // from everywhere.
-                float his = tavi.Feet.Z + (taviSpeed * LandsIn(ahead, speed));
-                if (nearer && his < course.ToWorld(AreaId.Zone2, box.fence, runner.U).Z)
-                {
-                    side = ahead;
-                    u = runner.U;
-                    m = runner.M + ahead;
-                    _depth = 0f;
-                }
-            }
-
+            float snow = yard.width * 0.5f + Clear;
             _hill = null;
             _toWall = false;
             _from = runner.Feet;
-            _to = course.ToWorld(AreaId.Zone2, m, u);
+            _to = course.ToWorld(AreaId.Zone2, runner.M, runner.U >= 0f ? snow : -snow);
             _yaw = runner.Yaw;
-            _length = LandsIn(side, speed);
+            _length = Math.Max(Shortest, (snow - Math.Abs(runner.U)) / speed * 1.02f);
             _time = 0.0;
             Active = true;
-        }
-
-        // Seconds in the air for so many metres.
-        private static float LandsIn(float way, float speed)
-        {
-            return Math.Max(Shortest, way / speed * 1.02f);
         }
 
         /// <summary>Stops it.</summary>
@@ -505,7 +476,7 @@ namespace SpeedRunner.Domain
         /// <summary>Moves the co-player by one fixed step.</summary>
         /// <param name="runner">Its motor.</param>
         /// <param name="dt">Length of the step in seconds.</param>
-        /// <returns>True in the step in which it is behind the fence, or in the snow at the foot of the hill.</returns>
+        /// <returns>True in the step in which it is in the snow, beside the yard or at the foot of the hill.</returns>
         public bool Drive(RunnerMotion runner, float dt)
         {
             _time += dt;
@@ -522,7 +493,7 @@ namespace SpeedRunner.Domain
                 return false;
             }
 
-            float y = _from.Y * (1f - t) + 4f * Height * t * (1f - t) - _depth * t * t;
+            float y = _from.Y * (1f - t) + 4f * Height * t * (1f - t) - IntoTheSnow * t * t;
             var feet = new V3(_from.X + (_to.X - _from.X) * t, y, _from.Z + (_to.Z - _from.Z) * t);
             runner.Script(feet, _yaw, RunnerMode.KnockedOut, dt);
             Active = t < 1f;

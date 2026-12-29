@@ -13,6 +13,7 @@ namespace SpeedRunner.Tests.Domain
     /// Gust Alley and plaza 4, held to the last bit as <see cref="CrewSameTests"/> does it for the road before: whole runs up to the prize of
     /// plaza 4, every place and state of every step in one number. The numbers were written down on 28 December 2026, before zone 5 came.
     /// Whoever changes how zone 4 plays on purpose writes down new ones: a case that fails names them.
+    /// Those with a crew were written anew on 29 December 2026, when the camera began to look along the road: what it sees decides who may appear.
     /// </summary>
     public sealed class CrewSameAlleyTests
     {
@@ -29,11 +30,11 @@ namespace SpeedRunner.Tests.Domain
         /// <param name="editor">The number with 64 bits in between.</param>
         /// <param name="phone">The number with 32 bits.</param>
         [TestCase(0, 4, false, "DDC0B5F336C12F63", "FAC5301B2F537F34")]
-        [TestCase(1, 4, false, "40D0057977CA735B", "207E84078AF7985E")]
-        [TestCase(2, 4, false, "64E08F096F9890DA", "7512346591A3C6CC")]
-        [TestCase(2, 4, true, "D0F593251126402A", "A5851621C03475D4")]
-        [TestCase(1, 0, false, "55885721B33A996C", "1A168DFBBBF4F519")]
-        [TestCase(2, 0, false, "9E9CCB3BBBC006F3", "9A23B629E45D6E9B")]
+        [TestCase(1, 4, false, "2DAC03C5C5C09842", "BF7E787BDC8F9751")]
+        [TestCase(2, 4, false, "A358705DA98ED39D", "36F8B9F702F8EB92")]
+        [TestCase(2, 4, true, "DEC0E875252661E5", "28A27B5D733FD60F")]
+        [TestCase(1, 0, false, "372A2111BDE4B82C", "62DAF134DF725A1B")]
+        [TestCase(2, 0, false, "C376B3FBC06C5790", "3AD8C2930C9C6439")]
         public void TheAlleyGivesTheSameNumbers(int crew, int start, bool calm, string editor, string phone)
         {
             // With the gate of plaza 4 shut, also when the game has opened it.

@@ -22,7 +22,6 @@ namespace SpeedRunner.Domain
         private const float HoldsFrom = 5f;
 
         // Degrees to each side.
-        private const float AlongTheRoad = 60f;
         private const int MostDrawn = 7;
 
         // Metres before the end of the fog in which nobody begins to be drawn.
@@ -467,10 +466,7 @@ namespace SpeedRunner.Domain
                 }
                 else
                 {
-                    // A fence hides a landing behind it only from a camera that looks along the road. Else it goes into the snow at the side.
-                    float his = SpeedLadder.TopSpeed(_progress().level);
-                    bool fence = Math.Abs(MotorMath.DeltaAngle(0f, ViewYaw)) < AlongTheRoad;
-                    runner.Tumble.Begin(state, _course.Data(AreaId.Zone2), _course, SpeedLadder.TopSpeed(runner.Level), _tavi, his, fence);
+                    runner.Tumble.Begin(state, _course.Data(AreaId.Zone2), _course, SpeedLadder.TopSpeed(runner.Level));
                 }
 
                 return;

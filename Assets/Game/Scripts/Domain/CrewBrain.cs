@@ -191,8 +191,8 @@ namespace SpeedRunner.Domain
             _goes = false;
             _standsBefore = float.MinValue;
 
-            // Its last mistake is over: else it would come out of a hut in that pose. The zones before 8 play step for step as they always did.
-            State = part.Zone >= 8 && State == CrewState.Slip ? CrewState.Idle : State;
+            // Its last mistake is over: else it would come out of a hut or up a ladder in that pose.
+            State = State == CrewState.Slip ? CrewState.Idle : State;
         }
 
         /// <summary>

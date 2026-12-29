@@ -254,8 +254,8 @@ namespace SpeedRunner.Gameplay
                 // Behind him is the island he fell from: the camera would go down through its keys. So it goes round to the open side
                 // while it is still above them, sees him in the powder beside the island, and comes back the same way. The camera reaches
                 // the height of CameraRules.Ground a little later. The lower of the two decides: so it turns away as soon as he falls,
-                // before the edge can hide him. The side is a heading of the world: the camera goes on turning after a runner who left the
-                // island sideways, and would come round into it. On the way back it stays there until it is above the keys, because the
+                // before the edge can hide him. The side is a heading of the world: the camera can still be on its way back from a drag, and
+                // would come round into the island. On the way back it stays there until it is above the keys, because the
                 // corner of the island would come before him, and then turns slowly enough to be followed with the eyes. Every fall has a side
                 // of its own, also one that comes before the camera is back from the last one. All that is for the islands of zone 1: on a
                 // slope he is lower than he took off after every jump down. A quiet camera waits up there and does not turn.

@@ -966,11 +966,60 @@ Sáng 2026-12-29 game tự chơi trên một chiếc Galaxy A15 (SM-A155F, Mali-
 
 **Còn để đó:** hai vật liệu hiếm chưa được vẽ trước (chân trời tan vào sương ở quảng trường 6, con lăn mờ dần ở khu 8). Chip đồ họa tự hạ xung khi rảnh, nên một máy mạnh màn hình 90 Hz có thể không bao giờ được coi là đủ nhanh cho 90; cần thử trên một máy như vậy.
 
-**Chưa biết cho tới khi đo lại trên điện thoại:** các bản sửa giúp được bao nhiêu. Trên máy A15 không hứa đạt 60. Lần vẽ trước có thể làm chính màn hình tiêu đề khựng vài giây. Bộ đo của điện thoại nay ghi thêm độ nét, nhịp được đòi, và từng khung hình dài hơn 60 ms (`khung-hinh-cham.csv`).
+**Đo lại trên cùng chiếc A15 (2026-12-29 13:00 đến 13:07)**, `artifacts/speed-runner-unity/android/tu-chay-20261229-1257/so-do/`: 0 lỗi, qua cả chín khu ngay lần đầu, kể cả khu 2.
+
+| Nơi | Hình mỗi giây, trước → nay | Khung hình dài nhất (ms), trước → nay |
+|---|---|---|
+| Sảnh | 26,7 → 45,0 | 488 → 22 |
+| Khu 1 | 44,7 → 45,1 | 200 → 22 |
+| Khu 2 | 41,0 → 44,4 | 44 → 44 |
+| Khu 3 | 39,6 → 44,7 | 44 → 44 |
+| Khu 5 | 43,9 → 45,1 | 133 → 22 |
+| Khu 4, 6, 7, 8, 9 | 44,5 đến 45,1 → 45,1 | nay 22 đến 23 |
+
+- Khu 2 giữ nguyên độ nét 0,80. Đầu khu 3 máy tự xuống 0,65 rồi giữ tới khu 9, vì lượt tự chơi gần như không dừng ở quảng trường; ở bảng kết quả nó tự trở lại 0,80. Bộ xử lý đồ họa mất 21,7 ms ở khu 2, trước là 24,0, cùng độ nét.
+- Thời gian của chip đọc được trong bản dựng có cài đặt như bản thường (`enableFrameTimingStats` tắt), ở cả hai nhóm `Render` và `Internal`.
+- Đòi màn hình 60 Hz thì máy vẫn giữ 90 Hz. Vậy 45 là mức cao nhất của A15 khi màn hình để 90 Hz; mục tiêu 60 của thiết kế không đạt trên máy này.
+- Lúc mở game hình đứng hai lần, 2,7 và 3,4 giây, gồm cả tải cảnh và lượt vẽ trước. Lần đo cũ không ghi khung hình dài hơn một giây nên không so được. Mở lại cảnh khi đang chạy (công tắc chơi thử) mất khoảng 2,6 giây.
+- Chưa đo: máy để màn hình 60 Hz, máy mạnh màn hình 90 Hz, và chơi lâu tới khi máy nóng (lượt này pin từ 24,4 lên 26,0 độ).
+
+### 3.24 Camera thôi lắc khi chạy (2026-12-29, từ lần chơi thử của chủ dự án)
+
+Chủ dự án chơi bằng tay trên máy A15 và nói: "khi chơi di chuyển camera bị đảo đi đảo lại hơi khó chịu".
+
+**Vì sao.** Camera xoay theo hướng chân của Tavi, còn cần điều khiển được hiểu theo camera. Lách trái thì hình xoay trái, người chơi phải kéo ngược lại, và hình lại xoay về. Máy tự chơi không thấy lỗi này vì nó tự trừ góc của camera. Bài đo mới giả một người lách trái phải mỗi 1,2 giây và phản ứng chậm 0,2 giây: trong 20 giây, hình xoay tổng cộng 1.087 đến 1.279 độ, lệch 41 đến 48 độ mỗi bên, đổi chiều 24 đến 34 lần. Nay là 0.
+
+**Luật mới** (`CameraRules.GoalOf`):
+
+- Trên đường và quảng trường, camera luôn nhìn dọc theo đường. Mọi khu đều chơi như đường thẳng (LEVEL_DESIGN, phần "Road geometry per zone"), nên không cần xoay.
+- Ngón tay vẫn xoay được. Thả tay 0,8 giây thì hình tự về, nhanh nhất 60 độ mỗi giây (trước là 90), vào và ra êm trong 0,5 giây.
+- Kéo quá 100 độ nghĩa là muốn nhìn ngược: khi đó camera theo hướng chạy như luật cũ, cho tới khi Tavi quay lại xuôi đường.
+- Ở sảnh, hình đứng yên ở góc ngón tay để lại.
+- Bạn chạy tới mừng ở quảng trường chọn chỗ theo hướng nhìn mới (`CrewDirector.PartyPlace`).
+
+**Chủ dự án chơi lại bằng tay trên máy A15** (bản `artifacts/speed-runner-unity/android/ban-20261229-1408`) và trả lời: "Hết lắc rồi".
+
+**Khác thiết kế:** GDD mục 3 và tiêu chí 29 nói camera về sau lưng Tavi trong 1,5 giây sau khi anh rẽ 90 độ. Lời của chủ dự án khi chơi thử thắng; tài liệu thiết kế đang đóng băng nên không sửa.
+
+**Còn xoay có chủ ý:** ngã xuống tuyết ở khu 1 (vòng sang phía trống để đảo không che Tavi), cảnh bị hạ, cảnh nhận thưởng và màn kết. "Camera êm" hoặc "Ít chuyển động" tắt được ba cảnh đầu.
+
+**Bạn chạy sửa theo camera mới.** Bạn chạy chỉ được hiện ra hay biến mất ở chỗ camera không thấy, nên đổi camera làm mọi lượt mô phỏng khác đi và lộ ra vài lỗi hiếm có từ trước:
+
+- Ở quảng trường, bạn chạy cuối cùng còn đi cùng Tavi đứng chờ trước cổng, ngoài đường chạy của anh, cho tới khi anh đi qua bệ Bank (`CrewDirector.IsWithHimAlone`). Trước đó có lượt không ai mừng ở quảng trường 7: 7 trên 300 lượt với camera cũ, 15 với camera mới, nay 0 (`CrewBridgeTests.SomebodyCheersForHisPrize`).
+- Người bị ủng giẫm ở sân luôn văng vào tuyết bên cạnh, không rơi sau hàng rào nữa (`CrewTumble.Begin`).
+- Người vượt Tavi đang đứng ở quảng trường nhắm vào chỗ còn lọt qua cổng và qua đầu đường kế tiếp (`CrewBrain.BesideStanding`, `TimeToLine`).
+- Hai người dừng cùng một chỗ nghỉ ở khu 9: người thứ hai đi chỗ khác (`CrewDirector.IsInSeat`).
+- Dáng vấp ngã của lượt trước được xóa ở mọi khu, không chỉ từ khu 8. Quảng trường 2 cũng tính người còn có thể trượt trên đường (`MayFailFrom`).
+
+Ở khu 9, khi Tavi đứng nghỉ, thời gian không thấy ai giảm từ 16,7 giây xuống 1,5 giây.
+
+**Lượt hiếm đã biết và để nguyên**, ghi ngay trong bài kiểm: hai người lồng vào nhau ở khu 9 (lượt 101: 1,65 giây; lượt 181: 0,92 giây), ở khu 5 (lượt 406: 0,75 giây) và trên dốc (lượt 553: 2,4 giây); Tavi một mình 7,0 giây sau khi ngã khỏi cầu (lượt 65); một người ngồi lấn 10 cm vào mép đường của Tavi đang đứng (lượt 232: 9,4 giây). Lượt 181, 406 và 65 chỉ có với kiểu số của Editor, lượt 553 và 232 chỉ có với kiểu số của điện thoại.
+
+**Giới hạn bài kiểm đã đổi:** mặt Klonk ở cấp 52 nay thấy trong 16% số hình trước khi đáp (trước 26%), vì hình không xoay theo nó nữa. Ở khu 4, một mình tối đa 14 giây thay vì 7: người bị bỏ lại phải sau ít nhất 10 giây mới được chạy lượt mới, và với camera cũ cũng vậy (40 trên 300 lượt dài hơn 7 giây, camera mới 38). Đứng dưới máy dập ở khu 5: 11,5 giây thay vì 10,5. Ở khu 6 khi chạy từ sảnh: một trong 9 lượt có hơn 5 giây không thấy ai, thay vì một trong 12. Mã `CrewSame*Tests` ghi lại ngày 2026-12-29 (31 trường hợp có bạn chạy).
 
 ## 4. Tệp liên quan
 
-Mọi tệp dưới P và `docs/designs/speed-runner` đều chưa commit. Danh sách đầy đủ kèm mã SHA-256: `Handoff/manifest.sha256` (tạo ở điểm dừng an toàn; đường dẫn tính từ thư mục gốc của kho).
+Chủ dự án đã commit và đẩy kho game lúc 11:58 ngày 2026-12-29 (`601808c9`). Lần commit đó rơi vào giữa một lượt kiểm, nên có lẫn năm tệp tạm của Unity (`Assets/InitTestScene…`, `Assets/__GameFactoryPhase03B_…`); trên đĩa chúng đã tự mất, lần commit sau sẽ bỏ chúng khỏi kho. Danh sách đầy đủ kèm mã SHA-256: `Handoff/manifest.sha256` (tạo ở điểm dừng an toàn; đường dẫn tính từ thư mục gốc của kho).
 
 | Phần | Nơi |
 |---|---|
@@ -1007,6 +1056,7 @@ Gói đã đóng băng; `FREEZE.sha256` khớp toàn bộ 24 tệp lúc 19:07 ng
 | Dựng cảnh và kiểm toán, SR-20 (2026-12-27) | 7 khu, 733 vật, 239 lô, 0 khối xám; kiểm toán sạch | `logs/sr20-world-3.log`, `logs/sr20-audit-3.log` |
 | Luật chơi ngoài Unity, SR-21 (2026-12-27) | 625/625, cả hai chế độ số thực; biên dịch 23/23 | chạy lại bằng `DevTools/domain_tests.sh` |
 | Dựng cảnh và kiểm toán, SR-21 (2026-12-27) | 7 khu, 733 vật, 240 lô, 0 khối xám; kiểm toán sạch | `logs/sr21-world-1.log`, `logs/sr21-audit-1.log` |
+| **Bản mượt hơn cho Android** (2026-12-29 12:52, mục 3.23) | EditMode 2306/2306 (20 phút), PlayMode 623/623 (56 phút); 13 shader, 720 chương trình, 0 lỗi; biên dịch 23/23. Luật chơi ngoài Unity 1357/1357 ở cả hai kiểu số, chạy trước lần sửa cuối; lần sửa cuối chỉ đổi `PictureRules`, nhóm bài của nó chạy lại: 26/26 ở cả hai kiểu số. 71 ảnh khu 4 đến 9 lệch nhiều nhất 2 trên 255; ảnh tĩnh của sảnh và khu 1 đến 3 trùng, ảnh chụp lúc chạy lệch một nhịp chân nên chỉ so bằng mắt | `test-results/smooth-edit-2.xml`, `test-results/smooth-play-2.xml`, `logs/smooth-shader-2.log`, `logs/smooth-gate-3.log`, ảnh cũ ở `smooth/before/` |
 | **Luật chơi ngoài Unity, bản cuối SR-47** (2026-12-29, 1.000 lượt) | 1337/1337 luật chơi và 387/387 bài về sàn, cả hai chế độ số thực; biên dịch 23/23 | chạy lại bằng `DevTools/domain_tests.sh` |
 | **EditMode và PlayMode, bản cuối SR-47** (2026-12-29 09:04, nộp 09:04) | EditMode 2280/2280 (19 phút), PlayMode 616/616 (54 phút). Lượt trước đó 614/616: nút Bản đồ không hiện khi chơi thử (lỗi thật, đã sửa) và một số mong đợi đã cũ trong `SaveTests`. Cả game cao nhất: 119.148 tam giác (khu 3, m 131), 119 lô (khu 6, m 59, và sảnh sau cửa hàng giày), 29 lượt vật liệu (khu 9, m 67, và khu 3, m 18), 191 hạt (vạch đích) | `test-results/sr47-edit-2.xml`, `test-results/sr47-play-2.xml` |
 | Nhập tệp, dựng cảnh, kiểm toán, shader và ảnh, SR-47 (2026-12-29) | 19 khu, 2.922 vật, 567 lô, 0 khối xám; kiểm toán xong; 13 shader, 720 chương trình, 0 lỗi | `logs/sr47-art-1.log`, `logs/sr47-world-1.log`, `logs/sr47-audit-1.log`, `logs/sr47-shader-1.log`, `logs/sr47-gate-3.log` |

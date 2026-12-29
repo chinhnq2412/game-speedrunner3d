@@ -58,19 +58,64 @@ namespace SpeedRunner.Tests.PlayMode
             Assert.That(eye.x, Is.EqualTo(tavi.x).Within(0.1f), "straight behind");
         }
 
-        /// <summary>The stick is read in the picture, not on the map, and the camera comes behind a runner who has turned.</summary>
+        /// <summary>The stick is read in the picture, not on the map. In the hall the camera stays as the finger has left it, wherever he runs.</summary>
         [Test]
-        public void StickAndCameraFollowEachOther()
+        public void TheStickIsReadInThePicture()
         {
             Stage.Look(new Vector2(90f, 0f));
             Stage.Stick(0f, 1f);
             Stage.Run(0.5f);
             Assert.That(Session.ViewYaw, Is.EqualTo(90f).Within(1f), "the finger has turned the camera to the right");
             Assert.That(Session.Tavi.Yaw, Is.EqualTo(90f).Within(3f), "up on the stick runs into the picture");
+            Stage.Head(0f);
+            Stage.Run(1.5f);
+            Assert.That(Session.ViewYaw, Is.EqualTo(90f).Within(0.01f), "it stays there");
             Session.OpenHall("S0");
             Stage.Head(90f);
             Stage.Run(1.5f);
-            Assert.That(Session.ViewYaw, Is.EqualTo(90f).Within(3f), "behind him within 1.5 s after a turn");
+            Assert.That(Session.ViewYaw, Is.EqualTo(0f).Within(0.01f), "a new visit looks to the gate, and his turn does not turn it");
+        }
+
+        /// <summary>
+        /// The owner's play test of 2026-12-29: the picture swung to and fro while he ran. A thumb that dodges from side to side moves Tavi
+        /// and never turns the picture. A finger turns it, and on the road it comes back when the finger has gone.
+        /// </summary>
+        /// <param name="area">Where he runs.</param>
+        /// <param name="m">Where he begins.</param>
+        [TestCase(AreaId.Hall, 0f)]
+        [TestCase(AreaId.Zone2, 1f)]
+        [TestCase(AreaId.Zone4, 1f)]
+        public void DodgingDoesNotSwingThePicture(AreaId area, float m)
+        {
+            if (area != AreaId.Hall)
+            {
+                Stage.Enter(area, m);
+            }
+
+            float least = 0f, most = 0f, turned = 0f;
+            for (int dodge = 0; dodge < 6; dodge++)
+            {
+                Stage.Stick(dodge % 2 == 0 ? 0.7f : -0.7f, 0.7f);
+                for (int i = 0; i < 24; i++)
+                {
+                    Stage.Step();
+                    least = Mathf.Min(least, Mathf.DeltaAngle(0f, Session.Tavi.Yaw));
+                    most = Mathf.Max(most, Mathf.DeltaAngle(0f, Session.Tavi.Yaw));
+                    turned = Mathf.Max(turned, Mathf.Abs(Mathf.DeltaAngle(0f, Stage.View.View.transform.eulerAngles.y)));
+                }
+            }
+
+            TestContext.WriteLine("he turns from " + least + " to " + most + " degrees, the picture by " + turned);
+            Assert.That(Session.Tavi.Mode, Is.EqualTo(RunnerMode.Run), "nothing has hit him: a knock-out turns the picture");
+            Assert.That(least, Is.LessThan(-30f), "he dodges to the left");
+            Assert.That(most, Is.GreaterThan(30f), "and to the right");
+            Assert.That(turned, Is.LessThan(0.01f), "degrees by which the picture turns");
+            Stage.LetGo();
+            Stage.Look(new Vector2(40f, 0f));
+            Stage.Run(0.5f);
+            Assert.That(Session.ViewYaw, Is.EqualTo(40f).Within(0.01f), "the finger turns it");
+            Stage.Run(2f);
+            Assert.That(Session.ViewYaw, Is.EqualTo(area == AreaId.Hall ? 40f : 0f).Within(0.01f), "after the finger has gone");
         }
 
         /// <summary>

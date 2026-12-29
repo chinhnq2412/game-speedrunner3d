@@ -40,10 +40,13 @@ namespace SpeedRunner.Tests.Domain
         private const int AloneInOneOf = 1000;
 
         // From the hall he comes here at the level of the floor and runs without a mistake. Nobody of the crew is faster then, and whoever is behind
-        // him stays there. Behind the last rest there is no hatch, so the end of the town is empty more often than the design wants: in 58 runs somebody
-        // was in view for 82.5% of the time, and in 3 of them he was alone for more than 5 s, once for 10.9 s.
+        // him stays there. Behind the last rest there is no hatch, so the end of the town is empty more often than the design wants. Of 171 such runs
+        // he was alone for more than 5 s in 15, for 11.0 s at most, and somebody was in view for 84.1% of the time; 6 of the first 58 are among them.
         private const float LongestAloneFromTheHall = 11.5f, InViewFromTheHall = 0.8f;
-        private const int AloneFromTheHallInOneOf = 12;
+        private const int AloneFromTheHallInOneOf = 9;
+
+        // So many of the runs have a hit at least. From the hall it was 13 in those 171: seldom is anybody far enough before him.
+        private const int HitInOneOf = 8, HitFromTheHallInOneOf = 20;
 
         private static readonly int[] Levels = { 12, 22, 17, 28, 40, 52, 14, 19 };
         private static List<CrewRunResult> _ahead;
@@ -193,7 +196,7 @@ namespace SpeedRunner.Tests.Domain
                 TestContext.WriteLine(
                     "{0} runs: {1} cards, {2} hits, Tavi sees {3} of them, {4:F0} m ahead on average", runs.Count, cardsOfAll, hits, seen,
                     runs.SelectMany(run => Enumerable.Range(0, 8).Where(id => run.Watch.HitAt[id] > 0).Select(id => run.Watch.AheadInTown[id])).DefaultIfEmpty(0f).Average());
-                Assert.That(hits, Is.GreaterThan(runs.Count / 8), "somebody makes a mistake");
+                Assert.That(hits, Is.GreaterThan(runs.Count / (runs == Ahead ? HitInOneOf : HitFromTheHallInOneOf)), "somebody makes a mistake");
                 Assert.That(seen, Is.GreaterThanOrEqualTo(hits * 95 / 100), "he sees it");
             }
         }

@@ -13,6 +13,7 @@ namespace SpeedRunner.Tests.Domain
     /// Zone 7 with plaza 7, and the road under the bolsters with plaza 8, held to the last bit as <see cref="CrewSameTownTests"/> does it for zone 6.
     /// All were written down on 28 December 2026, when the crew ran over the falling bridge and under the bolsters. Whoever changes on purpose how
     /// one of them plays writes down new ones: a case that fails names them.
+    /// Those with a crew were written anew on 29 December 2026, when the camera began to look along the road: what it sees decides who may appear.
     /// </summary>
     public sealed class CrewSameSwingTests
     {
@@ -29,12 +30,12 @@ namespace SpeedRunner.Tests.Domain
         /// <param name="editor">The number with 64 bits in between.</param>
         /// <param name="phone">The number with 32 bits.</param>
         [TestCase(7, 0, false, "912C1C1BBB1C3941", "48B54EECFABCFF44")]
-        [TestCase(7, 1, false, "190803A1D4179BB4", "3EA76899BFA5BAF6")]
-        [TestCase(7, 2, false, "2383B82EB3BC1AFD", "B5B1D18333C36AB6")]
+        [TestCase(7, 1, false, "3083729884523D56", "B27C7FA109CDA85F")]
+        [TestCase(7, 2, false, "E94A865F87257EB0", "845932F52E5BEF99")]
         [TestCase(8, 0, false, "C06ACA977AEE9E4D", "C0B42D709EA5DFB6")]
-        [TestCase(8, 1, false, "E3C114D62AC9FD75", "6AB1850CA2C88E9D")]
-        [TestCase(8, 2, false, "3A8ACBBB7DE12D8A", "607A544217F9BD3A")]
-        [TestCase(8, 2, true, "B7B7C4761EFB71CB", "AC54D598BFD5A717")]
+        [TestCase(8, 1, false, "ED909923E11D8FF1", "22E78C892DE26016")]
+        [TestCase(8, 2, false, "20030A98EF5BE19C", "FDCDB2E35355FCC9")]
+        [TestCase(8, 2, true, "58DF56E340B71BB8", "55339FAACD47780E")]
         public void TheLateZonesGiveTheSameNumbers(int zone, int crew, bool calm, string editor, string phone)
         {
             // With the gate of its plaza shut, also when the game has opened it.

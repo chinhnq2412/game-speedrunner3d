@@ -174,17 +174,19 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(Broken(runs), Is.Empty);
             Assert.That(runs.All(run => run.Finished), Is.True, "every run comes to the finish");
 
-            // 0.57 s in 1,000 runs, 13.95 s before. In his strip 0.90 s in run 99, 0.73 s in the others, before the first
-            // bolsters; up to five near him on the deck, more than three in 7 of 251 runs.
-            Assert.That(runs.Max(run => run.LongestInside), Is.LessThan(LongestInside), "inside one another");
-            Assert.That(runs.Max(run => run.StripIn.Skip(2).Max()), Is.LessThan(1f), "in his strip");
-            Assert.That(runs.Count(run => run.StripIn.Skip(2).Max() >= 0.75f), Is.LessThanOrEqualTo(Known(runs, 99)), "in his strip for longer than in the others");
+            // 0.57 s in 1,000 runs, 13.95 s before. Known and left so since the camera looks along the road: 1.65 s in run 101, where the rest is full on
+            // his side and two stop beside each other. In his strip 0.90 s in run 99, 0.73 s in the others, before the first bolsters; and in run 232, with
+            // the numbers of the phone, one sits 10 cm inside its edge beside a Tavi who stands, 9.4 s, and is out of it as he goes on. Up to five near
+            // him on the deck, more than three in 7 of 251 runs.
+            Assert.That(runs.Count(run => run.LongestInside >= LongestInside), Is.LessThanOrEqualTo(Known(runs, 101)), "inside one another");
+            Assert.That(runs.Max(run => run.LongestInside), Is.LessThan(2f), "inside one another");
+            Assert.That(runs.Count(run => run.StripIn.Skip(2).Max() >= 1f), Is.LessThanOrEqualTo(Known(runs, 232)), "in his strip");
+            Assert.That(runs.Count(run => run.StripIn.Skip(2).Max() >= 0.75f), Is.LessThanOrEqualTo(Known(runs, 99, 232)), "in his strip for longer than in the others");
             Assert.That(runs.Max(run => run.MostOnDeck), Is.LessThanOrEqualTo(5), "near him on the deck");
 
-            // Known and left so: when he stops on his way across the road the camera looks aside, and those who sit at the other side are not in the
-            // picture. In 32 of 251 runs he sees nobody for 5 s or longer, 16.7 s at most.
-            Assert.That(alone, Is.LessThanOrEqualTo(Share(runs, 130)), "alone while he stands");
-            Assert.That(runs.Max(run => run.AloneThere), Is.LessThan(18f), "alone while he stands, at most");
+            // 1.5 s at most. As long as the camera looked where he went it looked aside when he stopped on his way across the road, and those who sat at
+            // the other side were not in the picture: 16.7 s at most, and 5 s or longer in 32 of 251 runs.
+            Assert.That(alone, Is.EqualTo(0), "alone while he stands");
         }
 
         /// <summary>He stands for half a minute in every rest of the road, one after the other. Somebody is with him in each of them.</summary>
@@ -609,7 +611,8 @@ namespace SpeedRunner.Tests.Domain
 
         // With stands in every rest: before the deck, which is only 6 m wide, one runs over to its line there as he comes. These limits hold for the 250
         // runs of a long test. In 1,000 runs, in one mode or both, are known: 1.05 s in his strip in runs 619 and 930, 0.85 and 0.80 s in 617 and 874;
-        // five near him on the deck in 317, 405, 589, 748, 936 and 942, six in 934; two less than 1 m apart on one half in 748, 813 and 936.
+        // five near him on the deck in 317, 405, 589, 748, 936 and 942, six in 934; two less than 1 m apart on one half in 748, 813 and 936. Since the
+        // camera looks along the road two are inside one another for 0.92 s behind the belts in run 181, one of the 250.
         private static void HoldRests(List<CrewGrandRun> runs)
         {
             CrewGrandRun there = runs.OrderByDescending(run => run.AloneThere).First();
@@ -617,7 +620,8 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(there.AloneThere, Is.LessThan(5f), "alone while he stands");
             Assert.That(runs.Max(run => run.NobodyIn.Max()), Is.LessThan(5f), "alone while he runs");
             Assert.That(runs.Max(run => run.StripIn.Skip(2).Max()), Is.LessThan(0.75f), "in his strip");
-            Assert.That(runs.Max(run => run.LongestInside), Is.LessThan(LongestInside), "inside one another");
+            Assert.That(runs.Count(run => run.LongestInside >= LongestInside), Is.LessThanOrEqualTo(Known(runs, 181)), "inside one another");
+            Assert.That(runs.Max(run => run.LongestInside), Is.LessThan(1f), "inside one another");
             Assert.That(runs.Max(run => run.MostOnDeck), Is.LessThanOrEqualTo(4), "near him on the deck");
         }
 

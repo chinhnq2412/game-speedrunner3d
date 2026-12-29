@@ -345,7 +345,7 @@ namespace SpeedRunner.Domain
             bool leaves = alley && NearHisWay(self, tavi) && InsideStrip(self.U, LineOf(tavi), CrewSight.NarrowStripHalf);
             RunnerInput go = leaves ? AlongBehind(self, u, share, LeavesAside) : share >= 1f ? Along(self, u, 1f) : AlongBehind(self, u, share);
             float way = file.Neck - self.Feet.Z;
-            float time = TimeToLine(self, file);
+            float time = TimeToLine(self, file, BesideStanding(self, tavi, file.Neck, _files.LineU(file.Neck)));
             if (way > 0f && way < NeckLooks && time > 0f)
             {
                 // From the side of a pocket or of the plaza: not over the edge beside the deck, and not against the front there.
@@ -362,8 +362,13 @@ namespace SpeedRunner.Domain
             return way <= 0f ? 0f : Math.Min(way / (Thought * 1.5f), (float)Math.Sqrt((Back * Back) + (2f * SideBraking * way)) - Back);
         }
 
-        // Seconds until it is near enough to the line at the neck of a stretch; 0 when it is, or when it is past the neck.
         private float TimeToLine(in RunnerState self, in CrewFiles.Stretch file)
+        {
+            return TimeToLine(self, file, _files.LineU(file.Neck));
+        }
+
+        // Seconds until it is near enough to its line at the neck of a stretch; 0 when it is, or when it is past the neck.
+        private float TimeToLine(in RunnerState self, in CrewFiles.Stretch file, float line)
         {
             if (InAlley(self))
             {
@@ -371,7 +376,7 @@ namespace SpeedRunner.Domain
                 return 0f;
             }
 
-            float beside = Math.Abs(self.U - _files.LineU(file.Neck)) - NeckRoom;
+            float beside = Math.Abs(self.U - line) - NeckRoom;
             return self.Feet.Z < file.Neck && beside > 0f ? (beside / (NeckShare * _top)) + Thought : 0f;
         }
 

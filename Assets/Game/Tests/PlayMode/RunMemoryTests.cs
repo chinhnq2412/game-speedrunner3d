@@ -26,6 +26,9 @@ namespace SpeedRunner.Tests.PlayMode
         // Measured are 0 to 2, with up to 8 pieces in all; 6 with 80 pieces while fingers play and the pause panel opens.
         private const int Most = 8, MostPieces = 100;
 
+        // While fingers play the game is saved once, 10 s after his first step: that is 5 pictures and 84 pieces more.
+        private const int MostWithSave = 13, MostPiecesWithSave = 220;
+
         // What is wasteful on purpose comes at each footfall, 15 to 18 in the measured time, or in every so many pictures.
         private const int WastefulEvery = 20;
 
@@ -43,7 +46,8 @@ namespace SpeedRunner.Tests.PlayMode
         private Fingers _fingers;
         private object _kept;
 
-        // One entry for each picture with garbage: its number, and the pieces in the four parts.
+        // One entry for each picture with garbage: its number, how often the game has been saved by then, the level, the coach marks that
+        // are over, and the pieces in the four parts.
         private readonly List<string> _where = new List<string>();
         private RunSession _watched;
         private Action _think;
@@ -144,8 +148,8 @@ namespace SpeedRunner.Tests.PlayMode
                 string all = Seen();
                 TestContext.WriteLine("whole pictures: " + all);
                 Assert.That(_way, Is.GreaterThan(10f), "metres that he ran");
-                Assert.That(_pictures, Is.LessThanOrEqualTo(Most), "pictures with garbage. " + all);
-                Assert.That(_allPieces, Is.LessThanOrEqualTo(MostPieces), "pieces of garbage. " + all);
+                Assert.That(_pictures, Is.LessThanOrEqualTo(finger ? MostWithSave : Most), "pictures with garbage. " + all);
+                Assert.That(_allPieces, Is.LessThanOrEqualTo(finger ? MostPiecesWithSave : MostPieces), "pieces of garbage. " + all);
 
                 yield return Watch(finger, true);
                 TestContext.WriteLine("whole pictures with wasteful scripts: " + Seen());
@@ -351,7 +355,8 @@ namespace SpeedRunner.Tests.PlayMode
                 _allPieces += pieces;
                 if (pieces > 0)
                 {
-                    _where.Add(i + WarmUp + ": " + string.Join("/", _pieces));
+                    int saves = ((ProgressService)Session.Progress).Writes;
+                    _where.Add(i + WarmUp + " (" + saves + " saves, level " + Saved.level + ", marks " + Saved.tips + "): " + string.Join("/", _pieces));
                 }
 
                 _way += Flat(Session.Tavi.Feet, last);

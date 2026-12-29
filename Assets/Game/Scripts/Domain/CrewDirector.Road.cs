@@ -51,12 +51,19 @@ namespace SpeedRunner.Domain
         private const float BehindGateM = 1.7f;
         private const float BesideGateLine = 3.2f;
         private const float AheadOfTavi = 2f;
+
+        // Who is alone with Tavi on a plaza waits so many metres before the line of the Go gate, in the file of the others, which is beside his
+        // way through it. Whoever is less than so far behind him comes to the plaza with him.
+        private const float WaitsBeforeGate = 3f, ComesAlong = 15f;
         private const float GoerAlong = 2.7f;
         private const float GoerSide = 1.7f;
         private const int GoersInRow = 3;
 
         // The first zone behind whose gate those warm up who begin their next run there.
         private const int RestedFrom = 3;
+
+        // From this zone on somebody may still make its mistake while Tavi is on the plaza.
+        private const int MayFailFrom = 2;
 
         // A newcomer starts this far below the powder, so that rounding cannot decide whether its head shows.
         private const float UnderPowder = 0.05f;
@@ -702,12 +709,16 @@ namespace SpeedRunner.Domain
         // looks along its edge, it takes the other side.
         private V3 PartyPlace(CrewRunner runner, int number)
         {
-            // The view may still be on its way to where he looks. Close to the limit his last step decides whether it goes there: then nobody
+            // The view may still be on its way: back to the road, or, when the player looks back, to where Tavi looks, and from there on to the
+            // road when it comes near it (CameraRules.GoalOf). Close to the limit his last step decides whether it follows him: then nobody
             // stands before him in either of the two.
             float turned = Math.Abs(MotorMath.DeltaAngle(ViewYaw, _tavi.Yaw));
-            float view = turned <= CameraRules.ComesTowards ? _tavi.Yaw : ViewYaw;
-            bool unsure = Math.Abs(turned - CameraRules.ComesTowards) < Unsure;
-            float other = !unsure ? view : turned <= CameraRules.ComesTowards ? ViewYaw : _tavi.Yaw;
+            bool back = Math.Abs(MotorMath.DeltaAngle(0f, ViewYaw)) > CameraRules.RoadView;
+            float his = Math.Abs(MotorMath.DeltaAngle(0f, _tavi.Yaw)) <= CameraRules.RoadView ? 0f : _tavi.Yaw;
+            bool follows = turned <= CameraRules.ComesTowards;
+            float view = !back ? 0f : follows ? his : ViewYaw;
+            bool unsure = back && Math.Abs(turned - CameraRules.ComesTowards) < Unsure;
+            float other = !unsure ? view : follows ? ViewYaw : his;
             double yaw = view * Math.PI / 180.0;
             V3 from = runner.Motion.State.Feet;
             double right = (from.X - _tavi.Feet.X) * Math.Cos(yaw) - (from.Z - _tavi.Feet.Z) * Math.Sin(yaw);
@@ -857,6 +868,16 @@ namespace SpeedRunner.Domain
             {
                 // Nobody is left to warm up behind the next gate, and whoever stops here is behind Tavi from then on. So the first one
                 // who comes before him goes straight on, and there is somebody in front of him in the yard.
+                if (IsWithHimAlone(runner))
+                {
+                    if (runner.Brain.Task != CrewTask.Stand)
+                    {
+                        runner.Brain.Send(CrewTask.Stand, _course.ToWorld(plaza, _course.Data(plaza).go.lineM - WaitsBeforeGate, SlotU[0]), 180f, true);
+                    }
+
+                    return;
+                }
+
                 Go(runner, _apronFilled++);
                 return;
             }
@@ -896,6 +917,31 @@ namespace SpeedRunner.Domain
             Decide(runner, slow);
         }
 
+        // Whether nobody but this one is there to cheer when he takes the prize. Then it waits before the gate until he is past the Bank key:
+        // nobody comes back through a gate. Not where somebody has to set off before he comes to the gate.
+        private bool IsWithHimAlone(CrewRunner runner)
+        {
+            AreaId plaza = runner.Motion.State.Area;
+            BankData bank = _course.Data(plaza).bank;
+            bool goesOn = _tavi.Area == plaza && _tavi.Velocity.Z > StandingSpeed && _tavi.M > bank.m + (bank.diameter * 0.5f);
+            if (goesOn || SetsOffEarly(plaza + 1))
+            {
+                return false;
+            }
+
+            foreach (CrewRunner other in _runners)
+            {
+                RunnerState state = other.Motion.State;
+                bool comes = state.Area == plaza || (state.Area == _zoneArea && state.Feet.Z > _tavi.Feet.Z - ComesAlong && state.Mode != RunnerMode.KnockedOut);
+                if (other != runner && other.Place == CrewPlace.Road && comes)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         // Bank or go: by its own need, but the two groups never differ by more than one, and five stay free for the next zone. Who is too slow for
         // that zone rather banks.
         private void Decide(CrewRunner runner, bool slow)
@@ -919,11 +965,10 @@ namespace SpeedRunner.Domain
             Go(runner, _course.Data(runner.Motion.State.Area).crew.apronU.Length + _goes);
         }
 
-        // Whoever is still on the road before the plaza with its mistake to come may be out before Tavi goes on. The way over plaza 3 is the
-        // first one that counts it: there the last ones are far behind him on the hill.
+        // Whoever is still on the road before the plaza with its mistake to come may be out before Tavi goes on.
         private bool MayStillFail(CrewRunner runner)
         {
-            return _zone >= RestedFrom && runner.Place == CrewPlace.Road && runner.Motion.State.Area == _zoneArea && runner.Brain.Part.Slip != Slip.None;
+            return _zone >= MayFailFrom && runner.Place == CrewPlace.Road && runner.Motion.State.Area == _zoneArea && runner.Brain.Part.Slip != Slip.None;
         }
 
         private void TakePrize(CrewRunner runner)

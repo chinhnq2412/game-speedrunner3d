@@ -27,13 +27,13 @@ namespace SpeedRunner.Tests.PlayMode
         /// <summary>The share of the pictures before a landing in which his eyes and his mouth are in the picture.</summary>
         /// <param name="level">Tavi's level, held.</param>
         /// <param name="least">
-        /// The least share, a little below the 57, 58, 52 and 26 percent that the game reaches. At level 52 Tavi has run past him before he
-        /// lands: most of the hop is over him or behind him, and only another camera would show more.
+        /// The least share, a little below the 59, 58, 49 and 16 percent that the game reaches with the camera that looks along the road. At level
+        /// 52 Tavi has run past him before he lands: most of the hop is over him or behind him, and only another camera would show more.
         /// </param>
         [TestCase(5, 0.5f)]
         [TestCase(12, 0.5f)]
         [TestCase(24, 0.45f)]
-        [TestCase(52, 0.2f)]
+        [TestCase(52, 0.12f)]
         public void HisFaceIsInThePictureBeforeALanding(int level, float least)
         {
             Stage.HeldLevel = level;

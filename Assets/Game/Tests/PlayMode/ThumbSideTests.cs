@@ -59,7 +59,7 @@ namespace SpeedRunner.Tests.PlayMode
             Vector2 stick = Fingers.Centre("Controls/Stick"), jump = Fingers.Centre("Controls/Jump");
             Assert.That(jump.x < stick.x, Is.EqualTo(left), "the drawing is on its side");
 
-            // To the right on the screen: Tavi turns to the right of the view, wherever the stick is. The view then comes round behind him.
+            // To the right on the screen: Tavi turns to the right of the view, wherever the stick is. The view stays as it is.
             var way = new Vector2(large ? 144f : 120f, 0f);
             float view = Session.ViewYaw;
             _fingers.Touch(1, TouchPhase.Began, stick);

@@ -54,10 +54,16 @@ namespace SpeedRunner.Domain
         /// <summary>Degrees of a drag of one pixel at a camera speed of 100%.</summary>
         public const float DegreesPerPixel = 0.15f;
 
-        /// <summary>Seconds after the last drag until the camera follows the heading again.</summary>
+        /// <summary>Seconds after the last drag until the camera turns by itself again.</summary>
         public const float FollowDelay = 0.8f;
 
-        /// <summary>Degrees between the view and Tavi's way from which on he comes towards the camera, and it does not follow him.</summary>
+        /// <summary>
+        /// Degrees to each side of the road within which the camera goes back to look along it. A finger that has turned it farther wants to
+        /// look back: there it follows Tavi's way.
+        /// </summary>
+        public const float RoadView = 100f;
+
+        /// <summary>Degrees between the view and Tavi's way from which on he comes towards a camera that looks back, and it does not follow him.</summary>
         public const float ComesTowards = 135f;
 
         /// <summary>Limits of the pitch in degrees.</summary>
@@ -94,6 +100,10 @@ namespace SpeedRunner.Domain
         private const float MovingFrom = 1f;
         private const float PitchReturn = 0.6f;
 
+        // Degrees a second at most when it turns by itself, and the seconds in which it gets there and slows down: the eyes can follow that,
+        // and the thumb on the stick too, for which every turn of the picture is a turn of the way.
+        private const float TurnRate = 60f, TurnEase = 0.5f;
+
         private readonly YawFollower _follower;
         private float _speedShare;
         private float _plaza;
@@ -106,7 +116,7 @@ namespace SpeedRunner.Domain
         /// <summary>Creates the camera behind a runner who looks along the road.</summary>
         public CameraRules()
         {
-            _follower = new YawFollower(new CameraNumbers());
+            _follower = new YawFollower(new CameraNumbers { YawSpeedLimit = TurnRate, YawEase = TurnEase });
         }
 
         /// <summary>Gets the yaw of the camera in degrees. The stick is read relative to it.</summary>
@@ -127,6 +137,31 @@ namespace SpeedRunner.Domain
         public static float ShareOf(float speed)
         {
             return Math.Max(0f, Math.Min(1f, (speed - SlowSpeed) / SpeedSpan));
+        }
+
+        /// <summary>
+        /// Gives the heading to which the camera turns by itself. It does not turn with Tavi's legs: the stick is read against the picture,
+        /// so each dodge would turn the picture, the player would steer against that, and it would swing to and fro (the owner's play test of
+        /// 2026-12-29). Every road is straight, so there it looks along the road; in the hall it stays as the finger has left it.
+        /// </summary>
+        /// <param name="area">Where Tavi is.</param>
+        /// <param name="view">Heading of the camera in degrees, 0 along the road.</param>
+        /// <param name="heading">Tavi's way in degrees.</param>
+        /// <returns>The heading; the one it has when it does not turn.</returns>
+        public static float GoalOf(AreaId area, float view, float heading)
+        {
+            if (area == AreaId.Hall)
+            {
+                return view;
+            }
+
+            if (Math.Abs(MotorMath.DeltaAngle(0f, view)) <= RoadView)
+            {
+                return 0f;
+            }
+
+            // A runner who comes towards the camera is not followed: the stick would turn with the view and Tavi would run in circles.
+            return Math.Abs(MotorMath.DeltaAngle(view, heading)) <= ComesTowards ? heading : view;
         }
 
         /// <summary>Puts the camera behind the runner at once, for a cut.</summary>
@@ -238,12 +273,7 @@ namespace SpeedRunner.Domain
             }
 
             float heading = speed > MovingFrom ? MotorMath.YawOf(tavi.Velocity.X, tavi.Velocity.Z) : tavi.Yaw;
-
-            // A runner who comes towards the camera is not followed: the stick would turn with the view and Tavi would run in circles.
-            if (Math.Abs(MotorMath.DeltaAngle(_follower.Yaw, heading)) <= ComesTowards)
-            {
-                _follower.Step(heading, dt);
-            }
+            _follower.Step(GoalOf(tavi.Area, _follower.Yaw, heading), dt);
         }
 
         private void Stand(in RunnerState tavi, ref CameraPose pose)

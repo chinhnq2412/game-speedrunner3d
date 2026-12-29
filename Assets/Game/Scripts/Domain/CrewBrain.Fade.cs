@@ -231,8 +231,20 @@ namespace SpeedRunner.Domain
             }
 
             float beside = LineOf(tavi) + (SideOf(self, LineOf(tavi)) * (CrewSight.StripHalf + StripMargin));
-            float room = (0.5f * go.opening) - PostRoom;
-            return m > go.lineM - BeforeGate ? Math.Max(go.u - room, Math.Min(go.u + room, beside)) : beside;
+            if (m <= go.lineM - BeforeGate)
+            {
+                return beside;
+            }
+
+            float room = (0.5f * go.opening) - PostRoom, from = go.u - room, to = go.u + room;
+            if (_map.TryWidth(self.Area + 1, 0f, out float middle, out float half))
+            {
+                // Before a road that is narrower than the gate the way ends at a wall beside it.
+                from = Math.Max(from, middle - half + PostRoom);
+                to = Math.Min(to, middle + half - PostRoom);
+            }
+
+            return Math.Max(from, Math.Min(to, beside));
         }
 
         /// <summary>Tells whether it gets through the gate of a road that falls away before Tavi, from where both are on the plaza or before it.</summary>

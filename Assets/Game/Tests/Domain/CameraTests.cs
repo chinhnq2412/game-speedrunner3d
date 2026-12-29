@@ -1,4 +1,5 @@
 using System;
+using GameFactory.GameKit.Domain;
 using NUnit.Framework;
 using SpeedRunner.Contracts;
 using SpeedRunner.Domain;
@@ -30,7 +31,7 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(pose.LookAt.Z, Is.EqualTo(aim).Within(0.02f));
         }
 
-        /// <summary>A drag of 600 px turns 90 degrees; 0.8 s later the camera goes back and is behind Tavi 1.5 s after that.</summary>
+        /// <summary>A drag of 600 px turns 90 degrees; 0.8 s later the camera goes back, never faster than 60 degrees a second, and is behind Tavi 2.2 s after that.</summary>
         [Test]
         public void DragAndReturn()
         {
@@ -45,11 +46,65 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(camera.Yaw, Is.EqualTo(90f).Within(0.01f));
             Settle(camera, tavi, default, 0.75f);
             Assert.That(camera.Yaw, Is.EqualTo(90f).Within(0.01f));
-            Settle(camera, tavi, default, 1.55f);
+            for (int i = 0; i < 135; i++)
+            {
+                float before = camera.Yaw;
+                camera.Tick(tavi, default, Tick);
+                Assert.That(before - camera.Yaw, Is.InRange(0f, 60.01f * Tick), "step " + i);
+            }
+
             Assert.That(camera.Yaw, Is.EqualTo(0f).Within(0.5f));
         }
 
-        /// <summary>In a gust Tavi leans against the wind and the camera keeps its heading; in calm air it follows him.</summary>
+        /// <summary>
+        /// The owner's play test of 2026-12-29: the picture swung to and fro while he ran. A player who dodges from side to side, sees the
+        /// picture and answers it a fifth of a second later must not turn it, neither on the road nor in the hall.
+        /// </summary>
+        /// <param name="speed">Metres per second.</param>
+        /// <param name="area">Where he runs.</param>
+        [TestCase(8f, AreaId.Zone1)]
+        [TestCase(16f, AreaId.Zone6)]
+        [TestCase(24f, AreaId.Zone9)]
+        [TestCase(6f, AreaId.Hall)]
+        public void DodgingDoesNotSwingThePicture(float speed, AreaId area)
+        {
+            const float Lane = 2f, Ahead = 5f, Every = 1.2f, Acceleration = 60f;
+            const int Late = 12;
+            var camera = new CameraRules();
+            RunnerState tavi = Running(speed);
+            tavi.Area = area;
+            camera.Snap(tavi);
+            var thumb = new float[Late];
+            float turned = 0f, most = 0f, rate = 0f, way = 0f, before = 0f;
+            int swings = 0;
+            for (int i = 0; i < 1200; i++)
+            {
+                // He aims at a place ahead in the other lane, as he sees it in the picture; the thumb does what he saw a moment ago.
+                float lane = (int)(i * Tick / Every) % 2 == 0 ? Lane : -Lane;
+                float sees = (float)(Math.Atan2(lane - tavi.Feet.X, Ahead) * 180.0 / Math.PI) - camera.Yaw;
+                float stick = thumb[i % Late];
+                thumb[i % Late] = sees;
+                double goes = (camera.Yaw + stick) * Math.PI / 180.0;
+                float x = speed * (float)Math.Sin(goes) - tavi.Velocity.X, z = speed * (float)Math.Cos(goes) - tavi.Velocity.Z;
+                float share = Math.Min(1f, Acceleration * Tick / Math.Max(1e-4f, (float)Math.Sqrt(x * x + z * z)));
+                tavi.Velocity = new V3(tavi.Velocity.X + share * x, 0f, tavi.Velocity.Z + share * z);
+                tavi.Feet = new V3(tavi.Feet.X + tavi.Velocity.X * Tick, 0f, tavi.Feet.Z + tavi.Velocity.Z * Tick);
+                camera.Tick(tavi, default, Tick);
+                float by = camera.Yaw - before;
+                before = camera.Yaw;
+                turned += Math.Abs(by);
+                most = Math.Max(most, Math.Abs(camera.Yaw));
+                rate = Math.Max(rate, Math.Abs(by) / Tick);
+                swings += by * way < 0f ? 1 : 0;
+                way = by != 0f ? by : way;
+            }
+
+            TestContext.WriteLine(area + ", " + speed + " m/s, 20 s: the picture turns " + turned + " degrees in all, up to " + most + " to a side, "
+                + rate + " a second at most, and changes its way " + swings + " times");
+            Assert.That(turned, Is.LessThan(0.01f), "degrees in 20 seconds");
+        }
+
+        /// <summary>In a gust the camera keeps its heading, also in the middle of its way back to the road; it goes on when the air is calm.</summary>
         [Test]
         public void KeepsItsHeadingInAGust()
         {
@@ -60,14 +115,59 @@ namespace SpeedRunner.Tests.Domain
             Settle(camera, leans, new CameraCues { CarriedAside = true }, 1.2f);
             Assert.That(camera.Yaw, Is.EqualTo(0f).Within(0.01f));
 
-            // It takes the turn it was in along into no gust, and out of none.
-            Settle(camera, leans, default, 0.2f);
+            // It takes the turn it was in along into no gust.
+            camera.Drag(400f, 0f, 1f);
+            Settle(camera, leans, default, CameraRules.FollowDelay + 0.4f);
             float yaw = camera.Yaw;
-            Assert.That(yaw, Is.GreaterThan(1f));
+            Assert.That(yaw, Is.InRange(5f, 55f), "on its way back");
             Settle(camera, leans, new CameraCues { CarriedAside = true }, 1.2f);
             Assert.That(camera.Yaw, Is.EqualTo(yaw).Within(0.01f));
             Settle(camera, leans, default, 2f);
-            Assert.That(camera.Yaw, Is.EqualTo(29.05f).Within(0.1f));
+            Assert.That(camera.Yaw, Is.EqualTo(0f).Within(0.01f));
+        }
+
+        /// <summary>
+        /// Whichever way Tavi runs, the camera looks along the road and comes back to it from a drag of up to 100 degrees. In the hall it
+        /// stays as the finger has left it.
+        /// </summary>
+        /// <param name="drag">Degrees that the finger turns it.</param>
+        /// <param name="way">Tavi's way in degrees.</param>
+        [TestCase(0f, 90f)]
+        [TestCase(0f, 150f)]
+        [TestCase(0f, 180f)]
+        [TestCase(40f, 40f)]
+        [TestCase(-95f, -95f)]
+        public void LooksAlongTheRoad(float drag, float way)
+        {
+            foreach (AreaId area in new[] { AreaId.Zone2, AreaId.Plaza2, AreaId.Hall })
+            {
+                var camera = new CameraRules();
+                RunnerState tavi = Heading(way, area);
+                camera.Drag(drag / CameraRules.DegreesPerPixel, 0f, 1f);
+                Settle(camera, tavi, default, CameraRules.FollowDelay - 0.05f);
+                Assert.That(camera.Yaw, Is.EqualTo(drag).Within(0.01f), area + ": the finger was there a moment ago");
+                Settle(camera, tavi, default, 2.5f);
+                Assert.That(camera.Yaw, Is.EqualTo(area == AreaId.Hall ? drag : 0f).Within(0.01f), area.ToString());
+            }
+        }
+
+        /// <summary>
+        /// A player who has turned the camera round and runs back sees where he goes, also when he runs to a side of that way. When he goes
+        /// up the road again, by the side, the camera comes back to it; straight towards it he is not followed, or he would run in circles.
+        /// </summary>
+        [Test]
+        public void LooksBackWhenTheFingerWantsIt()
+        {
+            var camera = new CameraRules();
+            camera.Drag(180f / CameraRules.DegreesPerPixel, 0f, 1f);
+            Settle(camera, Heading(180f, AreaId.Zone2), default, 3f);
+            Assert.That(Off(camera.Yaw, 180f), Is.LessThan(0.01f), "back");
+            Settle(camera, Heading(150f, AreaId.Zone2), default, 3f);
+            Assert.That(Off(camera.Yaw, 150f), Is.LessThan(0.01f), "back and to a side");
+            Settle(camera, Heading(0f, AreaId.Zone2), default, 3f);
+            Assert.That(Off(camera.Yaw, 150f), Is.LessThan(0.01f), "towards the camera");
+            Settle(camera, Heading(80f, AreaId.Zone2), default, 4f);
+            Assert.That(Off(camera.Yaw, 0f), Is.LessThan(0.01f), "along the road again");
         }
 
         /// <summary>The pitch stays between 10 and 35 degrees however far the finger goes.</summary>
@@ -286,6 +386,17 @@ namespace SpeedRunner.Tests.Domain
             }
 
             return pose;
+        }
+
+        private static float Off(float yaw, float from)
+        {
+            return Math.Abs(MotorMath.DeltaAngle(from, yaw));
+        }
+
+        private static RunnerState Heading(float degrees, AreaId area)
+        {
+            double way = degrees * Math.PI / 180.0;
+            return new RunnerState { Velocity = new V3(8f * (float)Math.Sin(way), 0f, 8f * (float)Math.Cos(way)), Yaw = degrees, Grounded = true, Area = area };
         }
 
         private static RunnerState Running(float speed)

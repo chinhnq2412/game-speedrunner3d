@@ -45,6 +45,9 @@ Factory đã tự chọn các điểm này trong lúc làm. Chơi thử xong, th
 - Hình phụ đề của con lăn, mất nấc pin và về đích ở lại thêm tối đa 0,9 giây khi các nút đã mờ.
 - Trên máy 16:9, nút chạy che chân Tavi ở màn hình chính.
 
+**Camera**
+- Camera nhìn thẳng dọc đường và không xoay theo hướng chân Tavi nữa. Bạn thấy hình lắc qua lắc lại khi chơi thử ngày 29/12, nên Factory đổi. Kéo ngón tay vẫn xoay được; trên đường, thả tay một lúc thì hình tự về, còn ở sảnh hình đứng yên ở góc bạn để.
+
 **Bạn chạy cùng**
 - Bạn mà Tavi đã vượt ở khu 8 có thể xuất hiện lại trên dốc khu 9 sau 4 giây khuất mắt thay vì 10 giây, nhưng chỉ khi anh không thể tới gần bạn ấy dưới 30 m trước khi đủ 10 giây. Sớm nhất đo được là 12,9 giây.
 - Khi Tavi còn ở khu 8 và không thấy ai, bạn đang ở quảng trường 8 đứng lại chờ.

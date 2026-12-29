@@ -50,17 +50,16 @@ namespace SpeedRunner.Tests.Domain
         }
 
         /// <summary>
-        /// The boot makes a co-player bounce out of the picture: over the next fence while that hides the landing from Tavi, and into the
-        /// snow beside the yard when Tavi can be through the mouth by then. It used to land on the open floor before his eyes, and vanish.
+        /// The boot throws a co-player out of the picture, into the snow beside the yard, wherever Tavi stands or runs. It used to land on the open
+        /// floor before his eyes, or behind a fence through whose mouth he could look, and vanish.
         /// </summary>
         /// <param name="hitM">Where the boot lands, metres of the yard.</param>
         /// <param name="hitU">Across the yard.</param>
         /// <param name="from">Where Tavi is then.</param>
         /// <param name="runs">He runs on through the mouth of fence B. Else he stands.</param>
-        /// <param name="snow">It ends in the snow.</param>
-        [TestCase(38.3f, -1.26f, 40f, true, true)]
-        [TestCase(44f, -5f, 26f, false, false)]
-        public void NobodyVanishesAfterTheBoot(float hitM, float hitU, float from, bool runs, bool snow)
+        [TestCase(38.3f, -1.26f, 40f, true)]
+        [TestCase(44f, -5f, 26f, false)]
+        public void NobodyVanishesAfterTheBoot(float hitM, float hitU, float from, bool runs)
         {
             const int Level = 8;
             const float MouthU = 3f;
@@ -96,7 +95,7 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(crew.PlaceOf(id), Is.EqualTo(CrewPlace.Away));
             Assert.That(tavi.State.M > course.Data(AreaId.Zone2).boxes[1].fence, Is.EqualTo(runs), "Tavi is through the mouth");
             Assert.That(new CrewEye(course).Sees(pose, last.Feet, height), Is.False, where);
-            Assert.That(last.Feet.Y < -height, Is.EqualTo(snow), where);
+            Assert.That(last.Feet.Y, Is.LessThan(-height), where);
         }
 
         /// <summary>

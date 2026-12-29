@@ -13,6 +13,7 @@ namespace SpeedRunner.Tests.Domain
     /// The crew on the road up to plaza 3, held to the last bit: thirty runs with each crew setting and each kind of road, every drawn
     /// place and state of every step in one number. The numbers were written down on 27 December 2026 with the crew that knew only three
     /// zones. Whoever changes how the crew plays zones 1 to 3 on purpose writes down new ones: a case that fails names them.
+    /// Those with a crew were written anew on 29 December 2026, when the camera began to look along the road: what it sees decides who may appear.
     /// </summary>
     public sealed class CrewSameTests
     {
@@ -29,18 +30,18 @@ namespace SpeedRunner.Tests.Domain
         /// <param name="editor">The number with 64 bits in between.</param>
         /// <param name="phone">The number with 32 bits.</param>
         [TestCase("shut", 0, 0, "36DA49304149C02F", "25FDCB9C36420862")]
-        [TestCase("shut", 1, 0, "A2D08A938A1E4581", "FC5E7FDB01F46A86")]
-        [TestCase("shut", 2, 0, "EA19A5F3D51F670A", "CABE4FF593389B3A")]
-        [TestCase("shut", 1, 2, "2ED47340A84F2A1D", "25D460586E9B466E")]
-        [TestCase("shut", 2, 2, "B49061B5A2D43F3A", "58E2046A44E42F75")]
-        [TestCase("shut", 1, 3, "0624F32356089F02", "CCC5FBE673D3C6D1")]
-        [TestCase("shut", 2, 3, "94A8EC16A10E364B", "9B220D0F3FEDD785")]
-        [TestCase("open", 1, 0, "A2D08A938A1E4581", "FC5E7FDB01F46A86")]
-        [TestCase("open", 2, 0, "EA19A5F3D51F670A", "CABE4FF593389B3A")]
-        [TestCase("open", 2, 3, "0CF6B793FB514952", "76E55D3D904613B8")]
-        [TestCase("closed", 1, 0, "A76E46DF8ADC094B", "D0EEE7BF082134BF")]
-        [TestCase("closed", 2, 0, "54A3F78BC40B4C06", "D6D794434161D7EF")]
-        [TestCase("closed", 2, 2, "1E2D0DA35662EBB3", "18B8285419F4E09D")]
+        [TestCase("shut", 1, 0, "97E55998C9EBEAF5", "04F5C39BB3437C25")]
+        [TestCase("shut", 2, 0, "23D2E8B88D8CB917", "32720F88F75FCEBD")]
+        [TestCase("shut", 1, 2, "09302C41C636DA19", "5C2B4142155B6C16")]
+        [TestCase("shut", 2, 2, "8B3373D2A9DD7FA8", "EA749E8736B71BF3")]
+        [TestCase("shut", 1, 3, "865C41C6F49F9380", "8EAFE8152019C362")]
+        [TestCase("shut", 2, 3, "2EB03A74165D516C", "1CC5CE57E30578F3")]
+        [TestCase("open", 1, 0, "97E55998C9EBEAF5", "04F5C39BB3437C25")]
+        [TestCase("open", 2, 0, "23D2E8B88D8CB917", "32720F88F75FCEBD")]
+        [TestCase("open", 2, 3, "2EB03A74165D516C", "1CC5CE57E30578F3")]
+        [TestCase("closed", 1, 0, "FDFACF3C94B22635", "3564FD8A0D98F452")]
+        [TestCase("closed", 2, 0, "CEDF15E89C014C39", "8EA5B4DFBCFA0386")]
+        [TestCase("closed", 2, 2, "83B37442D1032446", "E2E9A6D12D17E57B")]
         public void TheOldRoadGivesTheSameNumbers(string road, int crew, int start, string editor, string phone)
         {
             CourseMap course = road == "shut" ? ShutBehindThree() : road == "open" ? Rig.OpenCourse() : Rig.ClosedCourse();

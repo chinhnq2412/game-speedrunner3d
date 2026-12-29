@@ -16,6 +16,7 @@ namespace SpeedRunner.Tests.Domain
     /// ones: a case that fails names them. Those with a crew were written anew twice the same day: nobody walks up to the first roller any more
     /// before it sets off, a newcomer out of a hatch counts the belt under Tavi too, and nobody brings its pace from the last run along. Then nobody
     /// steps aside before it outruns a belt, nobody turns round right before Tavi, and who cannot get to its place on the plaza takes another one.
+    /// Those with a crew were written anew on 29 December 2026, when the camera began to look along the road: what it sees decides who may appear.
     /// </summary>
     public sealed class CrewSameTownTests
     {
@@ -32,10 +33,10 @@ namespace SpeedRunner.Tests.Domain
         /// <param name="editor">The number with 64 bits in between.</param>
         /// <param name="phone">The number with 32 bits.</param>
         [TestCase(0, 6, false, "7540971C1A12DA65", "D64DD726E5DC854F")]
-        [TestCase(1, 6, false, "EEADE61BB143AD7C", "FAC9E990A3D8AD79")]
-        [TestCase(2, 6, false, "23076653D288C8B5", "BF3AD1C92E904782")]
-        [TestCase(2, 6, true, "A9388A2F46B7A662", "41C572AA92AC5C33")]
-        [TestCase(2, 5, false, "3C9CCD163993DFC5", "259F5591247936D9")]
+        [TestCase(1, 6, false, "D9CC993EB553A219", "CB6F4C3B00F02A27")]
+        [TestCase(2, 6, false, "4CB9281C91FFEA12", "64F8F61C19763547")]
+        [TestCase(2, 6, true, "16DEDDC97402BDD1", "4B07A1A016F3C228")]
+        [TestCase(2, 5, false, "A875BDE19F3DC236", "A65A10C2D152A293")]
         public void BeltTownGivesTheSameNumbers(int crew, int start, bool calm, string editor, string phone)
         {
             // With the gate of plaza 6 shut, also when the game has opened it.

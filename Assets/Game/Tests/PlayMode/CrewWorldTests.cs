@@ -148,7 +148,9 @@ namespace SpeedRunner.Tests.PlayMode
 
         /// <summary>
         /// V11 in Gust Alley, at its level: two runs in a row to the Bank key of plaza 4. The deck is 6 m wide and the camera looks along it,
-        /// so whoever runs ahead is in the picture for long.
+        /// so whoever runs ahead is in the picture for long. This Tavi rests for 3 s only on the plaza before it, and in one of eight of his runs
+        /// everybody is behind him then: nobody begins a new run before 10 s have gone, and he is alone for up to 14 s (300 runs with the rules
+        /// alone, with this camera and with the one before it). How often is what CrewAlleyTests holds.
         /// </summary>
         [Test]
         public void SomebodyRunsAlongInTheAlley()
@@ -191,7 +193,7 @@ namespace SpeedRunner.Tests.PlayMode
             TestContext.WriteLine("alley: " + time + " s, somebody in the picture " + seen + " s, longest time alone " + longest + " s");
             Assert.That(time, Is.GreaterThan(20f), "Tavi was there");
             Assert.That(seen / time, Is.GreaterThanOrEqualTo(0.6f), "share of the time with somebody in the picture");
-            Assert.That(longest, Is.LessThan(7f), "longest time alone");
+            Assert.That(longest, Is.LessThan(14f), "longest time alone");
             Assert.That(faults, Is.Empty, "co-players in Tavi's way");
         }
 

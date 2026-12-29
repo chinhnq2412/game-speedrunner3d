@@ -857,7 +857,8 @@ namespace SpeedRunner.Domain
             best?.Brain.Send(CrewTask.Sit, seat, 0f, true);
         }
 
-        // Nobody stays where somebody sits: who came running and could not stop before it goes to a free place, and stands there until he goes on.
+        // Nobody stays where somebody sits or stands: who came running and could not stop before it goes to a free place, and stands there until he goes
+        // on. Of two who have stopped in one place the second one goes.
         private void LeaveSeats(float from, float to)
         {
             foreach (CrewRunner runner in _runners)
@@ -877,8 +878,10 @@ namespace SpeedRunner.Domain
             foreach (CrewRunner other in _runners)
             {
                 V3 there = other.Motion.State.Feet;
-                bool sits = other != runner && other.Place == CrewPlace.Road && other.Brain.Task == CrewTask.Sit;
-                if (sits && ((there.X - feet.X) * (there.X - feet.X)) + ((there.Z - feet.Z) * (there.Z - feet.Z)) < InSeat * InSeat)
+                CrewTask task = other.Brain.Task;
+                bool stands = other.Brain.StoodFor > 0f && (task == CrewTask.Stand || (task == CrewTask.Race && other.Id < runner.Id));
+                bool has = other != runner && other.Place == CrewPlace.Road && (task == CrewTask.Sit || stands);
+                if (has && ((there.X - feet.X) * (there.X - feet.X)) + ((there.Z - feet.Z) * (there.Z - feet.Z)) < InSeat * InSeat)
                 {
                     return true;
                 }

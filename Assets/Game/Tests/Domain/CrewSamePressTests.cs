@@ -14,6 +14,7 @@ namespace SpeedRunner.Tests.Domain
     /// plaza 5, every place and state of every step in one number. The numbers were written down on 28 December 2026, before zone 6 came.
     /// Whoever changes how zone 5 plays on purpose writes down new ones: a case that fails names them. The two from the hall were written anew on
     /// the same day, for the same reason as in <see cref="OldRoadTests"/>: the order of obstacles that begin at the same place.
+    /// Those with a crew were written anew on 29 December 2026, when the camera began to look along the road: what it sees decides who may appear.
     /// </summary>
     public sealed class CrewSamePressTests
     {
@@ -30,11 +31,11 @@ namespace SpeedRunner.Tests.Domain
         /// <param name="editor">The number with 64 bits in between.</param>
         /// <param name="phone">The number with 32 bits.</param>
         [TestCase(0, 5, false, "556E0B29297B1625", "C2BAE2763A390031")]
-        [TestCase(1, 5, false, "E043856723864C5A", "4F5A4F698B6A4D0D")]
-        [TestCase(2, 5, false, "1A3533663DD659DF", "292930B83077787A")]
-        [TestCase(2, 5, true, "8A2E30D6C4CBF6B1", "03187B1F96972564")]
-        [TestCase(1, 0, false, "33A98F5F71E0B92E", "D7D8ED97C7B1D670")]
-        [TestCase(2, 0, false, "BB4264D17C339D5E", "E075491D0A447BFC")]
+        [TestCase(1, 5, false, "D80FF0C469A7717B", "03324FB27AB9DE2F")]
+        [TestCase(2, 5, false, "D9288AF52FF5F84B", "D0B57E2E0B4EB510")]
+        [TestCase(2, 5, true, "3FD8F6450B7FE3D5", "E70FD7FE0EC16D5E")]
+        [TestCase(1, 0, false, "475DEB351FA9C6ED", "813E14AE1B38DF9F")]
+        [TestCase(2, 0, false, "2976535FFD6D4268", "DF24A0D8174FAF3A")]
         public void ThePressHallGivesTheSameNumbers(int crew, int start, bool calm, string editor, string phone)
         {
             // With the gate of plaza 5 shut, also when the game has opened it.
