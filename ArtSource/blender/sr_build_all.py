@@ -19,7 +19,10 @@ NUMPY = "/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13"
 THREADS = "5"
 STEPS = [("sr_common", "plain"), ("sr_legend_atlas", "numpy"), ("sr_keycaps", "plain"), ("sr_snow_tiers", "plain"), ("sr_key_layout", "plain"),
          ("sr_snow", "blender"), ("sr_vfx_atlas", "blender"), ("sr_runner_body", "blender"), ("sr_runner_clips", "blender"),
-         ("sr_hall_props", "blender"), ("sr_course_props", "blender"), ("sr_backdrop", "blender"), ("sr_backdrop_layout", "plain"), ("sr_klonk", "blender")]
+         ("sr_hall_props", "blender"), ("sr_course_props", "blender"), ("sr_hill_props", "blender"), ("sr_alley_props", "blender"), ("sr_press_props", "blender"),
+         ("sr_belt_props", "blender"), ("sr_swing_props", "blender"), ("sr_grand_props", "blender"),
+         ("sr_backdrop", "blender"), ("sr_backdrop_layout", "plain"), ("sr_klonk", "blender"),
+         ("sr_ui_pictures", "plain"), ("sr_sounds", "numpy")]
 CREW = "bax tabbo enta tilda uppa altie eski asti"
 SHEETS = [("preview-scene", "sr_preview_scene", ""), *((f"preview-floor-{a}", "sr_preview_floor", a) for a in ("hall", "zone1", "zone2", "zone3")),
           ("cast-front", "sr_preview_runner", f"cast-front 20 tavi {CREW}"), ("cast-back", "sr_preview_runner", f"cast-back 200 tavi {CREW}"),
@@ -66,7 +69,7 @@ def main():
         path = PROJECT / file
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != sha:
             bad.append(f"{file} is not the file of the manifest")
-    ours = [p for d in ("Assets/Game/Art", "Assets/Game/Data/Art", "Assets/Game/Data/Keys") for p in (PROJECT / d).rglob("*") if p.is_file() and p.suffix in (".fbx", ".png", ".json")]
+    ours = [p for d in ("Assets/Game/Art", "Assets/Game/Data/Art", "Assets/Game/Data/Keys") for p in (PROJECT / d).rglob("*") if p.is_file() and p.suffix in (".fbx", ".png", ".json", ".wav")]
     for p in ours:
         if str(p.relative_to(PROJECT)) not in known:
             bad.append(f"{p.relative_to(PROJECT)} has no record")

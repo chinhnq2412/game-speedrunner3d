@@ -1,4 +1,5 @@
 using System;
+using SpeedRunner.Contracts;
 
 namespace SpeedRunner.Domain
 {
@@ -38,6 +39,38 @@ namespace SpeedRunner.Domain
             if (!Array.TrueForAll(members, count => count == Count / Pairs))
             {
                 throw new ArgumentException("every pair needs two characters", nameof(data));
+            }
+
+            // A list that is too short would only be noticed in the zone it does not know.
+            foreach (CrewMemberData member in data.crew)
+            {
+                if (Length(member.pause) != Road.ZoneCount || Length(member.mistakes) != Road.ZoneCount || Length(member.slips) != Road.ZoneCount)
+                {
+                    throw new ArgumentException(member.name + " needs a pause, a number of mistakes and a slip for each of the nine zones", nameof(data));
+                }
+
+                // Written so that a number that is none fails too.
+                if (!(member.startsAfter > 0f) || !(member.letOnePass >= 0f && member.letOnePass <= 1f))
+                {
+                    throw new ArgumentException(member.name + " needs a startsAfter above 0 and a letOnePass from 0 to 1", nameof(data));
+                }
+
+                foreach (string slip in member.slips)
+                {
+                    if (!Enum.TryParse(slip, true, out Slip _))
+                    {
+                        throw new ArgumentException(member.name + " has an unknown slip '" + slip + "'", nameof(data));
+                    }
+                }
+            }
+
+            for (int zone = 1; zone <= Road.ZoneCount; zone++)
+            {
+                CrewZoneData places = data.zones != null ? Array.Find(data.zones, item => item.zone == zone) : null;
+                if (places == null || Length(places.first) == 0 || Length(places.second) == 0)
+                {
+                    throw new ArgumentException("crew.json has no places for the mistakes of zone " + zone, nameof(data));
+                }
             }
         }
 
@@ -86,6 +119,11 @@ namespace SpeedRunner.Domain
         internal CrewZoneData Zone(int zone)
         {
             return Array.Find(_data.zones, item => item.zone == zone) ?? throw new ArgumentOutOfRangeException(nameof(zone));
+        }
+
+        private static int Length(Array list)
+        {
+            return list != null ? list.Length : 0;
         }
     }
 }

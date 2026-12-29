@@ -1,0 +1,48 @@
+{
+ "summary": "Independent read-only review of the repairs of SR-47 (saved zones, Overdrive when all are taken, captions and places of the interface, the play-test switch, the world of zones 4, 7, 8 and 9, the co-players between zones 8 and 9, and their tests) by a reviewer that did not make them. No blocker and nothing that had to be repaired at once; five minor points, answered below. The reviewer judged by reading; it ran nothing.",
+ "files": [
+  "Assets/Game/Scripts/Domain/ProgressRules.cs",
+  "Assets/Game/Scripts/Domain/StartRules.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Grand.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Gameplay/ProgressService.cs",
+  "Assets/Game/Scripts/Gameplay/PlayTestMode.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Scripts/Gameplay/AreaStreamer.cs",
+  "Assets/Game/Shaders/SRBeam.shader",
+  "Assets/Game/Shaders/SRVertexLit.shader",
+  "ArtSource/blender/sr_backdrop_layout.py"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "minor",
+   "what": "The horizon may vanish in one visible step where zone 7 begins: its shapes have the colour of the fog there, the sky behind them has another.",
+   "answer": "Fixed. Two pictures just before and just behind that place (zone7-horizon-last, zone7-horizon-gone) showed it: 1.58 % of the picture changed by more than 10 of 255. The last 4 m now go through the fine pattern of holes that co-players near the camera have; 0.06 % change, which is moving snow."
+  },
+  {
+   "id": 2,
+   "severity": "minor",
+   "what": "No test notices when the veil over the horizon does nothing.",
+   "answer": "Fixed. WorldCameraTests.OnlyTheHorizonMeltsIntoTheFog reads the veil and the holes from the material of every part of the horizon and checks that the town keeps its own."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "In CrewGrandTests.NobodyRestsInTheSeatOfAnother the time that Tavi stands alone has no upper limit.",
+   "answer": "Fixed. At most 18 s; 16.7 s were measured."
+  },
+  {
+   "id": 4,
+   "severity": "note",
+   "what": "CrewWatch.AnewAfter repeats the formula of the rule that it checks.",
+   "answer": "Not changed: CrewGrandRun.CheckMeeting checks the 10 s independently."
+  },
+  {
+   "id": 5,
+   "severity": "note",
+   "what": "Who pays for a start at a zone, clears it and closes the app on the plaza gets the fee back and keeps the zone, without its prize.",
+   "answer": "Known and tested on purpose (RulesTests.AZoneStaysClearedWhenTheAppIsKilledOnThePlaza). Named for the owner in WA_HANDOFF.md 3.22 and Handoff/CHOI_THU.md."
+  }
+ ]
+}

@@ -7,8 +7,8 @@ namespace SpeedRunner.Tests.Domain
     /// <summary>
     /// A session of three runs from the hall to the second plaza, played as the play mode test of the crew plays it (RunPilot of the
     /// Playtest assembly, with the same places to stop): straight on, a stop in box B, C and D until the ring has locked on Tavi, then
-    /// out through the mouth, and the prize in front of the shut gate. It counts who is in the picture of the real camera, with its
-    /// height, its turn, and the fences and posts that hide somebody.
+    /// out through the mouth, and the prize of the second plaza. It counts who is in the picture of the real camera, with its height, its
+    /// turn, and the fences and posts that hide somebody.
     /// </summary>
     public sealed class YardTrial
     {
@@ -85,7 +85,7 @@ namespace SpeedRunner.Tests.Domain
         {
             _game.Progress.level = _level;
             _game.OpenHall(spawn);
-            var bot = new TaviBot(_game, TaviStyle.Clean, 1);
+            var bot = new TaviBot(_game, TaviStyle.Clean, 1) { Banks = true, BanksFrom = AreaId.Plaza2 };
             _alone = 0f;
             _practised = false;
             _aimed = false;

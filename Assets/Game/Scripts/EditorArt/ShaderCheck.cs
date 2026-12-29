@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using SpeedRunner.Floor;
 using UnityEditor;
 using UnityEditor.Rendering;
 using UnityEngine;
@@ -22,12 +23,14 @@ namespace SpeedRunner.EditorTools
             (ShaderCompilerPlatform.GLES3x, BuildTarget.Android, "OpenGL ES 3")
         };
 
-        // Without anything; what the game uses: one shadow cascade, linear fog; the same on a runner that can fade, and with soft shadows.
+        // Without anything; what the game uses: one shadow cascade, linear fog; the same on a runner that can fade, on shoes, on keys that move, and with soft shadows.
         private static readonly string[][] Variants =
         {
             Array.Empty<string>(),
             new[] { "_MAIN_LIGHT_SHADOWS", "FOG_LINEAR" },
             new[] { "_MAIN_LIGHT_SHADOWS", "FOG_LINEAR", MaterialBuilder.Fades },
+            new[] { "_MAIN_LIGHT_SHADOWS", "FOG_LINEAR", MaterialBuilder.Slots },
+            new[] { "_MAIN_LIGHT_SHADOWS", "FOG_LINEAR", KeyFloor.Moves },
             new[] { "_MAIN_LIGHT_SHADOWS", "_SHADOWS_SOFT", "FOG_LINEAR" }
         };
 

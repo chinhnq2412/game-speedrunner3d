@@ -2,6 +2,7 @@ using System;
 using GameFactory.GameKit.Domain;
 using GameFactory.GameKit.Runtime;
 using SpeedRunner.Contracts;
+using SpeedRunner.Domain;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -28,6 +29,8 @@ namespace SpeedRunner.Gameplay
         private readonly LookNumbers _look;
         private readonly IGameUi _interface;
         private readonly ActionsInputSource _keys;
+        private readonly ThumbControls _thumbs;
+        private readonly Func<ProgressData> _settings;
         private Touchscreen _screen;
         private int[] _ids = Array.Empty<int>();
         private bool[] _down = Array.Empty<bool>();
@@ -37,17 +40,24 @@ namespace SpeedRunner.Gameplay
 
         /// <summary>Creates the source.</summary>
         /// <param name="controls">Stick and jump button; the interface draws the same instance.</param>
-        /// <param name="numbers">Sizes of the controls, borrowed.</param>
+        /// <param name="numbers">
+        /// Sizes of the controls, borrowed: the ones that <paramref name="controls"/> reads. With settings they are changed for large buttons,
+        /// so give a copy of the project's numbers (<see cref="ThumbControls.Copy"/>) to both.
+        /// </param>
         /// <param name="look">Degrees of a drag, borrowed.</param>
         /// <param name="actions">Keys and controller, or null.</param>
         /// <param name="gameUi">Owner of the buttons.</param>
-        public GameInput(TouchControls controls, InputNumbers numbers, LookNumbers look, InputActionAsset actions, IGameUi gameUi)
+        /// <param name="settings">Gives the settings, for Button size and Jump side; null keeps the normal controls.</param>
+        public GameInput(TouchControls controls, InputNumbers numbers, LookNumbers look, InputActionAsset actions, IGameUi gameUi,
+            Func<ProgressData> settings = null)
         {
             _controls = controls ?? throw new ArgumentNullException(nameof(controls));
             _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
             _look = look ?? throw new ArgumentNullException(nameof(look));
             _interface = gameUi ?? throw new ArgumentNullException(nameof(gameUi));
             _keys = new ActionsInputSource(actions, look);
+            _thumbs = new ThumbControls(controls, numbers);
+            _settings = settings;
         }
 
         /// <summary>Gets whether a finger turns the camera.</summary>
@@ -58,7 +68,7 @@ namespace SpeedRunner.Gameplay
         {
             get
             {
-                var touch = new Vector2(_controls.MoveX, _controls.MoveY);
+                var touch = new Vector2(_thumbs.MoveX, _thumbs.MoveY);
                 Vector2 keys = _keys.Move;
                 return touch.sqrMagnitude >= keys.sqrMagnitude ? touch : keys;
             }
@@ -81,6 +91,7 @@ namespace SpeedRunner.Gameplay
             Rect safe = Screen.safeArea;
             float scale = TouchInputSource.ReferenceScale(_numbers);
             _controls.SetSafeAreaSize(safe.width * scale, safe.height * scale);
+            FollowSettings();
             if (screen == null)
             {
                 return;
@@ -136,6 +147,16 @@ namespace SpeedRunner.Gameplay
         public void Dispose()
         {
             _keys.Dispose();
+        }
+
+        // The interface draws the controls by the same two settings; a finger that is down while they move has to land again.
+        private void FollowSettings()
+        {
+            ProgressData settings = _settings?.Invoke();
+            if (settings != null && _thumbs.Follow(settings.buttonSize > 0, settings.jumpSide > 0))
+            {
+                ReleaseAll();
+            }
         }
 
         // Another device: nothing that was followed exists on it. A touch that ended before it was first read is no tap.
@@ -206,7 +227,7 @@ namespace SpeedRunner.Gameplay
             }
 
             Vector2 at = TouchInputSource.ScreenToReference(_numbers, screen);
-            TouchZone zone = _controls.TouchBegan(finger, at.x, at.y);
+            TouchZone zone = _thumbs.Began(finger, at.x, at.y);
             bool inside = at.x >= 0f && at.y >= 0f && at.x <= _controls.Width && at.y <= _controls.Height;
             if (zone == TouchZone.None && inside && _viewFinger == NoFinger)
             {
@@ -218,7 +239,7 @@ namespace SpeedRunner.Gameplay
         private void Moved(int finger, Vector2 screen)
         {
             Vector2 at = TouchInputSource.ScreenToReference(_numbers, screen);
-            _controls.TouchMoved(finger, at.x, at.y);
+            _thumbs.Moved(finger, at.x, at.y);
             if (finger == _viewFinger)
             {
                 _turned += (at - _viewAt) * _look.DegreesPerReferencePixel;

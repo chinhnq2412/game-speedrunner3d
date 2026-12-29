@@ -137,7 +137,9 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(lowest, Is.LessThan(-5f));
         }
 
-        /// <summary>Uphill the runner makes 85% of its speed along the slope, downhill it keeps the ground and its full speed.</summary>
+        /// <summary>
+        /// Uphill the runner makes 85% of its speed along the slope, downhill it keeps the ground and its full speed. Lane 1 has no shelter.
+        /// </summary>
         /// <param name="level">Level.</param>
         [TestCase(0)]
         [TestCase(17)]
@@ -147,7 +149,7 @@ namespace SpeedRunner.Tests.Domain
         {
             CourseMap course = Rig.OpenCourse();
             float top = SpeedLadder.TopSpeed(level);
-            RunnerMotion runner = Rig.Runner(level, course.ToWorld(AreaId.Zone3, 10f, 0f), 0f, course);
+            RunnerMotion runner = Rig.Runner(level, course.ToWorld(AreaId.Zone3, 10f, MotorTrial.FreeLaneU), 0f, course);
             for (int i = 0; i < 60; i++)
             {
                 runner.Tick(Rig.Push(), Tick);
@@ -161,7 +163,7 @@ namespace SpeedRunner.Tests.Domain
             }
 
             Assert.That((runner.State.M - from) / 2f, Is.EqualTo(top * 0.85f).Within(top * 0.01f));
-            runner.Place(course.ToWorld(AreaId.Zone3, 150f, 0f), 180f);
+            runner.Place(course.ToWorld(AreaId.Zone3, 150f, MotorTrial.FreeLaneU), 180f);
             for (int i = 0; i < 60; i++)
             {
                 runner.Tick(Rig.Push(180f), Tick);
@@ -176,6 +178,33 @@ namespace SpeedRunner.Tests.Domain
             }
 
             Assert.That(from - runner.State.M, Is.EqualTo(top).Within(top * 0.01f));
+        }
+
+        /// <summary>
+        /// A jump on Tumble Hill ends on the hill: down it, up it and across it, short and full, from every place of the ramp and from the
+        /// flat ground before and behind it. The ground falls away under a runner who jumps downhill, and that is no fall from an island.
+        /// </summary>
+        /// <param name="level">Level.</param>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(8)]
+        [TestCase(12)]
+        [TestCase(17)]
+        [TestCase(34)]
+        [TestCase(52)]
+        public void AJumpOnTheHillLandsOnTheHill(int level)
+        {
+            CourseMap course = Rig.OpenCourse();
+            foreach (float degrees in new[] { 180f, 0f, 150f, 90f })
+            {
+                foreach (bool held in new[] { true, false })
+                {
+                    for (float m = 2f; m < 159f; m += 4f)
+                    {
+                        JumpOnce(course, level, m, degrees, held);
+                    }
+                }
+            }
         }
 
         /// <summary>None of the four fences lets a runner through outside its mouth, at any speed and from any angle.</summary>
@@ -311,6 +340,38 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(input.MoveX, Is.EqualTo(0.8660f).Within(1e-3f));
             Assert.That(RunIntent.AutoRun(0f, -1f, false, false, 0f).MoveZ, Is.EqualTo(0f));
             Assert.That(RunIntent.AutoRun(0f, 1f, false, false, 0f).MoveZ, Is.EqualTo(1f).Within(1e-5f));
+        }
+
+        // Runs up for half a second, jumps, and must stand on the ground again before two seconds are over, never below it.
+        private static void JumpOnce(CourseMap course, int level, float m, float degrees, bool held)
+        {
+            string way = "level " + level + ", m " + m + ", " + degrees + " degrees, held " + held;
+            RunnerMotion runner = Rig.Runner(level, course.ToWorld(AreaId.Zone3, m, MotorTrial.FreeLaneU), degrees, course);
+            for (int i = 0; i < 30; i++)
+            {
+                runner.Tick(Rig.Push(degrees), Tick);
+            }
+
+            Assert.That(runner.State.Grounded, Is.True, way);
+            bool full = false;
+            runner.Landed += value => full = value;
+            runner.Tick(Rig.Push(degrees, true, held), Tick);
+            Assert.That(runner.State.Grounded, Is.False, way);
+            for (int i = 0; i < 120 && !runner.State.Grounded; i++)
+            {
+                runner.Tick(Rig.Push(degrees, false, held), Tick);
+                V3 feet = runner.State.Feet;
+                Assert.That(runner.State.Mode, Is.Not.EqualTo(RunnerMode.Fallen), way + ", fell at m " + runner.State.M);
+                Assert.That(feet.Y, Is.GreaterThanOrEqualTo(course.RoadY(feet.Z) - 0.01f), way + ", below the ground at m " + runner.State.M);
+            }
+
+            Assert.That(runner.State.Grounded, Is.True, way + ", still in the air");
+
+            // How hard he lands follows from the jump, also where he lands higher than he left. Downhill a short one falls far as well. At a
+            // high level the hill meets a jump on its way up, and it ends before it was a full one.
+            Assert.That(full || !held || (degrees < 90f && level > 12), Is.True, way + ", a full jump lands softly");
+            Assert.That(full && !held && degrees <= 90f, Is.False, way + ", a tap lands hard");
+            Assert.That(runner.State.Area, Is.EqualTo(AreaId.Zone3).Or.EqualTo(AreaId.Plaza2).Or.EqualTo(AreaId.Plaza3), way);
         }
     }
 }

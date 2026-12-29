@@ -1,0 +1,4 @@
+{ "schema": "speedrunner.area/1", "id": "crown", "originZ": 2346.863, "length": 24, "width": 16, "keyFactor": 1, "palette": "hall", "backBarrierM": 0.2,
+  "parts": [
+    { "m": [0, 24], "width": 16, "rows": "ABABABABABAB", "lanes": 0, "seam": 0, "open": false, "palette": "" } ],
+  "steps": { "m": 18, "depth": 2, "rise": 0.3, "count": 3 } }

@@ -1,0 +1,193 @@
+{
+  "summary": "Independent read-only review of SR-03 (the open points of the pictures: Klonk's face, the knock-out, the fall beside an island, runners near the camera, the light over the Bank key, who cheers beside the panel), by a reviewer that did not write it. Look 1: no blocker, four majors, seven minors: three of the six points were not solved although their first tests had been written. The author repaired them. Look 2, on the repaired code: no blocker; one major that is older than this job (a camera drag before a fall left the fall camera stuck until the next cut), two minors and three notes. The author repaired the major and the two minors. Look 3, on what changed after that: no blocker, no major; its small points were repaired as well. Look 4, on those repairs: no blocker, no major in the code; one test tested less than this report said, and some words were wrong. Both were repaired. Look 5, on how the camera looks up after a thrown Tavi (finding 27) and on the wider places round the key: no blocker, no major; it proposed an exact formula, which was taken, and nobody has looked at that. One fault of the rules of play that is older than this job was found on the way and left open (finding 24). The reviewer read files and a few pictures only: it could run neither Unity nor the tests outside Unity.",
+  "files": [
+    "Assets/Game/Scripts/Domain/KlonkClock.cs",
+    "Assets/Game/Scripts/Domain/KnockOutTimeline.cs",
+    "Assets/Game/Scripts/Domain/CameraRules.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Room.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Walk.cs",
+    "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+    "Assets/Game/Scripts/Domain/CrewPlans.cs",
+    "Assets/Game/Scripts/Gameplay/SpeedCamera.cs",
+    "Assets/Game/Scripts/Gameplay/KlonkView.cs",
+    "Assets/Game/Scripts/Gameplay/KnockOutPlace.cs",
+    "Assets/Game/Scripts/Gameplay/CrewView3D.cs",
+    "Assets/Game/Scripts/Playtest/WorldSight.cs",
+    "Assets/Game/Scripts/EditorArt/MaterialBuilder.cs",
+    "Assets/Game/Scripts/EditorArt/PropList.cs",
+    "Assets/Game/Shaders/SRMark.shader",
+    "Assets/Game/Tests/Domain/KlonkTests.cs",
+    "Assets/Game/Tests/Domain/SessionTests.cs",
+    "Assets/Game/Tests/Domain/CrewRoomTests.cs",
+    "Assets/Game/Tests/PlayMode/KlonkFaceTests.cs",
+    "Assets/Game/Tests/PlayMode/BankLightTests.cs",
+    "Assets/Game/Tests/PlayMode/WorldCameraTests.cs",
+    "Assets/Game/Tests/PlayMode/CrewWorldTests.cs",
+    "Assets/Game/Tests/PlayMode/YardTests.cs"
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "severity": "major",
+      "what": "Look 1. The two who cheer stopped too far away, so the panel of the prize still covered them at 16:9.",
+      "answer": "Repaired: their places are angles beside Tavi in the camera's picture, and for somebody who cheers the strip before Tavi costs nothing any more. In Unity somebody is beside the panel for the whole 4 s watched, two at a time."
+    },
+    {
+      "id": 2,
+      "severity": "major",
+      "what": "Look 1. The new way of drawing the light over the Bank key made the light curtain of the head-start gate in the hall invisible, because both had one material.",
+      "answer": "Repaired: the light over the key has a material of its own (SR_MarkLight). BankLightTests.TheCurtainOfTheHeadStartGateCanBeSeen measures the curtain."
+    },
+    {
+      "id": 3,
+      "severity": "major",
+      "what": "Look 1. The fall beside an island was not better than before: the island still hid Tavi.",
+      "answer": "Repaired: the camera looks for a free side round the place where he comes down, keeps that side as a heading of the world, and turns back only above the keys. AFallIsSeenFromOutsideTheIsland has ten cases and looks at his knees, chest and head."
+    },
+    {
+      "id": 4,
+      "severity": "major, evidence",
+      "what": "Look 1. The before and after pictures of the panel on plaza 2 were two old pictures of 2026-12-25.",
+      "answer": "Taken out of the evidence."
+    },
+    {
+      "id": 5,
+      "severity": "minor",
+      "what": "Look 1. When Klonk hops back over a fence his boots went through it: only the way forwards had the high hop.",
+      "answer": "Repaired: KlonkClock.CrossesFence looks both ways, KlonkTests.OnlyTheHopOverAFenceIsHigh tests both."
+    },
+    {
+      "id": 6,
+      "severity": "minor",
+      "what": "Look 1. A comment promised more room under the lower hop than there is, and no test said from when on a runner passes below it.",
+      "answer": "Repaired: comment corrected, KlonkTests.ARunnerPassesBelowBothHopsFromTheSameShareOn added."
+    },
+    {
+      "id": 7,
+      "severity": "minor",
+      "what": "Look 1. The test of the posts at a knock-out left out box A and the middle of box C.",
+      "answer": "Added: ten cases in four boxes."
+    },
+    {
+      "id": 8,
+      "severity": "minor",
+      "what": "Look 1. It was not clear when the fall camera lets go.",
+      "answer": "Settled with finding 12."
+    },
+    {
+      "id": 9,
+      "severity": "minor",
+      "what": "Look 1. A co-player disappears at 5.5 m from the camera and comes back at 6.5 m; AI_CO_PLAYERS.md section 7 says it fades between 4 and 7 m. After a cut somebody between 5.5 and 6.5 m stayed away.",
+      "answer": "The cut is repaired. The distances are on the owner's list in WA_HANDOFF.md section 7."
+    },
+    {
+      "id": 10,
+      "severity": "minor",
+      "what": "Look 1. The places of those who cheer were not reserved, so others could choose a place next to them.",
+      "answer": "Repaired."
+    },
+    {
+      "id": 11,
+      "severity": "minor",
+      "what": "Look 1. Nothing tested who cheers on plaza 3.",
+      "answer": "Two cases added."
+    },
+    {
+      "id": 12,
+      "severity": "major, older than this job",
+      "what": "Look 2. After a downward camera drag before a fall the fall camera stayed stuck until the next cut: a second fall was seen from the side of the first one, through the island.",
+      "answer": "Repaired: the drag is no part of the height that is compared, and every fall looks for its own side. A trial outside Unity showed about 50 pictures inside an island with the old code and none with the new one. ASecondFallIsSeenFromItsOwnSide tests it."
+    },
+    {
+      "id": 13,
+      "severity": "minor",
+      "what": "Look 2. After some falls the picture could not turn back to the road before Tavi has control again.",
+      "answer": "Repaired: it turns back only as far as it can in time, and the stick is read against the view it reaches. TheStickAgreesAfterAFallWithTheViewTurned tests it."
+    },
+    {
+      "id": 14,
+      "severity": "minor, older than this job",
+      "what": "Look 2. With Calm camera or Less motion the picture still swung a little at a fall.",
+      "answer": "Repaired: no turn then. AQuietFallTurnsNothing tests it."
+    },
+    {
+      "id": 15,
+      "severity": "note, older than this job",
+      "what": "Look 2. A jump while running back down the hill counted as a fall for the camera.",
+      "answer": "Repaired: the hill has no falls for the camera. AJumpDownTheSlopeTurnsNothing tests it with a jump at a walk; at a run finding 24 comes first."
+    },
+    {
+      "id": 16,
+      "severity": "note",
+      "what": "Look 2. The two who cheer stand near each other in the picture; the beret of one can cover a part of the other.",
+      "answer": "Left as it is, written down in WA_HANDOFF.md section 3.9."
+    },
+    {
+      "id": 17,
+      "severity": "note",
+      "what": "Look 2. A Tavi who runs back towards the camera and falls off the near end of an island is hidden for a part of the fall, before and after this job.",
+      "answer": "Left as it is, written down with its numbers in WA_HANDOFF.md section 3.9."
+    },
+    {
+      "id": 18,
+      "severity": "minor, found by the author",
+      "what": "In one of 70 simulated runs at level 17 all places in the picture were taken, and the second one who came to cheer stopped on the Bank key.",
+      "answer": "Repaired: he takes the nearest free place round the key."
+    },
+    {
+      "id": 19,
+      "severity": "minor",
+      "what": "Look 3. That place could be between the camera and Tavi, or almost in Tavi, and no test looked at it.",
+      "answer": "Repaired: such places are left out. CrewWatch, which looks at every simulated run, has a new rule for it; it found one case in 350 runs with the first repair. With this one the whole suite found another: Tavi had turned 134 degrees away from the view, the camera stops following at 135, and his last step decided it. Near that limit a place now has to be clear in both views. The same run then failed at another place, because a fast runner stops up to 0.4 m beside his place; the places are 1.7 instead of 1.2 m from the line now. 3,780 more runs at seven levels, half in each way of calculating, found none, and that run is among them. All places are taken in 9 of 547 parties, only at levels 17 and 34."
+    },
+    {
+      "id": 20,
+      "severity": "note",
+      "what": "Look 3. Who jumps off the side of the last island and passes the end of the zone in the air counted as on the plaza, and the camera chose no side.",
+      "answer": "Repaired."
+    },
+    {
+      "id": 21,
+      "severity": "note",
+      "what": "Look 3. With the camera pulled down to its lowest pitch about 14 degrees could be left when the stick works again.",
+      "answer": "Repaired: it turns back 80 instead of 90 degrees at most. Outside Unity about 7 degrees are left then, and 14 with the old limit. Look 4 found that the new case dragged so early that little of it was left at the edge; it drags 1.5 m before the edge now, and its limit of 8 degrees would find the old value."
+    },
+    {
+      "id": 22,
+      "severity": "minor",
+      "what": "Look 3. The cases with the view turned did not limit the pictures in which an island hides him, so the known weak place could grow unnoticed; and no case fell again before the camera had settled.",
+      "answer": "Added: a limit a little above the measured numbers, and a second fall after 1.5 m."
+    },
+    {
+      "id": 23,
+      "severity": "note",
+      "what": "Look 3. The least share of pictures with Klonk's face at level 52 was set to 0.2 after 26 percent had been measured. That guards what is there; it does not show that the point is solved at that level.",
+      "answer": "Written down so in WA_HANDOFF.md section 3.9, and on the owner's list in section 7."
+    },
+    {
+      "id": 24,
+      "severity": "major, older than this job, found by the author",
+      "what": "A jump while Tavi runs back down Tumble Hill never lands. RunnerMotion counts everybody more than 0.5 m below the place of the take-off as fallen from an island, and the slope goes down by more than that. He falls through the hill and comes back in zone 1, at metre 24, or at metre 4 after a take-off below metre 24 of the hill. Seen in simulated runs at levels 1, 8, 12 and 17.",
+      "answer": "Open. It is a rule of play and not a picture, so it is outside this job. Look 4 agrees with the cause and names a second place that has to change with it, RunnerMotion.Travel. WA_HANDOFF.md section 7, point 23."
+    },
+    {
+      "id": 25,
+      "severity": "note",
+      "what": "Look 4. The pair of pictures of the knock-out looks almost the same before and after, because Tavi was clear of the boot at that place already.",
+      "answer": "Written down in WA_HANDOFF.md section 3.9: the tests at ten other places are the evidence for that point."
+    },
+    {
+      "id": 26,
+      "severity": "note",
+      "what": "Look 4. The places round the key take the camera as straight behind Tavi, but on a plaza it stands about 1 m to the side. Somebody 1.2 m beside the line can still cover his edge a little.",
+      "answer": "Repaired: the places are 1.7 m beside the line now. The check in the suite still takes the camera as straight behind him, so it would not see somebody who covers his edge only."
+    },
+    {
+      "id": 27,
+      "severity": "minor, older than this job, found by the sharpened test",
+      "what": "When a finger had dragged the camera up or down just before a fall, Tavi's hair, and with the camera pulled up his whole head, left the upper edge of the picture for up to half a second while the powder threw him up. The camera counted with the room of a view that nobody has dragged.",
+      "answer": "Repaired: the room comes from the real height, distance, pitch and field of view. Outside Unity nothing of him was cut any more with drags of 0, 10, 30, -10 and -30 degrees at levels 1, 12 and 30; Look 5 found that almost nothing was left above his hair with the camera pulled up, and proposed the angle to his hair itself: it stays at the same height of the picture now, 3 degrees below the edge. The picture tilts at up to 161 degrees a second with the camera pulled fully up, 101 without a drag; it was 85. TheStickAgreesAfterAFallWithTheViewTurned has a drag in both ways now, and every test of a fall looks at his hair and counts the pictures in which it did."
+    }
+  ]
+}

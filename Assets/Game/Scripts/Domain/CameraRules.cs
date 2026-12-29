@@ -16,6 +16,15 @@ namespace SpeedRunner.Domain
         /// <summary>Klonk hops close in front of Tavi: the camera takes the wide place it has at full speed, so that he stays in the picture.</summary>
         public bool Overhead;
 
+        /// <summary>A danger comes after Tavi, see DangerClock.ComesBehind: the camera takes the step back that it has on a plaza.</summary>
+        public bool FromBehind;
+
+        /// <summary>
+        /// Something carries Tavi to the side, see DangerClock.Drift. He leans against it for a second, and the camera keeps its heading:
+        /// otherwise the picture would swing with each gust and the stick would mean something else in the middle of it.
+        /// </summary>
+        public bool CarriedAside;
+
         /// <summary>Share of the step at a knock-out and at an arrival, from the two timelines, and of the turn to Tavi with his prize.</summary>
         public float KnockOut01, Arrival01, Prize01;
 
@@ -48,6 +57,9 @@ namespace SpeedRunner.Domain
         /// <summary>Seconds after the last drag until the camera follows the heading again.</summary>
         public const float FollowDelay = 0.8f;
 
+        /// <summary>Degrees between the view and Tavi's way from which on he comes towards the camera, and it does not follow him.</summary>
+        public const float ComesTowards = 135f;
+
         /// <summary>Limits of the pitch in degrees.</summary>
         public const float LowestPitch = 10f, HighestPitch = 35f;
 
@@ -57,12 +69,18 @@ namespace SpeedRunner.Domain
         /// <summary>Time constant of the smoothing in seconds: 63% of a change is done after it.</summary>
         public const float Smoothing = 0.4f;
 
-        /// <summary>Highest speed in m/s at which the camera comes up again. The slope of zone 3 climbs with 7 m/s at top speed.</summary>
+        /// <summary>
+        /// Highest speed in m/s at which the camera comes up again. The steep slopes of zones 3 and 9 climb with 7 m/s at top speed, and the
+        /// gentle climbs of zones 7 and 9 with half as much.
+        /// </summary>
         public const float RiseSpeed = 9f;
 
         /// <summary>Highest speed in m/s at which the camera goes down with a fall.</summary>
         public const float SinkSpeed = 6f;
 
+        // The step to the side is smoothed twice with half the time each: it is done as soon as the others and begins without a jolt. A
+        // runner who comes along the end wall of a zone looks to the side, and there a step to the side is a step back.
+        private const float SideSmoothing = 0.5f * Smoothing;
         private const float HeightSmoothing = 0.12f;
         private const float PlazaBack = 2f;
         private const float PlazaUp = 0.8f;
@@ -74,15 +92,15 @@ namespace SpeedRunner.Domain
         private const float SlowSpeed = 6f;
         private const float SpeedSpan = 18f;
         private const float MovingFrom = 1f;
-        private const float ComesTowards = 135f;
         private const float PitchReturn = 0.6f;
 
         private readonly YawFollower _follower;
         private float _speedShare;
         private float _plaza;
+        private float _sideGoal;
         private float _side;
         private float _pitchDrag;
-        private float _height;
+        private bool _offDeck;
         private float _sinceDrag = FollowDelay;
 
         /// <summary>Creates the camera behind a runner who looks along the road.</summary>
@@ -100,6 +118,9 @@ namespace SpeedRunner.Domain
         /// <summary>Gets the height of the floor on which Tavi stood last.</summary>
         public float Deck { get; private set; }
 
+        /// <summary>Gets the height it really stands on: it follows <see cref="Ground"/> a little later. No drag of a finger is in it.</summary>
+        public float Height { get; private set; }
+
         /// <summary>Gives the share between slow and fast that every number follows.</summary>
         /// <param name="speed">Speed in m/s.</param>
         /// <returns>0 at 6 m/s and below, 1 at 24 m/s.</returns>
@@ -116,11 +137,13 @@ namespace SpeedRunner.Domain
             _sinceDrag = FollowDelay;
             _speedShare = 0f;
             _plaza = 0f;
+            _sideGoal = 0f;
             _side = 0f;
             _pitchDrag = 0f;
-            _height = tavi.Feet.Y;
-            Ground = _height;
-            Deck = _height;
+            _offDeck = false;
+            Height = tavi.Feet.Y;
+            Ground = Height;
+            Deck = Height;
         }
 
         /// <summary>Turns the camera with a finger.</summary>
@@ -139,6 +162,13 @@ namespace SpeedRunner.Domain
             _pitchDrag -= pixelsY * DegreesPerPixel * cameraSpeed;
         }
 
+        /// <summary>Takes another heading at once, while the caller turns the picture back by as much: nobody sees it.</summary>
+        /// <param name="yaw">The heading in degrees.</param>
+        public void Face(float yaw)
+        {
+            _follower.Snap(yaw);
+        }
+
         /// <summary>Moves the camera by one step.</summary>
         /// <param name="tavi">Tavi, smoothed between two fixed steps when it is called once a frame.</param>
         /// <param name="cues">Plaza, timelines and settings.</param>
@@ -149,12 +179,13 @@ namespace SpeedRunner.Domain
             float speed = (float)Math.Sqrt(tavi.Velocity.X * tavi.Velocity.X + tavi.Velocity.Z * tavi.Velocity.Z);
             bool scripted = tavi.Mode == RunnerMode.KnockedOut || tavi.Mode == RunnerMode.Scripted;
             _speedShare = CameraMath.Smooth(_speedShare, scripted ? _speedShare : cues.Overhead ? 1f : ShareOf(speed), Smoothing, dt);
-            _plaza = CameraMath.Smooth(_plaza, cues.OnPlaza ? 1f : 0f, Smoothing, dt);
-            _side = CameraMath.Smooth(_side, cues.OnPlaza ? PlazaSide * (cues.PlazaMiddleU - tavi.U) : 0f, Smoothing, dt);
+            _plaza = CameraMath.Smooth(_plaza, cues.OnPlaza || cues.FromBehind ? 1f : 0f, Smoothing, dt);
+            _sideGoal = CameraMath.Smooth(_sideGoal, cues.OnPlaza ? PlazaSide * (cues.PlazaMiddleU - tavi.U) : 0f, SideSmoothing, dt);
+            _side = CameraMath.Smooth(_side, _sideGoal, SideSmoothing, dt);
             float quiet = cues.CalmCamera || cues.LessMotion ? 0f : 1f;
             StandOn(tavi, quiet == 0f, dt);
-            _height = CameraMath.Smooth(_height, Ground, HeightSmoothing, dt);
-            Follow(tavi, speed, scripted, dt);
+            Height = CameraMath.Smooth(Height, Ground, HeightSmoothing, dt);
+            Follow(tavi, speed, scripted, cues.CarriedAside, dt);
 
             CameraPose pose = default;
             pose.FieldOfView = cues.CalmCamera ? CalmFieldOfView : 50f + 10f * _speedShare;
@@ -167,12 +198,14 @@ namespace SpeedRunner.Domain
 
         // The camera stays down in a jump and goes down with a fall, slower than Tavi. When the powder throws him up it comes along; without
         // that it would stay in the gap until he lands and then come up 5 m within a few pictures. The arrival in the hall drops him from
-        // above, and there it waits on the floor.
+        // above, and there it waits on the floor. Who falls off a deck behind zone 1 goes down into the clouds and does not come back: the
+        // camera stays above the deck, and SpeedCamera looks down after him, while the panel opens.
         private void StandOn(in RunnerState tavi, bool quiet, float dt)
         {
             float feet = tavi.Feet.Y;
             bool thrownUp = tavi.Mode == RunnerMode.Scripted && tavi.Area != AreaId.Hall;
-            bool fell = tavi.Mode == RunnerMode.Fallen || thrownUp;
+            _offDeck = (tavi.Mode == RunnerMode.Fallen && tavi.Area != AreaId.Zone1) || (_offDeck && tavi.Mode == RunnerMode.KnockedOut);
+            bool fell = tavi.Mode == RunnerMode.Fallen || thrownUp || _offDeck;
             if (tavi.Grounded)
             {
                 Deck = feet;
@@ -182,13 +215,13 @@ namespace SpeedRunner.Domain
             if (fell)
             {
                 // A quiet camera waits up there for him to come back.
-                goal = quiet ? Deck : Math.Max(goal, Ground - SinkSpeed * dt);
+                goal = quiet || _offDeck ? Deck : Math.Max(goal, Ground - SinkSpeed * dt);
             }
 
             Ground = Math.Min(goal, Ground + RiseSpeed * dt);
         }
 
-        private void Follow(in RunnerState tavi, float speed, bool scripted, float dt)
+        private void Follow(in RunnerState tavi, float speed, bool scripted, bool carried, float dt)
         {
             _sinceDrag += dt;
             if (_sinceDrag < FollowDelay || scripted)
@@ -197,6 +230,13 @@ namespace SpeedRunner.Domain
             }
 
             _pitchDrag = CameraMath.Smooth(_pitchDrag, 0f, PitchReturn, dt);
+            if (carried)
+            {
+                // Without the rate it had, so it does not go on turning after the gust.
+                _follower.Snap(_follower.Yaw);
+                return;
+            }
+
             float heading = speed > MovingFrom ? MotorMath.YawOf(tavi.Velocity.X, tavi.Velocity.Z) : tavi.Yaw;
 
             // A runner who comes towards the camera is not followed: the stick would turn with the view and Tavi would run in circles.
@@ -225,8 +265,8 @@ namespace SpeedRunner.Domain
             float aimHeight = up - (float)((back + pose.Aim) * Math.Tan(pitch * Math.PI / 180.0));
             pose.Yaw = _follower.Yaw;
             pose.Pitch = pitch;
-            pose.At = new V3(middleX - forwardX * back, _height + up, middleZ - forwardZ * back);
-            pose.LookAt = new V3(middleX + forwardX * pose.Aim, _height + aimHeight, middleZ + forwardZ * pose.Aim);
+            pose.At = new V3(middleX - forwardX * back, Height + up, middleZ - forwardZ * back);
+            pose.LookAt = new V3(middleX + forwardX * pose.Aim, Height + aimHeight, middleZ + forwardZ * pose.Aim);
         }
     }
 }

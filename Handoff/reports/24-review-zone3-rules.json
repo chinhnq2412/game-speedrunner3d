@@ -1,0 +1,90 @@
+{
+ "summary": "Independent read-only review of SR-11 part 1 (rules and data of zone 3, Tumble Hill), in two rounds, by a reviewer that did not write the code. Round 1: changes requested, no blocker. Round 2 read the repairs: no blocker, one small new defect, which was repaired afterwards by the author and has not been seen by a second pair of eyes; the review of part 2 has to include it. The reviewer read the files only and could not run the checks. Nothing has run in Unity.",
+ "files": [
+  "Assets/Game/Scripts/Domain/TyreClock.cs",
+  "Assets/Game/Scripts/Domain/HillShelter.cs",
+  "Assets/Game/Scripts/Domain/DangerClock.cs",
+  "Assets/Game/Scripts/Domain/KlonkClock.cs",
+  "Assets/Game/Scripts/Domain/CourseMap.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Yard.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Playtest/HillPilot.cs",
+  "Assets/Game/Scripts/Playtest/CaptureTour.cs",
+  "Assets/Game/Scripts/Gameplay",
+  "Assets/Game/Tests/Domain"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major, older than this change",
+   "what": "When the landing of Klonk's spring back knocks Tavi out, his clock stops while LandedNow is still true (RunSession.KlonkRests), so the snow, sound and shake of the landing repeat in every step under the panel.",
+   "answer": "Open, for part 2 of SR-11: it needs a play mode test and cannot be shown outside Unity. The author read the code and agrees. WA_HANDOFF.md, section 7, point 17."
+  },
+  {
+   "id": 2,
+   "severity": "minor to major",
+   "what": "The party rule asked for the zone, which changes 3 m before a gate. Tavi runs at the gate of plaza 1, turns round and banks: the crew was given the prize of the next zone.",
+   "answer": "Repaired: CrewDirector.EndsHere asks for the plaza. New test ATurnAtTheGateGivesNobodyAPrize."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "The hit shape of a tyre did not lean with the slope, but the picture does.",
+   "answer": "Repaired: a tyre square on the ramp against an upright runner. Hit from 2.58 m below a tyre and from 1.82 m above it. Test OnlyTheBodyHits."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "The tyre that hit Tavi braked for 0.15 s and rolled over him.",
+   "answer": "Repaired: all tyres stand from the moment of the hit. Three cases above the shelters were added to ATyreEndsTheRun."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Some tests could not fail: the check after OpenHall, the crew on plaza 2, the back wall at an angle, the starts within one period only.",
+   "answer": "Repaired: each asks for the real thing now. 8 of 12 seeds have to reach the hill, and starts lie over the whole loop of seven rows at levels 4 and 8."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "CaptureTour read Marks[0] as Klonk's ring; a band of a tyre can be there now.",
+   "answer": "Repaired: it uses KlonkClock.TryRing. It compiles; it runs for the first time in part 2."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The domain tests refer to the Playtest assembly, although AGENTS.md calls the references fixed.",
+   "answer": "Kept, with the reason written into AGENTS.md: the automatic player of zone 3 has to prove outside Unity that there is a way up."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "Criterion 30 (time lost at a corner, nobody is held by a wall) was tested only at the lower corners of the shelters.",
+   "answer": "Repaired: the upper corners too, and the new test NoShelterHoldsARunner. The room under a roof is the one exception, for it is a dead end by design."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "On the seam between two tyres side by side nobody was hit, although the bands lie there.",
+   "answer": "Repaired, with the new test NobodyStandsBetweenTwoTyres."
+  },
+  {
+   "id": 10,
+   "severity": "minor, found in round 2",
+   "what": "After repair 3 the outer tyres hit 0.28 m further down than their bands reach, just below the grabber.",
+   "answer": "Repaired: the bands end where the tyre can touch somebody. EveryHitIsWarnedOf looks at this place in steps of 0.1 m."
+  },
+  {
+   "id": 11,
+   "severity": "note",
+   "what": "A tyre that hits while it drops off a roof hangs in the air under the panel.",
+   "answer": "Open: look at the picture in part 2."
+  },
+  {
+   "id": 12,
+   "severity": "note",
+   "what": "The real RunSession has not run with a tyre hit; the tests use a loop of their own, which has no 0.08 s hold.",
+   "answer": "Open for part 2."
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "summary": "Independent read-only reviews of SR-20 by three reviewers that did not write it: the menus (title screen, map, two shops, the buttons of the hall), the shoes, the trails and the repair of the hill, and the repair of the co-players after a head start. No blocker. The points below were repaired or are written down as open. The reviewers read files and results only; they could not run Unity. The first PlayMode run after the reviews found what none of them had seen: the table of recommended levels ended with zone 3, and the new map asks for all nine zones.",
+ "files": [
+  "Assets/Game/Scripts/UI/GameUi.cs",
+  "Assets/Game/Scripts/UI/MenuLayout.cs",
+  "Assets/Game/Scripts/UI/ShopScreen.cs",
+  "Assets/Game/Scripts/UI/ShopCard.cs",
+  "Assets/Game/Scripts/UI/MapScreen.cs",
+  "Assets/Game/Scripts/UI/MapPin.cs",
+  "Assets/Game/Scripts/Floor/TrailPieces.cs",
+  "Assets/Game/Scripts/Floor/TrailMesh.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Scripts/Gameplay/ShoeRack.cs",
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/Domain/RunnerMotion.cs",
+  "Assets/Game/Scripts/Domain/SpeedLadder.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Hill.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "Menus. On a tablet (4 : 3) the cards of a shop lie over its large picture, RUN touches the button of the trails, and pins of the map lie under the card.",
+   "answer": "Repaired: two cards in a row there, a RUN that is a little narrower, and pins that stand beside the card and below the head. MenuLayoutTests.NothingOverlapsOnATablet. The two frames of the design did not change."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "Menus. Whoever taps RUN twice jumps at once, and whoever taps Back twice opens the pause panel, because the buttons of the HUD lie behind them.",
+   "answer": "Repaired: for 0.4 s the HUD answers no finger, and a finger on the button before is nobody's; the stick answers at once. MenuBuildTests.ASecondTapFallsThroughToNothing."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "Menus. The tests press buttons by calling them, so a button under another part would pass.",
+   "answer": "Repaired: ScreenFinger.Meets asks the event system what a finger meets there, and MenuTests asks it before each press; a card outside the window is scrolled into it first."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "Menus. No test closes the app on the title screen or in a run that began at zone 2 for a fee.",
+   "answer": "Repaired: two more moments in ReopenTests; the fee comes back."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Menus. A menu that is closed before the game has rested leaves the pause panel shut at the next pause.",
+   "answer": "Repaired in GameUi.CloseMenu."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "Menus. The camera learned one picture late whether the world is covered, so one picture was empty when the title screen went.",
+   "answer": "Repaired: RunSession.Present asks after the interface was shown, and draws nothing while the saved game is still read."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "Menus. A pin of the map is 108 wide; the design wants 168 for a finger.",
+   "answer": "Repaired as far as there is room: MenuLayout.PinTouch, 108 to 168. Pins that stand near each other keep 108."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "Menus. The test of the texts compared a text with its own place, not with its plate, and nobody looked whether the lines of a zone's card run into each other.",
+   "answer": "Repaired: both are tested, for all nine zones in both languages."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "Menus. A missing picture leaves a plain field and no test fails.",
+   "answer": "Repaired: MenuTests.EveryMenuHasItsPicture."
+  },
+  {
+   "id": 10,
+   "severity": "major",
+   "what": "Shoes. The signs on the stands always read +1, +2, +3, +4 and +6, also when the stands hold later pairs, and the light of the second stand stayed on when there was no next pair.",
+   "answer": "Repaired: labels for all eight pairs in the model, and shoes, signs and lights of one case are one object that changes with the pair."
+  },
+  {
+   "id": 11,
+   "severity": "major",
+   "what": "Trails. When the runner brakes or meets a wall, pieces of his trail fly past him.",
+   "answer": "Repaired: no piece is ever quicker than its runner. TrailTests.NothingFliesPastARunnerWhoStops."
+  },
+  {
+   "id": 12,
+   "severity": "major",
+   "what": "Trails. A piece flew straight on, so at the foot of the hill it went into the ground and at the crest it hung in the air.",
+   "answer": "Repaired: a piece keeps its height above the ground under it. TrailTests.ATrailFollowsTheGround."
+  },
+  {
+   "id": 13,
+   "severity": "minor",
+   "what": "Trails. Neither the budget nor the test of the garbage had a trail in the picture.",
+   "answer": "Repaired: both wear the trail with most triangles."
+  },
+  {
+   "id": 14,
+   "severity": "minor",
+   "what": "Trails. One of the two triangles of a twisted band could turn its back to the camera.",
+   "answer": "Repaired: TrailMesh decides for each triangle."
+  },
+  {
+   "id": 15,
+   "severity": "minor",
+   "what": "Hill. A full jump uphill was reported as a short one, so it landed with little snow and a weak sound.",
+   "answer": "Repaired: the way that the jump carried him up counts. MotorTests.AJumpOnTheHillLandsOnTheHill now looks at it."
+  },
+  {
+   "id": 16,
+   "severity": "minor",
+   "what": "Shoes. The test looked at one of four colours of a pair.",
+   "answer": "Repaired: all four, the slots of the model, the signs, and that each case on the stands has colours of its own."
+  },
+  {
+   "id": 17,
+   "severity": "minor",
+   "what": "Co-players after a head start. The test in the Editor played 60 runs, and those that had failed before the repair were not among them; it left out what it knows about standing in Tavi's strip; two of the repairs had no test of their own.",
+   "answer": "Repaired: see WA_HANDOFF.md section 3.12."
+  },
+  {
+   "id": 18,
+   "severity": "major",
+   "what": "Found by the first PlayMode run, not by a reviewer: HudPresenter fills nine cards for the map, but SpeedLadder knew the recommended levels of three zones, so the first picture of the game failed.",
+   "answer": "Repaired: all nine zones of GDD.md section 6 are in the table. TableTests.Hint asks for zones 4 to 9 without Unity."
+  }
+ ],
+ "notChecked": [
+  "Nothing of it was played by a person or on a phone.",
+  "The layout for a tablet has no picture in the design; it was derived from the rules of the design."
+ ]
+}

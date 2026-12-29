@@ -5,6 +5,7 @@
     "SpeedRunner.Contracts",
     "SpeedRunner.Keys",
     "SpeedRunner.Floor",
+    "SpeedRunner.EditorArt",
     "SpeedRunner.Tests.Shared",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"

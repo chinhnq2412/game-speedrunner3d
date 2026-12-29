@@ -45,10 +45,11 @@ namespace SpeedRunner.Tests.PlayMode
             ShaderUtil.allowAsyncCompilation = async;
             string fault = tour.Fault;
             int count = tour.Pictures.Count;
+            int expected = tour.Expected;
             Debug.Log("[SpeedRunner] capture: " + count + " pictures, " + tour.Misses.Count + " measures outside the plan");
             Object.Destroy(tour.gameObject);
             Assert.That(fault, Is.Null.Or.Empty, "after " + count + " pictures");
-            Assert.That(count, Is.EqualTo(CaptureTour.Complete), "pictures of a complete tour");
+            Assert.That(count, Is.EqualTo(expected),"pictures of a complete tour");
             foreach (string picture in tour.Pictures)
             {
                 Assert.That(File.Exists(picture), Is.True, picture);

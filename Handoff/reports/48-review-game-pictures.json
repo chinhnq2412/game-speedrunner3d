@@ -1,0 +1,76 @@
+{
+ "summary": "Independent read-only review of the whole game, second part: the stills of all zones and screens beside the pictures of the design. Five major findings and a list of minor ones. The reviewer could not judge motion, sound, the phone and Klonk's shadow in front of Tavi. Findings 1 to 4 were repaired before zone 9 was handed in, the others afterwards.",
+ "files": [
+  "Assets/Game/Shaders/SRKeyCap.shader",
+  "Assets/Game/Scripts/Floor/KeyFloor.cs",
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/Gameplay/SessionEffects.cs",
+  "Assets/Game/Scripts/UI/GameUi.cs",
+  "Assets/Game/Scripts/UI/MenuLayout.cs",
+  "Assets/Game/Scripts/UI/CoachSlots.cs",
+  "Assets/Game/Scripts/UI/HomeScreen.cs",
+  "Assets/Game/Scripts/UI/CaptionChip.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "On the ramp of zone 9 most keys are missing once Tavi has been in zone 6.",
+   "answer": "Fixed. Both zones count the slots of their belts alike, and the shader moved keys that lie on no belt. A block now moves only what lies on it. KeyFloorWorldTests compares pictures at six places."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "In zone 6 the rows beside every roller are cut off.",
+   "answer": "Fixed. The shader pressed covered keys to height 0 of the world, and the road of zone 6 lies 43 m up. It now takes the height and the slope of the road. The same repair brings the end of a block of zone 9 back to its place; it was almost 4 m off."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "In front of the shutter of zone 5 the plate at the top names zone 4.",
+   "answer": "Fixed. On a plaza the plate names the zone that comes. New test in GameUiBuildTests."
+  },
+  {
+   "id": 4,
+   "severity": "major",
+   "what": "The signs of the belts that run back look like a tick.",
+   "answer": "Fixed. They show a white arrow that points to the runner, as in picture 30."
+  },
+  {
+   "id": 5,
+   "severity": "major",
+   "what": "The houses beside the bridge of zone 7 hang in the air and show their undersides.",
+   "answer": "Fixed. They stand 127 to 173 m out behind a closed bank of clouds, and the horizon with its toy houses ends on plaza 6. The layout script checks from every place of zones 7 and 8 that no foot is seen in the clear; new tests in FadeRoadTests and WorldCameraTests."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "The roller, a lost bar, the finish and a beacon have no caption, and Klonk's snowball shows the picture of the boot.",
+   "answer": "Fixed. Each has a picture of its own. The first three sound while the HUD fades, so their picture stays for up to 0.9 s."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The sign of zone 7 does not say that keys fall; the pin of zone 5 lies on the Crown; the mark of the Bank covers the Medal; on a 16:9 screen the plate of the lights covers a face.",
+   "answer": "Fixed. The mark of the Bank stands at the right now, not at the left as in section 6.11 of the interface plan."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "On a 16:9 screen the RUN button covers Tavi's legs.",
+   "answer": "Not changed: with the picture further to the left a co-player stands under the title."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "World: grey streaks in zone 4, lamps that float at beat 4 of zone 9 and hide behind a pillar in zone 5, day colours on the houses of zone 8, daylight in zone 6, a grey-brown light over the Crown.",
+   "answer": "Fixed, but for the light of zone 6. The wind dies in the last 0.3 s of a gust, so nothing crosses the deck when the lamp says go. The lamps of zone 9 have an arm that holds them. The houses with day colours belonged to the horizon. The beam has a shader of its own and is gold. Zone 6 already has the low sun and the pink sky of its data; darker walls would need other colours. The lamp behind the pillar in zone 5 stays as it is."
+  },
+  {
+   "id": 10,
+   "severity": "note",
+   "what": "The chase of zone 9 passes hills of snow and not the city over the clouds; Tavi is not in the panels after a fall in zones 4 and 7; confetti flies in front of faces.",
+   "answer": "Not changed. Named in WA_HANDOFF.md as differences from the design."
+  }
+ ]
+}

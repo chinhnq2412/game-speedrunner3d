@@ -1,0 +1,62 @@
+{
+ "summary": "Independent read-only review of SR-46, first part (view, scene, models, camera, chase, finish, sounds and tests of zone 9 and the Crown) by a reviewer that did not make them. It read the draft before anything had run in Unity. Verdict: changes needed before the road opens; one blocker, two major findings and three minor ones, and three thin margins. All are answered below. The reviewer could not judge Unity, pictures, frame cost, the models against section 8 of the plan and the tests of the interface: those are left to the PlayMode tests, the stills and the play test. Rules and co-players have a review of their own.",
+ "files": [
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/Editor/SceneryBatches.cs",
+  "Assets/Game/Scripts/Editor/GrandPlan.cs",
+  "Assets/Game/Scripts/Gameplay/ChaseView.cs",
+  "Assets/Game/Scripts/Gameplay/BeaconView.cs",
+  "Assets/Game/Scripts/Gameplay/FinishView.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Scripts/Gameplay/BeltView.cs",
+  "Assets/Game/Scripts/Gameplay/HudPresenter.cs",
+  "Assets/Game/Scripts/UI/ChaseMarker.cs",
+  "Assets/Game/Scripts/Floor/FinaleSource.cs",
+  "Assets/Game/Tests/PlayMode/FinishWorldTests.cs",
+  "ArtSource/blender/sr_backdrop_layout.py"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "blocker",
+   "what": "The town and the road furniture of zone 9 use the same mesh names, so the second one overwrites the first.",
+   "answer": "Fixed at the root. The town calls its lamps and pines zone9-side-N, and the builder stops when a name is used twice in one build. New BatchNamesTests compares all names."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "The test of the marker for Klonk behind Tavi counts a sign that only zone 2 sets, so it had to fail once the road is open.",
+   "answer": "Fixed. It counts the marker of the chase."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "After any hit Klonk becomes solid, also between the camera and Tavi.",
+   "answer": "Fixed. He becomes solid only when he has caught Tavi, and only as far as the camera has gone round. Two new tests."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "The lights of the districts go out a moment before the cut to the hall.",
+   "answer": "Fixed. They wait for the cut. New test."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "The marker of the chase has no face of Klonk.",
+   "answer": "Fixed. An icon of his face: bucket, brows, eyes and grille."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "The belts of zone 9 are written in every picture of the last beats and of the chase.",
+   "answer": "Fixed. The view measures from the first and the last belt."
+  },
+  {
+   "id": 7,
+   "severity": "note",
+   "what": "Three thin margins: a moment in a test of the finish, 300 of 300 particles there, and 26 triangles left for the town at zone 7 m 100.",
+   "answer": "The test looks half a second later, ten pieces of paper less leave room for snow. The triangles stay as they are and are named in WA_HANDOFF.md."
+  }
+ ]
+}

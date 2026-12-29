@@ -1,0 +1,5 @@
+{ "schema": "speedrunner.area/1", "id": "zone5", "originZ": 750.533, "length": 200, "width": 12, "keyFactor": 2, "palette": "zone5",
+  "parts": [
+    { "m": [0, 200], "width": 12, "rows": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB", "lanes": 0, "seam": 0, "open": false, "palette": "" } ],
+  "press": { "open": 1.7, "shake": 0.5, "drop": 0.2, "down": 0.6, "lag": 0.25, "from": 0, "every": 36, "length": 20, "count": 6, "heads": 2, "shutter": true },
+  "light": { "height": 50, "turn": -70, "sky": "#B3C3F0" } }

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using NUnit.Framework;
 using SpeedRunner.Contracts;
 using SpeedRunner.Domain;
@@ -25,7 +26,9 @@ namespace SpeedRunner.Tests.PlayMode
 
         private const string Folder = "SpeedRunner.Tests";
         private const int DeleteTries = 120;
-        private int _captureRate;
+        private int _captureRate, _saves;
+        private float _loudness;
+        private string _folder;
 
         /// <summary>Gets the scene, moved by hand.</summary>
         protected WorldStage Stage { get; private set; }
@@ -46,8 +49,12 @@ namespace SpeedRunner.Tests.PlayMode
         {
             _captureRate = Time.captureFramerate;
             Time.captureFramerate = 60;
-            SaveFolder = Path.Combine(Application.temporaryCachePath, Folder, Guid.NewGuid().ToString("N"));
-            IEnumerator open = Open();
+
+            // Everything plays, but nobody at this machine has to listen to twenty minutes of it.
+            _loudness = AudioListener.volume;
+            AudioListener.volume = 0f;
+            _folder = Path.Combine(Application.temporaryCachePath, Folder, Guid.NewGuid().ToString("N"));
+            IEnumerator open = OpenNew();
             while (open.MoveNext())
             {
                 yield return open.Current;
@@ -62,6 +69,7 @@ namespace SpeedRunner.Tests.PlayMode
             Stage?.Dispose();
             Stage = null;
             Time.captureFramerate = _captureRate;
+            AudioListener.volume = _loudness;
             Scene world = SceneManager.GetActiveScene();
             if (world.path == WorldStage.ScenePath)
             {
@@ -76,7 +84,7 @@ namespace SpeedRunner.Tests.PlayMode
             GameModule.SaveFolder = null;
 
             // A write that has begun when the game is left still ends, on a worker: the folder can only go after it.
-            for (int i = 0; i < DeleteTries && !Deleted(SaveFolder, i == DeleteTries - 1); i++)
+            for (int i = 0; i < DeleteTries && !Deleted(_folder, i == DeleteTries - 1); i++)
             {
                 yield return null;
             }
@@ -99,13 +107,66 @@ namespace SpeedRunner.Tests.PlayMode
             }
         }
 
-        /// <summary>Loads the scene once more with the same saved game.</summary>
+        /// <summary>Gives the level at which the automatic player is quick enough for a part of the road, and not much quicker.</summary>
+        /// <param name="area">Where he is, or where he wants to go.</param>
+        /// <returns>The level.</returns>
+        protected static int QuickEnough(AreaId area)
+        {
+            return area >= AreaId.Zone9 ? 44 : area >= AreaId.Zone8 ? 36 :area >= AreaId.Zone7 ? 29 : area >= AreaId.Zone6 ? 22 : area >= AreaId.Zone5 ? 16 : area >= AreaId.Zone4 ? 12 : area >= AreaId.Zone3 ? 8 : 1;
+        }
+
+        /// <summary>Finds the view of a danger in a zone. Zone 9 has views of its own for all of them, so the first one that is found may be another.</summary>
+        /// <typeparam name="T">The kind.</typeparam>
+        /// <param name="zone">The zone.</param>
+        /// <returns>The view, or null.</returns>
+        protected static T ViewOf<T>(AreaId zone)
+            where T : ZoneView
+        {
+            return Array.Find(UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None), view => view.Area == zone);
+        }
+
+        /// <summary>Ends a test of the last zone in a build whose road ends before it. It then counts as not verified, not as passed.</summary>
+        protected void NeedZone9()
+        {
+            if (Session.Course.LastZone < Road.ZoneCount)
+            {
+                Assert.Ignore("NOT VERIFIED: this build ends before zone 9");
+            }
+        }
+
+        /// <summary>Loads the scene with a saved game of its own, as if nobody had played before.</summary>
         /// <returns>The coroutine. Move it to its end, one item a frame.</returns>
-        protected IEnumerator Open()
+        protected IEnumerator OpenNew()
+        {
+            SaveFolder = Path.Combine(_folder, (++_saves).ToString());
+            return Open();
+        }
+
+        /// <summary>
+        /// Loads the scene as after the end of the app: with what is on disk in this moment. What the game before still writes comes too late.
+        /// </summary>
+        /// <returns>The coroutine. Move it to its end, one item a frame.</returns>
+        protected IEnumerator OpenFromDisk()
+        {
+            string before = SaveFolder;
+            SaveFolder = Path.Combine(_folder, (++_saves).ToString());
+            Directory.CreateDirectory(SaveFolder);
+            foreach (string file in Directory.GetFiles(before))
+            {
+                File.Copy(file, Path.Combine(SaveFolder, Path.GetFileName(file)));
+            }
+
+            return Open();
+        }
+
+        /// <summary>Loads the scene once more with the same saved game.</summary>
+        /// <param name="atHome">True to stay on the title screen; else the stage answers it with RUN.</param>
+        /// <returns>The coroutine. Move it to its end, one item a frame.</returns>
+        protected IEnumerator Open(bool atHome = false)
         {
             Stage?.Dispose();
             Stage = null;
-            return WorldStage.Load(SaveFolder, (services, session) => Stage = WorldStage.TakeOver(services, session));
+            return WorldStage.Load(SaveFolder, (services, session) => Stage = WorldStage.TakeOver(services, session, atHome));
         }
 
         /// <summary>Goes to a place in the yard behind the lines and stands there.</summary>
@@ -216,6 +277,35 @@ namespace SpeedRunner.Tests.PlayMode
             BankData bank = Session.Course.Data(AreaId.Plaza1).bank;
             Stage.Enter(AreaId.Plaza1, bank.m, bank.u);
             Assert.That(Stage.RunUntil(() => Session.Phase == RunPhase.Result, 2f), Is.GreaterThan(0f), "he banks");
+        }
+
+        /// <summary>Compares every field of two saved games.</summary>
+        /// <param name="expected">What there should be.</param>
+        /// <param name="actual">What there is.</param>
+        /// <param name="where">Name for the message.</param>
+        /// <returns>One line for each field that differs.</returns>
+        protected static List<string> Differences(object expected, object actual, string where)
+        {
+            var found = new List<string>();
+            foreach (FieldInfo field in expected.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                object mine = field.GetValue(expected);
+                object theirs = field.GetValue(actual);
+                string name = where + "." + field.Name;
+                if (mine is Array list && theirs is Array other && list.Length == other.Length)
+                {
+                    for (int i = 0; i < list.Length; i++)
+                    {
+                        found.AddRange(Differences(list.GetValue(i), other.GetValue(i), name + "[" + i + "]"));
+                    }
+                }
+                else if (!Equals(mine, theirs))
+                {
+                    found.Add(name + ": " + mine + " and " + theirs);
+                }
+            }
+
+            return found;
         }
 
         /// <summary>Ends a test that needs a picture where there is no graphics device. It then counts as not verified, not as passed.</summary>

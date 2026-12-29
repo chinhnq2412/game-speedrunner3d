@@ -1,0 +1,26 @@
+{ "schema": "speedrunner.area/1", "id": "zone9", "originZ": 1790.533, "length": 560, "width": 25, "keyFactor": 2, "palette": "zone9",
+  "parts": [
+    { "m": [0, 100], "width": 25, "rows": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", "lanes": 5, "seam": 0.4, "open": false, "palette": "" },
+    { "m": [100, 206], "width": 12, "rows": "ABABABABABABABABABABABABABABABABABABABABABABABABABABA", "lanes": 0, "seam": 0, "open": false, "palette": "" },
+    { "m": [206, 250], "width": 12, "rows": "-LLLLLLLLLLLLLLLLLLLLL", "lanes": 3, "seam": 0.4, "open": false, "palette": "" },
+    { "m": [250, 256], "width": 12, "rows": "ABA", "lanes": 0, "seam": 0, "open": false, "palette": "" },
+    { "m": [256, 296], "width": 12, "rows": "-LLLLLLLLLLLLLLLLLLL", "lanes": 3, "seam": 0.4, "open": false, "palette": "" },
+    { "m": [296, 306], "width": 12, "rows": "ABABA", "lanes": 0, "seam": 0, "open": false, "palette": "" },
+    { "m": [306, 372], "width": 6, "rows": "ABABABABABABABABABABABABABABABABA", "lanes": 0, "seam": 0, "open": true, "palette": "" },
+    { "m": [372, 560], "width": 12, "rows": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB", "lanes": 0, "seam": 0, "open": false, "palette": "" } ],
+  "bends": { "m": [0, 405, 435, 465, 495, 525, 555, 560], "value": [0, 0, 6, -6, 6, -6, 0, 0] },
+  "climb": { "m": [0, 100, 200, 300, 400, 560], "value": [0, 0, 8, 18, 29.1, 49.1] },
+  "ramp": { "from": 8, "to": 92, "degrees": 17, "run": 80.33, "rise": 24.559, "speedShare": 0.85 },
+  "crew": { "readM": [], "entryM": [202.4, 252.4, 303.4] },
+  "beacons": { "m": [0, 100, 200, 300, 400], "back": [0.4, 96, 199, 297, 395], "bars": 3 },
+  "tyres": { "diameter": 3.8, "width": 4.4, "speed": 9, "period": 3.4, "spacing": 30.6, "startM": [29.2, 59.8, 90.4], "spawnM": 92, "firstSpawn": 3.222, "grabM": 0,
+             "loop": ["3", "124", "235", "145"], "bandLength": 13.5 },
+  "wind": { "speed": 5, "gust": 1.2, "calm": 0.7, "spin": 0.6, "first": 0.8, "from": 26, "every": 38, "length": 10, "push": [1, -1], "railed": 2 },
+  "press": { "open": 1.7, "shake": 0.5, "drop": 0.2, "down": 0.6, "lag": 1.7, "from": 106, "every": 36, "length": 20, "count": 3, "heads": 2, "shutter": false },
+  "belts": { "forward": 6, "back": 10, "period": 3, "warn": 0.8, "slot": 1.6, "roller": 0.45, "blocks": [
+    { "m": 206, "length": 44, "order": [2] }, { "m": 256, "length": 40, "order": [3, 2] } ] },
+  "fade": { "wait": 1, "speed": 16, "touched": 0.6, "back": 3, "sections": [{ "from": 306, "to": 372 }] },
+  "swing": { "period": 4.2, "arm": 12, "pivot": 13.2, "degrees": 52.8, "length": 5.3, "thick": 1.6, "half": 4.15, "first": 0.1, "lag": 0, "warn": 0.9, "groups": [
+    { "from": 314, "to": 326, "bolsters": [317, 323] }, { "from": 358, "to": 370, "bolsters": [361, 367] } ] },
+  "chase": { "from": 400, "behind": 24, "speed": 19, "stride": 5.0667, "throws": [440, 490, 525], "flight": 0.9, "ring": 3, "glove": 5, "arc": 4 },
+  "light": { "height": 22, "turn": 170, "sky": "#120E3C" } }

@@ -48,6 +48,7 @@ namespace SpeedRunner.Tests.Floor
         /// <param name="plaza">Plaza.</param>
         [TestCase(AreaId.Plaza1)]
         [TestCase(AreaId.Plaza2)]
+        [TestCase(AreaId.Plaza3)]
         public void TheBankKeyComesLast(AreaId plaza)
         {
             KeyMap map = TestFloor.Map;
@@ -65,6 +66,9 @@ namespace SpeedRunner.Tests.Floor
         [TestCase(AreaId.Zone1, 50f)]
         [TestCase(AreaId.Plaza1, 12f)]
         [TestCase(AreaId.Zone2, 30f)]
+        [TestCase(AreaId.Zone3, 3f)]
+        [TestCase(AreaId.Zone3, 90f)]
+        [TestCase(AreaId.Plaza3, 12f)]
         public void RoadAndWorldAgree(AreaId area, float m)
         {
             AreaSpace space = TestFloor.Map.Space;

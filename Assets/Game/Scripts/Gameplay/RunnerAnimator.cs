@@ -20,7 +20,7 @@ namespace SpeedRunner.Gameplay
         /// <summary>Names of the states of layer 0, in the order of <see cref="RunnerPose"/>.</summary>
         public static readonly string[] StateNames =
         {
-            "Idle", "Gait", "JumpStart", "JumpRise", "JumpFall", "Land", "KnockOut", "Tumble", "Cheer", "Wave"
+            "Idle", "Gait", "JumpStart", "JumpRise", "JumpFall", "Land", "KnockOut", "Tumble", "Cheer", "Wave", "Sit"
         };
 
         private const int LeanLayer = 1;
@@ -38,7 +38,7 @@ namespace SpeedRunner.Gameplay
         private static readonly float[] GaitSpeeds = { 6f, 12f, 24f };
 
         // Seconds in which a pose comes in.
-        private static readonly float[] Blends = { 0.15f, 0.1f, 0.04f, 0.1f, 0.15f, 0.04f, 0.04f, 0.04f, 0.12f, 0.12f };
+        private static readonly float[] Blends = { 0.15f, 0.1f, 0.04f, 0.1f, 0.15f, 0.04f, 0.04f, 0.04f, 0.12f, 0.12f, 0.25f };
         private static readonly int[] StateIds = Array.ConvertAll(StateNames, Animator.StringToHash);
         private static readonly int SpeedId = Animator.StringToHash(SpeedName);
         private static readonly int StrideId = Animator.StringToHash(StrideName);
@@ -209,7 +209,7 @@ namespace SpeedRunner.Gameplay
         {
             bool dizzy = Pose == RunnerPose.KnockOut || Pose == RunnerPose.Tumble;
             bool open = !dizzy && (Pose == RunnerPose.JumpRise || Pose == RunnerPose.JumpFall || Pose == RunnerPose.Cheer || Pose == RunnerPose.Wave
-                || (Pose == RunnerPose.Gait && look.Speed > OpenMouthFrom));
+                || Pose == RunnerPose.Sit || (Pose == RunnerPose.Gait && look.Speed > OpenMouthFrom));
             Weigh(_face, _dizzy, dizzy ? 100f : 0f, ref _dizzyShown);
             Weigh(_face, _open, open ? 100f : 0f, ref _openShown);
             float speed = look.State.Mode == RunnerMode.Ring && Pose == RunnerPose.Gait ? look.TopSpeed : look.Speed;

@@ -21,12 +21,19 @@ namespace SpeedRunner.Tests.PlayMode
     public sealed class KeyFloorWorldTests : WorldFixture
     {
         private const int Width = 2400, Height = 1080;
-        private const int LeastKeys = 20;
+
+        // On the deck of zone 4, 6 m wide with air on both sides, fewer keys lie within 12 m, and some of them carry arrows of the wind. In a
+        // rest of zone 6, 8 m long, only its own keys count: those on the belts before it have gone on.
+        private const int LeastKeys = 20, LeastWhereFewLie = 10;
         private const float Near = 12f, FastSpeed = 12f;
         private const float Reads = 0.75f, NoLetter = 0.8f, AsGoodAs = 0.05f;
         private const float MostColour = 12f;
         private const float Down = 0.07f;
         private const int WhenDown = 6, LeastSeen = 6;
+
+        // Of the eight places of a key so many keep their colour: a runner's shadow or the edge of the snow may take two of them.
+        private const int LeastSame = 6, LeastCompared = 8;
+        private const float SameColour = 40f;
 
         // Places on a key of 2 x 2 m beside the letter and inside the shoulder.
         private static readonly Vector2[] Sides =
@@ -35,11 +42,14 @@ namespace SpeedRunner.Tests.PlayMode
             new Vector2(0.55f, 0.55f), new Vector2(-0.55f, 0.55f), new Vector2(0.55f, -0.55f), new Vector2(-0.55f, -0.55f)
         };
 
-        /// <summary>At least 20 letters can be read within 12 m, each is the right one, and the tops are the owner's colour.</summary>
+        /// <summary>At least 20 letters can be read within 12 m, 10 on the narrow deck of zone 4 and in the rests of zone 6, each is the right one,
+        /// and the tops are the owner's colour.</summary>
         /// <param name="area">Area of the picture.</param>
         /// <param name="m">Where Tavi starts.</param>
         /// <param name="seconds">How long he runs at 12 m/s; 0 when he stands. In zone 1 one second ends in the middle of island 1: nearer to its
-        /// end the rows of the take-off have chevrons and there are not so many ordinary keys within 12 m.</param>
+        /// end the rows of the take-off have chevrons and there are not so many ordinary keys within 12 m. In zone 3 the light still changes
+        /// up to m 8 and the beam at m 52 throws its shadow on m 12 to 19, so the foot of the ramp is no place to measure a colour. The lane at
+        /// m 62 stays free while the second row of tyres rolls past on both sides, and that at m 88 for two seconds.</param>
         [TestCase(AreaId.Hall, 0f, 0f)]
         [TestCase(AreaId.Hall, -13f, 1.6f)]
         [TestCase(AreaId.Zone1, 6f, 0f)]
@@ -51,11 +61,27 @@ namespace SpeedRunner.Tests.PlayMode
         [TestCase(AreaId.Zone2, 60f, 1f)]
         [TestCase(AreaId.Zone2, 86f, 0f)]
         [TestCase(AreaId.Plaza2, 1f, 1f)]
+        [TestCase(AreaId.Zone3, 62f, 0f)]
+        [TestCase(AreaId.Zone3, 88f, 1f)]
+        [TestCase(AreaId.Plaza3, 1f, 1f)]
+        [TestCase(AreaId.Zone4, 16f, 0f)]
+        [TestCase(AreaId.Zone4, 106f, 0f)]
+        [TestCase(AreaId.Plaza4, 1f, 1f)]
+        [TestCase(AreaId.Zone5, 24f, 0f)]
+        [TestCase(AreaId.Zone5, 96f, 0f)]
+        [TestCase(AreaId.Plaza5, 1f, 1f)]
+        [TestCase(AreaId.Zone6, 2f, 0f)]
+        [TestCase(AreaId.Zone6, 114f, 0f)]
+        [TestCase(AreaId.Plaza6, 1f, 1f)]
+        [TestCase(AreaId.Zone7, 140f, 0f)]
+        [TestCase(AreaId.Plaza7, 1f, 1f)]
+        [TestCase(AreaId.Zone8, 38f, 0f)]
+        [TestCase(AreaId.Plaza8, 1f, 1f)]
         public void EveryKeyShowsItsLetterInItsColour(AreaId area, float m, float seconds)
         {
             NeedPictures();
-            Alone();
-            Go(area, m, seconds);
+            Alone(area);
+            Go(area, m, LaneOf(area, m), seconds);
             Still picture = Shoot();
             PictureEye eye = Eye();
             PaletteData palette = Palette();
@@ -67,12 +93,20 @@ namespace SpeedRunner.Tests.PlayMode
             int letters = 0;
             float closest = 1f;
             string worst = "none";
-            for (AreaId part = AreaId.Hall; part <= AreaId.Plaza2; part++)
+            for (AreaId part = AreaId.Hall; part <= Road.Behind(Session.Course.LastZone); part++)
             {
                 KeyData keys = map.KeysOf(part);
-                Color32 top = Parse(palette.Group(Session.Course.Data(part).palette).top);
+                AreaData road = Session.Course.Data(part);
+                BeltData belts = road.belts;
                 for (int k = 0; k < map.CountOf(part); k++)
                 {
+                    // A key on a belt is somewhere else by now.
+                    if (belts != null && belts.blocks != null && BeltClock.BlockAt(belts, keys.m[k]) >= 0)
+                    {
+                        continue;
+                    }
+
+                    Color32 top = Parse(palette.Group(AreaParts.PaletteAt(road, keys.m[k])).top);
                     V3 at = Session.Course.ToWorld(part, keys.m[k], keys.u[k]);
                     KeyState state = StateOf(map.KeyOf(part, k));
                     if (Flat(at, tavi.Feet) > Near || state.Depth > 0.01f || state.Amber > 0f || state.Coral > 0f)
@@ -82,7 +116,8 @@ namespace SpeedRunner.Tests.PlayMode
 
                     KeyLook look = map.LookOf(part, k);
                     var middle = new Vector3(at.X, at.Y + keys.lift[k], at.Z);
-                    LetterMatch match = reader.Read(picture.Pixels, eye, middle, keys.turn[k], top, Parse(palette, "cream"), keys.glyph[k]);
+                    Vector3 along = Along(part, keys.m[k]);
+                    LetterMatch match = reader.Read(picture.Pixels, eye, middle, along, keys.turn[k], top, Parse(palette, "cream"), keys.glyph[k]);
                     string name = part + " key " + k + " (cell " + keys.glyph[k] + ")";
                     if (look.Glyph < 0 || look.Signal)
                     {
@@ -112,14 +147,14 @@ namespace SpeedRunner.Tests.PlayMode
 
                     if (part == area && keys.kind[k] == KeyKind.Step)
                     {
-                        Compare(picture, eye, middle, top, off);
+                        Compare(picture, eye, middle, along, top, off);
                     }
                 }
             }
 
             TestContext.WriteLine(area + " from m " + m + ": " + letters + " letters read; the worst: " + worst);
             Assert.That(wrong, Is.Empty);
-            Assert.That(letters, Is.GreaterThanOrEqualTo(LeastKeys), "letters that can be read within 12 m");
+            Assert.That(letters, Is.GreaterThanOrEqualTo(area == AreaId.Zone4 || area == AreaId.Zone6 ? LeastWhereFewLie : LeastKeys), "letters that can be read within 12 m");
             Assert.That(off[0].Count, Is.GreaterThan(60), "places at which the colour was measured");
             for (int channel = 0; channel < 3; channel++)
             {
@@ -136,11 +171,12 @@ namespace SpeedRunner.Tests.PlayMode
         [TestCase(AreaId.Zone1, 2f)]
         [TestCase(AreaId.Plaza1, 1f)]
         [TestCase(AreaId.Zone2, 2f)]
+        [TestCase(AreaId.Zone3, 88f)]
         public void ThePressedKeyIsDownAndAmber(AreaId area, float m)
         {
             NeedPictures();
-            Alone();
-            Go(area, m, area == AreaId.Plaza1 ? 0.2f : 0.6f);
+            Alone(area);
+            Go(area, m, LaneOf(area, m), area == AreaId.Plaza1 ? 0.2f : 0.6f);
             PaletteData palette = Palette();
             KeyMap map = Stage.Floor.Map;
             int index = -1;
@@ -151,9 +187,10 @@ namespace SpeedRunner.Tests.PlayMode
                 Stage.Step(WhenDown);
                 Assert.That(map.TryResolve(Session.LastKey, out AreaId stepped, out int k), Is.True, "there is a key under his foot");
 
-                // A foot that lands on the far edge of a key leaves most of it behind him, below the picture.
+                // A foot that lands on the far edge of a key leaves most of it behind him, below the picture. In the middle of a lane of the
+                // hill all keys are wide ones.
                 KeyData all = map.KeysOf(stepped);
-                bool fits = stepped == area && all.kind[k] == KeyKind.Step && !map.LookOf(stepped, k).Signal && SeenOf(area, k) >= LeastSeen;
+                bool fits = stepped == area && (all.kind[k] == KeyKind.Step || all.kind[k] == KeyKind.Wide) && !map.LookOf(stepped, k).Signal && SeenOf(area, k) >= LeastSeen;
                 index = fits ? k : -1;
             }
 
@@ -170,13 +207,14 @@ namespace SpeedRunner.Tests.PlayMode
             KeyData keys = map.KeysOf(area);
             V3 at = Session.Course.ToWorld(area, keys.m[index], keys.u[index]);
             var middle = new Vector3(at.X, at.Y + keys.lift[index] - state.Depth, at.Z);
+            Vector3 along = Along(area, keys.m[index]);
             Color32 zone = Parse(palette.Group(Session.Course.Data(area).palette).top);
             Color32 amber = Parse(palette, "amber");
             int shown = 0;
             int lit = 0;
             foreach (Vector2 side in Sides)
             {
-                if (eye.TryProject(middle + new Vector3(side.x, 0f, side.y), out Vector2 pixel))
+                if (eye.TryProject(PlaceOn(middle, along, side), out Vector2 pixel))
                 {
                     Color32 seen = picture.At((int)pixel.x, (int)pixel.y);
                     shown++;
@@ -188,27 +226,103 @@ namespace SpeedRunner.Tests.PlayMode
             Assert.That(lit, Is.GreaterThanOrEqualTo(shown / 2), "places of the key that are amber, of " + shown);
         }
 
+        /// <summary>
+        /// The belts move no key that lies on none of them. On the way to zone 9 he has come through zone 6, whose blocks count their keys from the
+        /// same number: the ramp of zone 9 and the rests before the rollers of both zones look as they do without any belt.
+        /// </summary>
+        /// <param name="area">Area of the picture.</param>
+        /// <param name="m">Where Tavi stands.</param>
+        [TestCase(AreaId.Zone6, 3f)]
+        [TestCase(AreaId.Zone6, 59f)]
+        [TestCase(AreaId.Zone9, 14f)]
+        [TestCase(AreaId.Zone9, 60f)]
+        [TestCase(AreaId.Zone9, 200f)]
+        [TestCase(AreaId.Zone9, 252f)]
+        public void TheBeltsMoveNoOtherKey(AreaId area, float m)
+        {
+            const string OfTheFloor = "_SRBelts";
+            NeedPictures();
+            Alone(area);
+            Stage.Enter(AreaId.Zone6, 3f);
+            Stage.Draw();
+            Stage.Enter(area, m);
+            Stage.Draw();
+            Still moved = Shoot();
+            Vector4[] belts = Shader.GetGlobalVectorArray(OfTheFloor);
+            Assert.That(System.Array.Exists(belts, vector => vector != Vector4.zero), Is.True, "belts that he has come past");
+            Shader.SetGlobalVectorArray(OfTheFloor, new Vector4[belts.Length]);
+            Still still = Shoot();
+            Shader.SetGlobalVectorArray(OfTheFloor, belts);
+            PictureEye eye = Eye();
+            KeyData keys = Stage.Floor.Map.KeysOf(area);
+            BeltData data = Session.Course.Data(area).belts;
+            var gone = new List<string>();
+            int compared = 0;
+            for (int k = 0; k < keys.count; k++)
+            {
+                V3 at = Session.Course.ToWorld(area, keys.m[k], keys.u[k]);
+                if (BeltClock.BlockAt(data, keys.m[k]) >= 0 || Flat(at, Session.Tavi.Feet) > Near || SeenOf(area, k) < Sides.Length)
+                {
+                    continue;
+                }
+
+                int same = 0;
+                foreach (Vector2 side in Sides)
+                {
+                    eye.TryProject(PlaceOn(new Vector3(at.X, at.Y + keys.lift[k], at.Z), Along(area, keys.m[k]), side), out Vector2 pixel);
+                    same += Far(moved.At((int)pixel.x, (int)pixel.y), still.At((int)pixel.x, (int)pixel.y)) < SameColour ? 1 : 0;
+                }
+
+                compared++;
+                if (same < LeastSame)
+                {
+                    gone.Add("key " + k + " at m " + keys.m[k] + ", u " + keys.u[k] + ": " + same + " places");
+                }
+            }
+
+            TestContext.WriteLine(area + " at m " + m + ": " + compared + " keys compared, " + gone.Count + " moved");
+            Assert.That(gone, Is.Empty);
+            Assert.That(compared, Is.GreaterThanOrEqualTo(LeastCompared), "keys in the picture");
+        }
+
         // How many of the eight places of a key are inside the picture.
         private int SeenOf(AreaId area, int k)
         {
             KeyData keys = Stage.Floor.Map.KeysOf(area);
             V3 at = Session.Course.ToWorld(area, keys.m[k], keys.u[k]);
+            var middle = new Vector3(at.X, at.Y + keys.lift[k] - Down, at.Z);
+            Vector3 along = Along(area, keys.m[k]);
             PictureEye eye = Eye();
             int seen = 0;
             foreach (Vector2 side in Sides)
             {
-                seen += eye.TryProject(new Vector3(at.X + side.x, at.Y + keys.lift[k] - Down, at.Z + side.y), out _) ? 1 : 0;
+                seen += eye.TryProject(PlaceOn(middle, along, side), out _) ? 1 : 0;
             }
 
             return seen;
         }
 
-        // Nobody else on the floor, and Tavi at the speed at which the letters begin to fade.
-        private void Alone()
+        // Direction of the road at a key: level everywhere but on the ramp of zone 3.
+        private Vector3 Along(AreaId area, float m)
+        {
+            V3 below = Session.Course.ToWorld(area, m - 0.5f, 0f);
+            V3 above = Session.Course.ToWorld(area, m + 0.5f, 0f);
+            return new Vector3(above.X - below.X, above.Y - below.Y, above.Z - below.Z).normalized;
+        }
+
+        private static Vector3 PlaceOn(Vector3 middle, Vector3 along, Vector2 side)
+        {
+            return middle + side.x * Vector3.right + side.y * along;
+        }
+
+        // Nobody else on the floor, and Tavi at the speed at which the letters begin to fade. The ramp makes him slower.
+        private void Alone(AreaId area)
         {
             Session.Progress.ApplySettings(data => data.crew = 0);
+            RampData ramp = Session.Course.Data(AreaId.Zone3).ramp;
+            float share = area == AreaId.Zone3 ? ramp.speedShare * Mathf.Cos(ramp.degrees * Mathf.Deg2Rad) : 1f;
             int level = 0;
-            while (SpeedLadder.TopSpeed(level) < FastSpeed)
+            while (SpeedLadder.TopSpeed(level) * share < FastSpeed)
             {
                 level++;
             }
@@ -216,9 +330,15 @@ namespace SpeedRunner.Tests.PlayMode
             Stage.HeldLevel = level;
         }
 
-        private void Go(AreaId area, float m, float seconds)
+        // The middle of the road, but above m 80 of the hill lane 4, past its shelter: its first tyre from above is still far away there.
+        private static float LaneOf(AreaId area, float m)
         {
-            Stage.Enter(area, m);
+            return area == AreaId.Zone3 && m > 80f ? -5f : 0f;
+        }
+
+        private void Go(AreaId area, float m, float u, float seconds)
+        {
+            Stage.Enter(area, m, u);
             if (seconds <= 0f)
             {
                 Stage.Run(1f);
@@ -250,11 +370,11 @@ namespace SpeedRunner.Tests.PlayMode
             };
         }
 
-        private static void Compare(Still picture, in PictureEye eye, Vector3 middle, Color32 top, List<float>[] off)
+        private static void Compare(Still picture, in PictureEye eye, Vector3 middle, Vector3 along, Color32 top, List<float>[] off)
         {
             foreach (Vector2 side in Sides)
             {
-                if (eye.TryProject(middle + new Vector3(side.x, 0f, side.y), out Vector2 pixel))
+                if (eye.TryProject(PlaceOn(middle, along, side), out Vector2 pixel))
                 {
                     Color32 seen = picture.At((int)pixel.x, (int)pixel.y);
                     off[0].Add(seen.r - top.r);

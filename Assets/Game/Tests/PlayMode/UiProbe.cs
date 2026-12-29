@@ -48,6 +48,11 @@ namespace SpeedRunner.Tests.PlayMode
                 {
                     return false;
                 }
+
+                if (group.ignoreParentGroups)
+                {
+                    break;
+                }
             }
 
             return true;
@@ -94,8 +99,8 @@ namespace SpeedRunner.Tests.PlayMode
         /// <param name="path">Path of the button below the root.</param>
         public static void Click(string path)
         {
-            GameObject button = Find(path).gameObject;
-            ExecuteEvents.Execute(button, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            // A button answers only to a finger that landed on it while it was live, so a click alone would do nothing.
+            Tap(path);
         }
 
         /// <summary>Taps on a part: a finger lands on it and lifts again.</summary>

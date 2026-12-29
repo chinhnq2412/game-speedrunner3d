@@ -36,6 +36,9 @@ namespace SpeedRunner.EditorTools
         /// <summary>End of the name of the mesh for far runners.</summary>
         public const string FarMesh = "Far";
 
+        /// <summary>Name of the shoes, which only the player's runner has as a mesh of their own.</summary>
+        public const string Shoes = "Shoes";
+
         /// <summary>Id of the player's runner in characters.json.</summary>
         public const string TaviId = "tavi";
 
@@ -198,7 +201,7 @@ namespace SpeedRunner.EditorTools
                 foreach (SkinnedMeshRenderer part in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
                     part.enabled = !part.name.EndsWith(FarMesh, StringComparison.Ordinal);
-                    part.sharedMaterial = Need<Material>(MaterialBuilder.PathOf(material));
+                    part.sharedMaterial = Need<Material>(MaterialBuilder.PathOf(part.name == Shoes ? MaterialBuilder.VertexLitSlots : material));
                     part.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
                     part.receiveShadows = true;
                     part.lightProbeUsage = LightProbeUsage.Off;

@@ -13,8 +13,40 @@ float4 _SRRunner;
 // x: strength of the letters at the present speed, y and z: distances between which they fade.
 float4 _SRLetter;
 
+// Written by KeyFloor: seconds of the game. They stand still in a pause and begin again after 2 pi, so a wave of whole turns goes on.
+float _SRSeconds;
+
+// Written by KeyFloor: 1 with the setting "Clear dangers". At 0 every mark looks as it does without this value.
+half _SRClear;
+
+// Written by OverdriveSigns. xyz: amber of the windows, as stored in a vertex colour; w: steps of the city that are lit.
+float4 _SRCity;
+
 // Written by AreaStreamer: 0 full colours, 1 grey. A knock-out takes some of the colour out of the world, never out of the interface.
 half _SRSoften;
+
+// Written by PressView. Press Hall: world Z of its beginning, its length, world height of its ceiling, half of its width. All 0 without a hall.
+float4 _SRHall;
+
+// Written by PressView. x: metres from one closed stretch of the ceiling to the next, y: length of a closed one, z: metres in which the light
+// fades at its edges, w: 1 / x.
+float4 _SRHallBays;
+
+// How much of the sun is there in Press Hall: none under the closed ceiling, all of it under a skylight. Reckoned and not drawn into the shadow
+// map, for that ends 40 m from the camera, and the floor further on would lie in the sun.
+half SRSkylight(float3 positionWS)
+{
+    float m = positionWS.z - _SRHall.x;
+    float nearest = min(m, _SRHall.y - m);
+    if (nearest <= 0.0 || positionWS.y > _SRHall.z || abs(positionWS.x) > _SRHall.w)
+    {
+        return half(1.0);
+    }
+
+    float into = m - _SRHallBays.x * floor(m * _SRHallBays.w);
+    float open = smoothstep(0.0, _SRHallBays.z, into - _SRHallBays.y) * smoothstep(0.0, _SRHallBays.z, _SRHallBays.x - into);
+    return half(max(open, 1.0 - smoothstep(0.0, _SRHallBays.z, nearest)));
+}
 
 // The ambient colours are the three of the Lighting window (mode Gradient). URP itself sends them to every shader, in
 // linear values. The sun is the main light. Together they are 1.0 on a face that looks up, as sr-palette.json lays down.
@@ -24,7 +56,7 @@ SRLight SRMainLight(float3 positionWS)
     SRLight light;
     light.direction = sun.direction;
     light.sun = sun.color;
-    light.shadow = half(sun.shadowAttenuation * sun.distanceAttenuation);
+    light.shadow = half(sun.shadowAttenuation * sun.distanceAttenuation) * SRSkylight(positionWS);
     light.up = half3(unity_AmbientSky.rgb);
     light.side = half3(unity_AmbientEquator.rgb);
     light.down = half3(unity_AmbientGround.rgb);

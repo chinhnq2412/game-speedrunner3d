@@ -1,13 +1,15 @@
+using System;
 using GameFactory.GameKit.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SpeedRunner.UI
 {
-    /// <summary>The Medals at the top right of the hall. A gain counts up and pops.</summary>
+    /// <summary>The Medals at the top right of the hall and of the menu screens. A gain counts up and pops.</summary>
     internal sealed class MedalCounter
     {
         private readonly UiContext _ui;
+        private readonly Func<HudLayout, UiRect> _place;
         private readonly RectTransform _root;
         private readonly RectTransform _icon;
         private readonly Text _text;
@@ -17,10 +19,11 @@ namespace SpeedRunner.UI
         private int _target = -1;
         private float _age = UiTokens.CountSeconds;
 
-        public MedalCounter(UiContext ui, Transform parent)
+        public MedalCounter(UiContext ui, Transform parent, Func<HudLayout, UiRect> place)
         {
             _ui = ui;
-            UiRect rect = ui.Layout.Medals;
+            _place = place;
+            UiRect rect = place(ui.Layout);
             _root = HudFactory.Node("Medals", parent, rect);
             HudFactory.Shape("Plate", _root, new UiRect(0f, 0f, rect.W, rect.H),
                 (mesh, w, h) => mesh.Plate(0f, 0f, w, h, UiTokens.RadiusPlate, UiTokens.Indigo));
@@ -33,7 +36,7 @@ namespace SpeedRunner.UI
 
         public void Place()
         {
-            HudFactory.Put(_root, _ui.Layout.Medals);
+            HudFactory.Put(_root, _place(_ui.Layout));
         }
 
         public void Translate()

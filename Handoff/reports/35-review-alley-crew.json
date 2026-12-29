@@ -1,0 +1,64 @@
+{
+ "summary": "Independent read-only review of SR-41, second part (the co-players in zone 4, and the repairs after the first part) by a reviewer that did not write it. Verdict: no blocker, six findings, all answered below. The reviewer ran no test; it read, compared with the state before the order and used the saved outputs. The repairs were made by the author of the crew code. One aim of the design is not kept, see left_open.",
+ "files": [
+  "Assets/Game/Data/Crew/crew.json",
+  "Assets/Game/Scripts/Domain/CrewBrain.Wind.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Hall.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Lane.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Domain/CrewRunner.cs",
+  "Assets/Game/Scripts/Domain/WindLean.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Tests/Domain/CalmRunTests.cs",
+  "Assets/Game/Tests/Domain/CrewAlleyTests.cs",
+  "Assets/Game/Tests/Domain/CrewLaneTests.cs",
+  "Assets/Game/Tests/Domain/CrewRoomTests.cs",
+  "Assets/Game/Tests/Domain/CrewRunTests.cs",
+  "Assets/Game/Tests/Domain/CrewWatch.cs",
+  "Assets/Game/Tests/Domain/GameLoop.cs",
+  "Assets/Game/Tests/Domain/HeadStartTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "In zone 4 nobody is in view for up to 19.4 s, no test limits it, and the hand-over does not say so.",
+   "answer": "Confirmed and measured with 1,000 runs for each set. After a head start 44 of 1,000 runs have more than 5 s without anybody, at most 8.4 s. From the hall it is 57 of 377 (64-bit) and 65 of 377 (float32), at most 19.4 s. Cause of the longest one: Tavi has passed both who started ahead by m 47, and who was passed may begin a new run only after 10 s and his way from the gate, so no hut has anybody to send out. Not repaired, because a runner whom Tavi has just passed would then come out of a hut before him. New limits hold the measured values: 2 + n/5 runs from the hall, 2 + n/15 after a head start, under 20 s and under 9 s."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "After 'Calm dangers' was switched on behind Tavi, co-players in the zones behind him reckoned with the pace of the zone before him.",
+   "answer": "A fault of an earlier repair. Each co-player now gets the pace of the danger in his own zone, and the test loop follows the rule of the session. CalmRunTests.WhoIsBehindHimReckonsWithThePaceThere fails without the repair."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "The test for the way before Tavi counts the alley and plaza 4 together and allows 2 s.",
+   "answer": "Counted apart. In the alley 0.50 s at most, limit 0.5 s and one step. On plaza 4 longer than 0.5 s in 2 of 1,000 and in 1 of 377 runs, 1.23 s at most, limit 2 s as on the other plazas."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "Three flags of the director and the wait of a card go on from one run into the next, so the same number need not give the same run.",
+   "answer": "All four begin anew. The wider test found a fifth value, the step counter of the turns of thinking; it begins anew as well."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Starters who are still on the hill when Tavi enters zone 4 are left out of the count without a limit.",
+   "answer": "Limited: 3 + n/12 for those with a card (16 of 275 measured), 1 + n/25 with calm dangers."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "Small points in tests, and a suspected case of two co-players who fail in view in the same column.",
+   "answer": "Limits set near the measured values and for each way of running. The two failures did happen, in one run of the float32 mode, 0.4 s apart. Repaired: nobody begins a mistake while another one is in his. That run is now a test of its own, CrewAlleyTests.TwoNeverFailTogether."
+  }
+ ],
+ "left_open": [
+  "The design (zones-4-9/README.md, section 9) asks that Tavi is never without anybody in view for more than 5 s. Zone 4 does not keep it, see finding 1. The other aim there, somebody in view for 90 % of the time, is kept with 91.6 % and 90.0 %. To look at again in SR-47 with all zones together; the owner sees it in the play test.",
+  "CrewRunTests.SomebodyIsInViewInEveryZone fails in float32 with exactly 100 runs (10 on the hill, 9 allowed) and passes with 200 and with 1,000. Older than this order."
+ ]
+}

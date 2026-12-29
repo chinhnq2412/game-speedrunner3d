@@ -4,6 +4,7 @@
   "references": [
     "SpeedRunner.Contracts",
     "SpeedRunner.Domain",
+    "SpeedRunner.Playtest",
     "SpeedRunner.Tests.Shared",
     "GameFactory.GameKit.Domain",
     "UnityEngine.TestRunner",

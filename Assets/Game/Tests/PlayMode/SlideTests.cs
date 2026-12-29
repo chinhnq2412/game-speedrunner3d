@@ -18,7 +18,7 @@ namespace SpeedRunner.Tests.PlayMode
         // The rules round the corners of a wall by 0.4 m and the boxes of the scene do not, so a corner of the scene reaches 0.17 m into
         // the 0.4 m that a runner keeps: 0.23 m are left there. A wall that stands farther out than the rules think is still found.
         private const float BodyRadius = 0.2f, BodyMiddle = 0.8f;
-        private const float PostCorner = 0.4f, BayPostOffset = 1.2f, FrontOfPost = 0.3f;
+        private const float PostCorner = 0.4f, BayPostOffset = 1.2f, FrontOfPost = 0.3f, EntranceCorner = 2f;
 
         private struct Corner
         {
@@ -27,7 +27,11 @@ namespace SpeedRunner.Tests.PlayMode
             public float M, U, Radius, RunUp, Behind;
         }
 
-        /// <summary>Every round obstacle of the hall, all four gate posts, both ends of the four fences and the two walls beside the arch at the end of the yard. The shut gate of plaza 2 is one flat wall, without a corner on a way.</summary>
+        /// <summary>
+        /// Every round obstacle of the hall, the posts of the gates that are open, both ends of the four fences, the walls beside the arches
+        /// of zones 2 and 3 and the corner that leads from plaza 3 onto the narrow deck of zone 4. A shut gate is one flat wall, without a
+        /// corner on a way; the shelters of the hill are in HillWorldTests.
+        /// </summary>
         /// <param name="level">Level, held.</param>
         [TestCase(4)]
         [TestCase(20)]
@@ -100,14 +104,28 @@ namespace SpeedRunner.Tests.PlayMode
             float post = 0.5f * hall.gate.opening + PostCorner;
             found.Add(At("gate 1, right post", AreaId.Hall, hall.gate.at[1] - FrontOfPost, -post, PostCorner, RunUp));
             found.Add(At("gate 1, left post", AreaId.Hall, hall.gate.at[1] - FrontOfPost, post, PostCorner, RunUp));
-            GoData go = Session.Course.Data(AreaId.Plaza1).go;
-            found.Add(At("go gate, right post", AreaId.Plaza1, go.lineM - FrontOfPost, go.u - post, PostCorner, RunUp));
-            found.Add(At("go gate, left post", AreaId.Plaza1, go.lineM - FrontOfPost, go.u + post, PostCorner, RunUp));
-            AreaData yard = Session.Course.Data(AreaId.Zone2);
-            float arch = 0.5f * Session.Course.Data(AreaId.Plaza2).width + PostCorner;
-            found.Add(At("arch of zone 2, left wall", AreaId.Zone2, yard.length + PostCorner, arch, PostCorner, RunUp));
-            found.Add(At("arch of zone 2, right wall", AreaId.Zone2, yard.length + PostCorner, -arch, PostCorner, RunUp));
-            BoxData[] boxes = yard.boxes;
+            foreach (AreaId plaza in new[] { AreaId.Plaza1, AreaId.Plaza2 })
+            {
+                GoData go = Session.Course.Data(plaza).go;
+                found.Add(At("go gate of " + plaza + ", right post", plaza, go.lineM - FrontOfPost, go.u - post, PostCorner, RunUp));
+                found.Add(At("go gate of " + plaza + ", left post", plaza, go.lineM - FrontOfPost, go.u + post, PostCorner, RunUp));
+            }
+
+            // The deck of zone 4 is narrower than the gate before it: behind the right post a wall leads him onto it, and the post is no corner.
+            AreaData before = Session.Course.Data(AreaId.Plaza3);
+            float narrow = 0.5f * Session.Course.Data(AreaId.Zone4).width;
+            found.Add(At("go gate of Plaza3, left post", AreaId.Plaza3, before.go.lineM - FrontOfPost, before.go.u + post, PostCorner, RunUp));
+            found.Add(At("entrance of Zone4, right corner", AreaId.Plaza3, before.length, -narrow - EntranceCorner, EntranceCorner, RunUp));
+
+            foreach (AreaId zone in new[] { AreaId.Zone2, AreaId.Zone3 })
+            {
+                float length = Session.Course.Data(zone).length;
+                float arch = 0.5f * Session.Course.Data(zone + 1).width + PostCorner;
+                found.Add(At("arch of " + zone + ", left wall", zone, length + PostCorner, arch, PostCorner, RunUp));
+                found.Add(At("arch of " + zone + ", right wall", zone, length + PostCorner, -arch, PostCorner, RunUp));
+            }
+
+            BoxData[] boxes = Session.Course.Data(AreaId.Zone2).boxes;
             for (int i = 0; i < boxes.Length; i++)
             {
                 found.Add(At("fence " + boxes[i].id + ", left end", AreaId.Zone2, boxes[i].fence, boxes[i].mouth[1] + PostCorner, PostCorner, RunUp));

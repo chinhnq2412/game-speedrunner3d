@@ -106,6 +106,7 @@ namespace SpeedRunner.Tests.UI
             var ids = new List<string> { TextIds.KeepSparks, TextIds.TryAgain, TextIds.TrainMore };
             ids.AddRange(TextIds.FailTitle);
             ids.AddRange(TextIds.FailTip);
+            ids.AddRange(TextIds.FallTip);
             foreach (string id in ids)
             {
                 TextEntry entry = _entries.Single(item => item.id == id);
@@ -170,6 +171,18 @@ namespace SpeedRunner.Tests.UI
         {
             Assert.That(NumberText.Compact(value, false), Is.EqualTo(english));
             Assert.That(NumberText.Compact(value, true), Is.EqualTo(vietnamese));
+        }
+
+        /// <summary>A time has minutes and seconds in both languages, never an hour, and what is left of a second does not count.</summary>
+        [TestCase(0.0, "0:00")]
+        [TestCase(7.9, "0:07")]
+        [TestCase(59.99, "0:59")]
+        [TestCase(725.0, "12:05")]
+        [TestCase(12067.0, "201:07")]
+        [TestCase(-3.0, "0:00")]
+        public void Clocks(double seconds, string text)
+        {
+            Assert.That(NumberText.Clock(seconds), Is.EqualTo(text));
         }
 
         /// <summary>The number of a step has one decimal below 10 and none from 10 on. GDD.md section 8.</summary>

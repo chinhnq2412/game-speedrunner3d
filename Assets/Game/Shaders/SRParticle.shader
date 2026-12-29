@@ -1,6 +1,6 @@
 // Puffs of loose snow on cards that face the camera. The torn lump on a card is lit like a body, so a puff has a bright and a
 // blue side. UV0: xy 0 to 1 on the card, z a random number, w age from 0 to 1, or -1 to -2 for a firm
-// lump that flies with its crumbs, or -3 to -4 for a streak of powder. The vertex colour tints (sRGB) and its alpha is the opacity. With _Shape 0 the card shows _BaseMap instead, for small pictures.
+// lump that flies with its crumbs, or -3 to -4 for a streak of powder. The vertex colour tints (sRGB) and its alpha is the opacity. With _Shape 0 the card shows _BaseMap instead, for small pictures, and from x 2 to 3 the lights of a firework.
 Shader "SR/Particle"
 {
     Properties
@@ -68,6 +68,24 @@ Shader "SR/Particle"
                 return output;
             }
 
+            // Two rays of a firework on one card, from tip to tip: five lights on each, the outer ones larger and nearly white. The two lengths
+            // are those of FinaleCards, RayReach and RayHalf, as shares of the way from the middle to the last light.
+            half4 Rays(half4 colour, float2 card)
+            {
+                const float4 places = float4(0.42, 0.60, 0.76, 0.89);
+                const float4 sizes = float4(0.020, 0.027, 0.036, 0.045);
+                const float last = 0.054, clear = 2.5;
+                float along = abs(card.x * 2.0 - 5.0) * 1.06;
+                float across = abs(card.y * 2.0 - 1.0) * 0.06;
+                float4 beside = along - places;
+                float4 inner = saturate((1.0 - sqrt(beside * beside + across * across) / sizes) * clear);
+                float tip = saturate((1.0 - length(float2(along - 1.0, across)) / last) * clear);
+                half white = half(max(0.85 * tip, dot(inner, float4(0.05, 0.15, 0.35, 0.60))));
+                colour.rgb = lerp(colour.rgb, half3(1.0, 1.0, 1.0), white);
+                colour.a *= half(max(tip, dot(inner, float4(1.0, 1.0, 1.0, 1.0))));
+                return colour;
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 float3 positionWS = input.place.xyz;
@@ -108,7 +126,9 @@ Shader "SR/Particle"
                 }
                 else
                 {
-                    colour *= SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.card.xy);
+                    // Read in any case: a picture may not be read inside of a branch that not all points of a card take.
+                    half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.card.xy);
+                    colour = input.card.x > 1.5 ? Rays(colour, input.card.xy) : colour * picture;
                 }
 
                 clip(colour.a - 0.004);
@@ -116,7 +136,7 @@ Shader "SR/Particle"
                 SRLight light;
                 light.direction = sun.direction;
                 light.sun = sun.color;
-                light.shadow = half(1.0);
+                light.shadow = SRSkylight(positionWS);
                 light.up = half3(unity_AmbientSky.rgb);
                 light.side = half3(unity_AmbientEquator.rgb);
                 light.down = half3(unity_AmbientGround.rgb);

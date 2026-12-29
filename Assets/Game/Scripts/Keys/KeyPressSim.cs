@@ -14,6 +14,9 @@ namespace SpeedRunner.Keys
         /// <summary>Ends of the four phases, seconds after the press.</summary>
         public const float DownEnd = 0.05f, HoldEnd = 0.15f, UpEnd = 0.30f, GlowEnd = 0.40f;
 
+        /// <summary>Amber light that is left when the key is up again.</summary>
+        public const float LastGlow = (GlowEnd - UpEnd) / (GlowEnd - HoldEnd);
+
         private const short Free = -1;
 
         private readonly int[] _key = new int[Capacity];

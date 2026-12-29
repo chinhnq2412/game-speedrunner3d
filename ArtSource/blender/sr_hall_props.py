@@ -363,14 +363,17 @@ def shoe_stand():
     return out
 
 
+MORE_SPARKS = ("+8", "+11", "+15")                              # pairs 6 to 8 (GearTable.SneakerSparks); the design's hall shows only the first five
+
+
 def sign_stand():
     pairs, = C.design_constants("s_hub", "PAIRS")
     at, turn = PLATE
     out = []
-    for i, pair in enumerate(pairs):
+    for i, sparks in enumerate([pair[0] for pair in pairs] + list(MORE_SPARKS)):
         m = Prop()
         with m.push(at, turn):
-            letters(m, pair[0], 0.30, (0, 0, 0.054), "ink")
+            letters(m, sparks, 0.30, (0, 0, 0.054), "ink")
         out.append(m.object(f"sign-stand-{i + 1}"))
     return out
 
@@ -820,7 +823,7 @@ def hall_scene(out, turning=(0, 1, 2)):
     for i, q in enumerate(hall["stands"]):
         state = ("worn", "ready", "locked", "locked", "locked")[i]
         put(out, mats, "shoe-stand", (*q["at"], 0), -28, hide=[f"shoe-stand-{s}" for s in STATES if s != state])
-        put(out, mats, "sign-stand", (*q["at"], 0), -28, hide=[f"sign-stand-{k + 1}" for k in range(5) if k != i])
+        put(out, mats, "sign-stand", (*q["at"], 0), -28, hide=[f"sign-stand-{k + 1}" for k in range(5 + len(MORE_SPARKS)) if k != i])
     where = {p["id"]: p["at"] for p in hall["props"]}
     put(out, mats, "zone-board", (*where["zone-board"], 0), 22)
     put(out, mats, "head-start-gate", (*where["head-start-gate"], 0), -22)
@@ -873,12 +876,12 @@ def previews(out, wanted):
 # ---------------------------------------------------------------- main
 
 PIECES = {                                                      # file: maker, most triangles. Limits: plan section 7 and LEVEL_DESIGN.md section 10; the alcove rail counts as four pieces, the kiosk is ours
-    "spin-ring": (spin_ring, 800), "shoe-stand": (shoe_stand, 280), "sign-stand": (sign_stand, 20), "zone-board": (zone_board, 250),
+    "spin-ring": (spin_ring, 800), "shoe-stand": (shoe_stand, 280), "sign-stand": (sign_stand, 36), "zone-board": (zone_board, 250),
     "hall-rail-a": (lambda: hall_rail("a"), 120), "hall-rail-b": (lambda: hall_rail("b"), 120), "hall-rail-post": (hall_rail_post, 40), "hall-rail-alcove": (hall_rail_alcove, 480),
     "trail-kiosk": (trail_kiosk, 600), "dynamo": (dynamo, 700), "head-start-gate": (head_start_gate, 280), "mark-head-start-curtain": (curtain, 20),
 }
 NOTES = {
-    "spin-ring": "base, hoop with its pivot on the axle, lit parts, snow of an idle ring", "shoe-stand": "plinth and three states", "sign-stand": "labels of pairs 1 to 5, material SR_Sign",
+    "spin-ring": "base, hoop with its pivot on the axle, lit parts, snow of an idle ring", "shoe-stand": "plinth and three states", "sign-stand": "labels of pairs 1 to 8, material SR_Sign",
     "hall-rail-alcove": "stands for four rail pieces", "dynamo": "locked state only; the ready state is U3", "mark-head-start-curtain": "see-through, material SR_MarkFlat",
 }
 SOURCES = [C.DESIGN_BLENDER / n for n in ("s_hub.py", "world.py", "kit.py", "cast.py", "glyphs.py")] + [C.AREAS / "hall.json", C.DATA_ART / "legend-cells.json"]

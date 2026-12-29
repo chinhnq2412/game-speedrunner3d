@@ -26,6 +26,7 @@ namespace SpeedRunner.Keys
         /// <summary>
         /// The same for the wide yard of zone 2, which has over three times the keys of zone 1 on a metre of road, and Klonk, the stands
         /// and the fences besides. The middle detail shows the same letters and signs, so only bevels and piled snow end earlier.
+        /// The ramp of zone 9 is as wide, with fans, presses, tyres and the town in the same picture.
         /// </summary>
         public const float CloseInYard = 4.5f, NearInYard = 10f, NearBehindInYard = 3f;
 
@@ -41,7 +42,7 @@ namespace SpeedRunner.Keys
         /// <summary>Chooses the level of a chunk from the distances of its two ends.</summary>
         /// <param name="nearEnd">Metres along the road from the runner to its start; below 0 behind the runner.</param>
         /// <param name="farEnd">The same for its end.</param>
-        /// <param name="yard">True for a piece of the yard.</param>
+        /// <param name="yard">True for a piece of the yard or of the ramp of zone 9.</param>
         /// <returns><see cref="Close"/>, <see cref="Near"/>, <see cref="Middle"/> or <see cref="Strip"/>.</returns>
         public static int Level(float nearEnd, float farEnd, bool yard = false)
         {

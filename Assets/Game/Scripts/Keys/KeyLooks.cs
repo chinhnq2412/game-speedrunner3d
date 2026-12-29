@@ -117,6 +117,20 @@ namespace SpeedRunner.Keys
             return new KeyLook(glyph, ink, paint, mayThreaten);
         }
 
+        /// <summary>
+        /// Look of a key on a belt: aqua double chevrons on every second row of the belt that helps, single white ones on every third row of the others, and
+        /// its letter on the rows between. For a white one the shader shows an arrow that points back: the way of the belt.
+        /// </summary>
+        /// <param name="rest">Look of the key without a sign.</param>
+        /// <param name="row">Row of the key that travels, from 0.</param>
+        /// <param name="helps">The belt carries a runner on.</param>
+        /// <returns>The look.</returns>
+        public static KeyLook OnBelt(in KeyLook rest, int row, bool helps)
+        {
+            bool sign = helps ? row % 2 == 1 : row % 3 == 1 && row < 22;
+            return sign ? new KeyLook(helps ? DoubleChevron : Chevron, helps ? GlyphInk.Aqua : GlyphInk.White, CapPaint.Zone, true) : rest;
+        }
+
         private static GlyphInk InkOf(AreaData area, int glyph)
         {
             switch (glyph)
@@ -206,14 +220,21 @@ namespace SpeedRunner.Keys
             sides |= deckFar - far < OnEdge ? KeySides.Far : KeySides.None;
             if (area.lanes != null && area.lanes.count > 0)
             {
-                sides |= AtLaneLine(area.lanes, left, -1f) ? KeySides.Left : KeySides.None;
-                sides |= AtLaneLine(area.lanes, right, 1f) ? KeySides.Right : KeySides.None;
+                sides |= AtLaneLines(area.lanes.firstU + (area.lanes.width / 2f), area.lanes.width, area.lanes.count, left, right);
+            }
+            else if (AreaParts.Has(area))
+            {
+                PartRow row = AreaParts.RowAt(area, keys.m[index]);
+                sides |= row.InLanes ? AtLaneLines(row.Left, row.Part.width / row.Part.lanes, row.Part.lanes, left, right) : KeySides.None;
             }
 
             return sides;
         }
 
-        /// <summary>The rectangle of the deck around a place.</summary>
+        /// <summary>
+        /// The rectangle of the deck around a place. In a zone of parts it is the row: its left and right side are the edge of the deck or of a
+        /// hole, and a cap reaches the near or the far side only where the deck ends there.
+        /// </summary>
         /// <param name="area">File of a straight area.</param>
         /// <param name="m">Metres along the road.</param>
         /// <param name="left">Highest u.</param>
@@ -226,6 +247,16 @@ namespace SpeedRunner.Keys
             right = -left;
             near = 0f;
             far = area.length;
+            if (AreaParts.Has(area))
+            {
+                PartRow row = AreaParts.RowAt(area, m);
+                left = row.Left;
+                right = row.Right;
+                near = row.Near;
+                far = row.Far;
+                return;
+            }
+
             if (area.islands == null)
             {
                 return;
@@ -244,12 +275,19 @@ namespace SpeedRunner.Keys
             }
         }
 
-        // A lane line lies halfway between two lanes. The cap ends 0.20 m before it, a seam inside a lane is only 0.12 m to its middle.
-        private static bool AtLaneLine(LaneData lanes, float edge, float towardsCap)
+        // Lane 1 begins at u "first" on the left.
+        private static KeySides AtLaneLines(float first, float width, int count, float left, float right)
         {
-            for (int i = 1; i < lanes.count; i++)
+            return (AtLaneLine(first, width, count, left, -1f) ? KeySides.Left : KeySides.None)
+                | (AtLaneLine(first, width, count, right, 1f) ? KeySides.Right : KeySides.None);
+        }
+
+        // A lane line lies halfway between two lanes. The cap ends 0.20 m before it, a seam inside a lane is only 0.12 m to its middle.
+        private static bool AtLaneLine(float first, float width, int count, float edge, float towardsCap)
+        {
+            for (int i = 1; i < count; i++)
             {
-                float line = lanes.firstU + (lanes.width / 2f) - (i * lanes.width);
+                float line = first - (i * width);
                 float gap = (edge - line) * towardsCap;
                 if (gap > LaneSeamLeast && gap < LaneSeamMost)
                 {

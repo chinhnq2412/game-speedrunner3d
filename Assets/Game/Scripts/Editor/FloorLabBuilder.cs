@@ -28,8 +28,10 @@ namespace SpeedRunner.EditorTools
         /// <summary>Numbers of the snow, filled from snow-tiers.json.</summary>
         public const string TuningPath = ProjectSetup.SettingsFolder + "/SR_SnowTuning.asset";
 
-        /// <summary>Material with the kit's gradient sky.</summary>
+        /// <summary>Material with the gradient sky.</summary>
         public const string SkyPath = ProjectSetup.SettingsFolder + "/SR_Sky.mat";
+
+        private const string SkyShader = "SR/Sky";
 
         private const string DataFolder = "Assets/Game/Data";
         private const string CharacterFolder = "Assets/Game/Art/Characters/";
@@ -37,7 +39,7 @@ namespace SpeedRunner.EditorTools
         private const float ColliderDepth = 1f;
         private const float HallHeight = 0.02f;
 
-        private static readonly string[] AreaIds = { "hall", "zone1", "plaza", "zone2", "zone3" };
+        private static readonly string[] AreaIds = { "hall", "zone1", "plaza", "zone2", "zone3", "zone4", "zone5", "zone6", "zone7", "zone8", "zone9", "crown" };
 
         /// <summary>Builds and saves the scene and its assets. Safe to run more than once. Editor main thread only.</summary>
         public static void Build()
@@ -61,15 +63,15 @@ namespace SpeedRunner.EditorTools
             return tuning;
         }
 
-        /// <summary>Gives the area files in the order of the road.</summary>
-        /// <returns>Five files.</returns>
+        /// <summary>Gives the area files in the order of the road, also of the zones that this build keeps shut.</summary>
+        /// <returns>Twelve files.</returns>
         public static TextAsset[] AreaTexts()
         {
             return AreaIds.Select(id => Load<TextAsset>(DataFolder + "/Areas/" + id + ".json")).ToArray();
         }
 
         /// <summary>Gives the key files in the order of the road.</summary>
-        /// <returns>Five files.</returns>
+        /// <returns>Twelve files.</returns>
         public static TextAsset[] KeyTexts()
         {
             return AreaIds.Select(id => Load<TextAsset>(DataFolder + "/Keys/keys-" + id + ".json")).ToArray();
@@ -124,16 +126,29 @@ namespace SpeedRunner.EditorTools
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
             sun.shadowNormalBias = 0.3f;
+            AreaLight areaLight = sun.gameObject.AddComponent<AreaLight>();
+            areaLight.Configure(sun, BuildSky());
+            return areaLight;
+        }
+
+        /// <summary>Gives the material of the sky. It keeps its GUID when its shader changes.</summary>
+        /// <returns>The asset.</returns>
+        internal static Material BuildSky()
+        {
+            Shader shader = Shader.Find(SkyShader) ?? throw new FileNotFoundException("no shader " + SkyShader);
             Material sky = AssetDatabase.LoadAssetAtPath<Material>(SkyPath);
             if (sky == null)
             {
-                sky = new Material(Shader.Find("GameFactory/GameKit/Gradient Sky"));
+                sky = new Material(shader);
                 AssetDatabase.CreateAsset(sky, SkyPath);
             }
+            else if (sky.shader != shader)
+            {
+                sky.shader = shader;
+                EditorUtility.SetDirty(sky);
+            }
 
-            AreaLight areaLight = sun.gameObject.AddComponent<AreaLight>();
-            areaLight.Configure(sun, sky);
-            return areaLight;
+            return sky;
         }
 
         private static Camera BuildCamera()
@@ -175,7 +190,8 @@ namespace SpeedRunner.EditorTools
                 ?? throw new FileNotFoundException("no clip " + name + " in " + ClipFile);
         }
 
-        // One flat box for each deck, never one for each key: a press is only a picture.
+        // One flat box for each deck up to the third plaza, never one for each key: a press is only a picture. The later zones are there to be
+        // looked at, and their colliders are those of the world.
         private static int BuildColliders()
         {
             List<AreaData> areas = AreaFiles.ReadAreas(AreaTexts());

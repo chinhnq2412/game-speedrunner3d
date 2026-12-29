@@ -4,6 +4,11 @@
 // The look of Speed Runner, without anything of Unity: no globals, no textures, no "out" parameters, only functions of their
 // arguments. The shaders fetch textures and light and call these functions; a preview outside Unity can compile the same text.
 
+// Only the way that a pixel takes is worked out. Without this mark a compiler may work out all of them and pick one.
+#ifndef SR_BRANCH
+#define SR_BRANCH [branch]
+#endif
+
 // ---------------------------------------------------------------- colour and light
 
 // sRGB to linear. Vertex colours and palette bytes are stored as they look on a screen.
@@ -12,13 +17,28 @@ half3 SRToLinear(half3 c)
     return c * (c * (c * half(0.305306011) + half(0.682171111)) + half(0.012522878));
 }
 
+// A window of the districts that Overdrive lights. Its alpha carries the step in which its block lights up, close to the two values that
+// windows have without it: n for one that glows already, 255 - n for dark glass, n from 1 to 20: 16 steps of the first district and one for
+// each of the other four (DistrictLight.cs). Every other colour comes back as it is: the models use alphas from 25 to 228 for what glows a
+// little. city: amber as stored in a colour, and the number of steps that are lit; at 0 the picture is the one without steps.
+half4 SRCityWindow(half4 colour, float4 city)
+{
+    float code = floor(float(colour.a) * 255.0 + 0.5);
+    float glows = step(0.5, code) * step(code, 20.5);
+    float dark = step(234.5, code) * step(code, 254.5);
+    float lit = (glows + dark) * saturate(city.w - (glows * code + dark * (255.0 - code)) + 1.0);
+    half own = half(lerp(lerp(float(colour.a), 0.0, glows), 1.0, dark));
+    return half4(lerp(colour.rgb, half3(city.xyz), half(lit)), own * half(1.0 - lit));
+}
+
 // Rough way back, only used to mix two paints as a painter sees them.
 half3 SRToScreen(half3 c)
 {
     return sqrt(max(c, half3(0.0, 0.0, 0.0)));
 }
 
-// Mixes two linear colours evenly to the eye.
+// Mixes two linear colours evenly to the eye. Several mixes one after the other are made between the roots and squared once at the end:
+// that is the same colour, and a root costs a phone as much as many products.
 half3 SRMix(half3 a, half3 b, half share)
 {
     half3 m = lerp(SRToScreen(a), SRToScreen(b), share);
@@ -58,13 +78,14 @@ half3 SRDiffuse(SRLight light, float3 normal)
     return SRAmbient(light, normal) * SRVeil(light.shadow) + light.sun * (toSun * light.shadow);
 }
 
-// Snow lets light through: the shaded side of a lump stays soft.
-half3 SRSnowLight(SRLight light, float3 normal)
+// Light on ground that is partly snow: 0 is the matt face above, 1 is snow. Snow lets light through: the shaded side of a lump stays soft.
+half3 SRGroundLight(SRLight light, float3 normal, half snow)
 {
     half toSun = half(dot(normal, light.direction));
     half soft = saturate(toSun * half(0.8) + half(0.2) * saturate(half(1.0) - abs(toSun - half(0.6))));
     soft = max(soft, saturate(toSun * half(0.5) + half(0.5)) * half(0.40));
-    return SRAmbient(light, normal) * half3(1.02, 0.985, 1.07) * SRVeil(light.shadow) + light.sun * (soft * light.shadow);
+    half3 around = SRAmbient(light, normal) * SRVeil(light.shadow) * lerp(half3(1.0, 1.0, 1.0), half3(1.02, 0.985, 1.07), snow);
+    return around + light.sun * (lerp(saturate(toSun), soft, snow) * light.shadow);
 }
 
 // A soft highlight; gloss is 0 to 1.
@@ -74,13 +95,27 @@ half SRGlint(SRLight light, float3 normal, float3 toCamera, half power)
     return half(pow(saturate(dot(normal, middle)), power)) * light.shadow;
 }
 
-// The same highlight drawn out along a rim: seen along the rim it hardly ends, across it stays thin.
-half SRRimGlint(SRLight light, float3 normal, float3 toCamera, half power)
+// The highlight of a key: a small bright one, power 38, with a wide soft one of power 9 around it. Products instead of two powers.
+half SRKeyGlint(SRLight light, float3 normal, float3 middle)
 {
-    float3 middle = normalize(light.direction + toCamera);
+    float x = saturate(dot(normal, middle));
+    float x2 = x * x;
+    float x4 = x2 * x2;
+    float x8 = x4 * x4;
+    float x32 = x8 * x8 * x8 * x8;
+    return half(x32 * x4 * x2 + x8 * x * 0.25) * light.shadow;
+}
+
+// A highlight of power 90, drawn out along a rim: seen along the rim it hardly ends, across it stays thin.
+half SRRimGlint(SRLight light, float3 normal, float3 middle)
+{
     float3 along = normalize(cross(float3(0.0, 1.0, 0.0), normal) + float3(0.0001, 0.0, 0.0));
-    middle = normalize(middle - along * (dot(middle, along) * 0.90));
-    return half(pow(saturate(dot(normal, middle)), power)) * light.shadow;
+    float x = saturate(dot(normal, normalize(middle - along * (dot(middle, along) * 0.90))));
+    float x2 = x * x;
+    float x8 = x2 * x2 * x2 * x2;
+    float x16 = x8 * x8;
+    float x64 = x16 * x16 * x16 * x16;
+    return half(x64 * x16 * x8 * x2) * light.shadow;
 }
 
 // ---------------------------------------------------------------- keys
@@ -95,6 +130,7 @@ struct SRKeyPaint
     half3 lit;          // yellow of a letter on a pressed key
     half3 snow;
     half3 track;
+    half clear;         // 1 with the setting "Clear dangers"
 };
 
 struct SRKeyState
@@ -107,12 +143,13 @@ struct SRKeyState
     half inkKind;       // 0 cream letter, 1 white, 2 aqua, 3 ink, 4 amber
     half strength;
     half extra;         // Bank key: progress of the dwell. Other keys: how freshly the seam was cleared by a step
+    half falls;         // how near the fall of the key is on a road that falls away, 1 while it falls
 };
 
 struct SRKeyPoint
 {
     half3 colour;       // linear vertex colour
-    half part;          // 0 skirt, 1 shoulder, 2 top, 3 dish centre, 4 seam snow
+    half part;          // 0 skirt, 1 shoulder, 2 top, 3 dish centre, 4 seam snow, 5 tray of light under a key that can fall
     half edge;          // metres to the outline of the cap
     half pixel;         // metres that one pixel covers at the edge
     half4 grain;        // snow noise: value, slope along x, slope along z, finer value
@@ -125,7 +162,7 @@ struct SRKeyPoint
     half2 tint;         // share of the colour of a faded picture that its key takes: aqua and amber signs, white ones
     half distant;       // 0 near, 1 where a row is only a few pixels high
     half3 strip;        // linear colour of the road as a whole, for the flat seams of the middle detail
-    half ring;          // 0 to 1 clockwise round the middle, for the dwell ring of the Bank key
+    float2 middle;      // metres from the middle of the key, right and along the road, for the dwell ring of the Bank key
     half band;          // inner end of the ink band of the Bank key, metres from the outline; 0 on other keys
 };
 
@@ -188,46 +225,65 @@ SRSurface SRKeyTop(SRKeyPaint paint, SRKeyState key, SRKeyPoint p)
     half warm = key.amber * (half(1.0) - threatened);
     half front = lerp(half(1.05), half(-0.1), warm);
     half lit = saturate((p.edge - front) / max(p.pixel, half(0.09))) * step(half(0.004), warm);
-    half3 gold = SRMix(paint.lit, paint.amber, half(0.45));
-    half3 top = SRMix(p.colour, SRMix(gold, paint.amber, saturate(warm * half(2.0) - half(0.6))), lit);
-    top = SRMix(top, paint.coral, key.coral);
+    half3 amber = SRToScreen(paint.amber);
+    half3 gold = lerp(SRToScreen(paint.lit), amber, half(0.45));
+    half3 tone = lerp(SRToScreen(p.colour), lerp(gold, amber, saturate(warm * half(2.0) - half(0.6))), lit);
+    tone = lerp(tone, SRToScreen(paint.coral), key.coral);
+    half3 top = tone * tone;
 
-    // Ink edge of a threat, 0.08 m wide inside the shoulder.
-    half frame = SRInside(half(0.225), p.edge, p.pixel) * key.coral;
-    top = lerp(top, paint.ink, frame);
+    // Few keys are in danger, fall or bank.
+    SR_BRANCH
+    if (key.coral + key.falls + key.extra * p.band > half(0.0))
+    {
+        // Ink edge of a threat, 0.08 m wide inside the shoulder, twice as wide with clear dangers.
+        half frame = SRInside(half(0.225) + half(0.08) * paint.clear, p.edge, p.pixel) * key.coral;
+        top = lerp(top, paint.ink, frame);
+        half verge = SRInside(half(0.24) + half(0.08) * paint.clear, p.edge, p.pixel) * key.falls;
+        top = lerp(top, paint.coral, verge);
 
-    // The ring of the Bank key fills while the runner stands on it.
-    half ring = step(p.ring, key.extra) * SRInside(p.band * half(0.8), p.edge, p.pixel) * SRInside(p.edge, half(0.14) + p.band * half(0.1), p.pixel);
-    top = lerp(top, paint.cream, ring * step(half(0.01), p.band));
+        // The ring of the Bank key fills clockwise while the runner stands on it.
+        half turn = half(frac(atan2(p.middle.x, p.middle.y) * 0.15915494 + 1.0));
+        half ring = step(turn, key.extra) * SRInside(p.band * half(0.8), p.edge, p.pixel) * SRInside(p.edge, half(0.14) + p.band * half(0.1), p.pixel);
+        top = lerp(top, paint.cream, ring * step(half(0.01), p.band));
+        tone = SRToScreen(top);
+    }
 
     // Legend: letters are mixed into the top, pictures cover it. A letter gets darker with speed but stays cream: mixed with the
     // paint of its key it would turn grey, khaki or pink.
-    half letterKind = half(1.0) - step(half(0.5), key.inkKind);
-    half3 weights = half3(0.213, 0.715, 0.072);
-    half bright = saturate(p.letter + warm * half(0.35) + key.path * half(0.3));
-    half dimmed = lerp(dot(top, weights) / dot(paint.cream, weights), half(1.0), bright);
-    half3 ink = SRInk(paint, key.inkKind);
-    ink = lerp(ink, lerp(paint.lit, paint.cream, half(0.4)), letterKind * saturate(warm + key.path));
-    ink *= lerp(half(1.0), dimmed, letterKind);
     half given = key.strength * step(half(-0.5), key.glyph);
-    half strength = given * lerp(p.picture, p.shown, letterKind);
-    half outlined = step(half(1.5), key.inkKind) * (half(1.0) - step(half(2.5), key.inkKind)) + step(half(3.5), key.inkKind);
-    // From afar the whole key stands for its picture: aqua where a jump lands, plain amber where it starts, plain coral in a danger.
-    half white = (half(1.0) - letterKind) * (half(1.0) - step(half(1.5), key.inkKind));
-    half tint = given * (half(1.0) - p.picture) * (half(1.0) - threatened) * (outlined * p.tint.x + white * p.tint.y);
-    top = SRMix(top, SRInk(paint, key.inkKind), tint);
-    half border = SRInside(p.legend, half(0.5) - p.outline, p.legendPixel) * outlined;
-    half fill = SRInside(p.legend, half(0.5), p.legendPixel);
-    top = lerp(top, paint.cream, border * strength);
-    top = lerp(top, ink, fill * strength);
-
+    half written = half(0.0);
     s.albedo = top;
+    SR_BRANCH
+    if (given > half(0.0))
+    {
+        half letterKind = half(1.0) - step(half(0.5), key.inkKind);
+        half3 weights = half3(0.213, 0.715, 0.072);
+        half bright = saturate(p.letter + warm * half(0.35) + key.path * half(0.3));
+        half dimmed = lerp(dot(top, weights) / dot(paint.cream, weights), half(1.0), bright);
+        half3 sign = SRInk(paint, key.inkKind);
+        // On the typed path a letter is lit yellow and nothing else, and so is a white arrow of the runway. Without a path nothing changes here.
+        half arrow = step(half(0.5), key.inkKind) * (half(1.0) - step(half(1.5), key.inkKind));
+        half3 ink = lerp(sign, lerp(paint.lit, paint.cream, half(0.4) * (half(1.0) - key.path)), letterKind * saturate(warm + key.path));
+        ink = lerp(ink, paint.lit, arrow * key.path);
+        ink *= lerp(half(1.0), dimmed, letterKind);
+        half strength = given * lerp(p.picture, p.shown, letterKind);
+        half outlined = step(half(1.5), key.inkKind) * (half(1.0) - step(half(2.5), key.inkKind)) + step(half(3.5), key.inkKind);
+        // From afar the whole key stands for its picture: aqua where a jump lands, plain amber where it starts, plain coral in a danger.
+        half white = (half(1.0) - letterKind) * (half(1.0) - step(half(1.5), key.inkKind));
+        half tint = given * (half(1.0) - p.picture) * (half(1.0) - threatened) * (outlined * p.tint.x + white * p.tint.y);
+        tone = lerp(tone, SRToScreen(sign), tint);
+        half border = SRInside(p.legend, half(0.5) - p.outline, p.legendPixel) * outlined;
+        half fill = SRInside(p.legend, half(0.5), p.legendPixel);
+        s.albedo = lerp(lerp(tone * tone, paint.cream, border * strength), ink, fill * strength);
+        written = max(fill, border) * strength;
+    }
+
     s.own = max(lit * half(0.8), key.coral * half(0.6));
     s.gloss = half(0.03);
     s.rimGloss = half(0.0);
 
     // A step shakes the snow off, and a cleared key stays clean for as long as its track lasts.
-    half2 snow = SRKeySnow(p.grain, p.edge, max(fill, border) * strength * half(0.30));
+    half2 snow = SRKeySnow(p.grain, p.edge, written * half(0.30));
     snow.x *= (half(1.0) - warm) * (half(1.0) - key.coral) * (half(1.0) - saturate(key.extra * half(1.5))) * step(p.band, half(0.01));
     s = SRUnderSnow(s, paint, p.grain, snow);
 
@@ -244,14 +300,15 @@ SRSurface SRKeyShoulder(SRKeyPaint paint, SRKeyState key, SRKeyPoint p)
     half threatened = step(half(0.004), key.coral);
     half warm = key.amber * (half(1.0) - threatened);
     // Far away the rows are only a few pixels high: rim and top come closer there, or they would flicker.
-    half3 rim = p.colour * lerp(half3(0.80, 0.86, 0.96), half3(0.52, 0.56, 0.66), p.distant);
+    half3 rim = SRToScreen(p.colour * lerp(half3(0.80, 0.86, 0.96), half3(0.52, 0.56, 0.66), p.distant));
     // The light of a step leaves the rim first, together with the amber beside it.
-    rim = SRMix(rim, paint.cream, saturate(warm * half(4.0) - half(3.0)) * half(0.40));
-    rim = SRMix(rim, paint.amber, key.rim * half(0.9));
-    rim = SRMix(rim, paint.lit, key.path * half(0.85));
-    rim = SRMix(rim, paint.coral, key.coral * half(0.75));
-    s.albedo = rim;
-    s.own = max(key.rim, max(key.path * half(0.6), warm * half(0.12)));
+    rim = lerp(rim, SRToScreen(paint.cream), saturate(warm * half(4.0) - half(3.0)) * half(0.40));
+    rim = lerp(rim, SRToScreen(paint.amber), key.rim * half(0.9));
+    rim = lerp(rim, SRToScreen(paint.lit), key.path * half(0.85));
+    // On a road that falls away coral runs round the rim before the key goes.
+    rim = lerp(rim, SRToScreen(paint.coral), max(key.coral * half(0.75), key.falls));
+    s.albedo = rim * rim;
+    s.own = max(max(key.rim, key.falls * half(0.9)), max(key.path * half(0.6), warm * half(0.12)));
     s.gloss = half(0.12);
     s.rimGloss = half(0.85) * (half(1.0) - p.distant);
     half2 snow = SRKeySnow(p.grain, p.edge, saturate(key.extra) * half(0.20) + warm * half(0.12));
@@ -276,8 +333,9 @@ SRSurface SRKeySeam(SRKeyPaint paint, SRKeyState key, SRKeyPoint p)
     // Hollows between the grains, and a thin line of shade where the snow meets the cap.
     half hollow = saturate(half(0.62) - p.grain.x) * half(0.34) + saturate(half(0.45) - p.grain.w) * half(0.16);
     half contact = smoothstep(half(0.80), half(1.0), near) * half(0.42);
-    s.albedo = SRMix(p.colour, paint.track, saturate(max(cleared * half(0.62), max(hollow, contact))));
-    s.albedo = SRMix(s.albedo, p.strip, p.distant * half(0.9));
+    half3 tone = lerp(SRToScreen(p.colour), SRToScreen(paint.track), saturate(max(cleared * half(0.62), max(hollow, contact))));
+    tone = lerp(tone, SRToScreen(p.strip), p.distant * half(0.9));
+    s.albedo = tone * tone;
     s.glow = half3(0.0, 0.0, 0.0);
     s.own = half(0.0);
     s.gloss = half(0.0);
@@ -287,13 +345,16 @@ SRSurface SRKeySeam(SRKeyPaint paint, SRKeyState key, SRKeyPoint p)
     return s;
 }
 
-SRSurface SRKeySkirt(SRKeyPoint p)
+// The tray is light itself: it shows its own colour. Its underside, with alpha 0, is no light and keeps its colour while the key falls.
+SRSurface SRKeySkirt(SRKeyPaint paint, SRKeyState key, SRKeyPoint p)
 {
     SRSurface s;
-    s.albedo = p.colour;
+    half tray = step(half(4.5), p.part);
+    half shines = tray * saturate(p.edge);
+    s.albedo = lerp(p.colour, paint.coral, shines * key.falls * half(0.75));
     s.glow = half3(0.0, 0.0, 0.0);
-    s.own = half(0.0);
-    s.gloss = half(0.1);
+    s.own = shines;
+    s.gloss = half(0.1) * (half(1.0) - tray);
     s.rimGloss = half(0.0);
     s.snow = half(0.0);
     s.bump = half2(0.0, 0.0);
@@ -303,16 +364,17 @@ SRSurface SRKeySkirt(SRKeyPoint p)
 // One way out: with several returns the compiler warns of a value that was never set.
 SRSurface SRKeySurface(SRKeyPaint paint, SRKeyState key, SRKeyPoint p)
 {
-    SRSurface s = SRKeySkirt(p);
-    if (p.part > half(3.5))
+    SRSurface s = SRKeySkirt(paint, key, p);
+    SR_BRANCH
+    if (p.part > half(3.5) && p.part < half(4.5))
     {
         s = SRKeySeam(paint, key, p);
     }
-    else if (p.part > half(1.5))
+    else SR_BRANCH if (p.part > half(1.5) && p.part < half(3.5))
     {
         s = SRKeyTop(paint, key, p);
     }
-    else if (p.part > half(0.5))
+    else SR_BRANCH if (p.part > half(0.5) && p.part < half(1.5))
     {
         s = SRKeyShoulder(paint, key, p);
     }
@@ -325,12 +387,28 @@ half3 SRKeyLight(SRSurface s, SRLight light, float3 normal, float3 toCamera)
 {
     // Snow on a rim lies flatter than the rim itself.
     float3 n = normalize(lerp(normal, float3(0.0, 1.0, 0.0), float(s.snow) * 0.6) + float3(s.bump.x, 0.0, s.bump.y));
-    half3 lit = s.albedo * lerp(lerp(SRDiffuse(light, n), SRSnowLight(light, n), s.snow), half3(1.0, 1.0, 1.0), s.own);
-    half glint = SRGlint(light, n, toCamera, half(38.0)) + SRGlint(light, n, toCamera, half(9.0)) * half(0.25);
-    half grazing = half(1.0) - half(saturate(dot(n, toCamera)));
-    half sheen = grazing * grazing * grazing * half(0.35);
-    half streak = SRRimGlint(light, n, toCamera, half(90.0));
-    return lit + s.glow + light.sun * (glint * s.gloss + streak * s.rimGloss) + light.up * (sheen * s.gloss);
+    half3 lit = s.albedo * lerp(SRGroundLight(light, n, s.snow), half3(1.0, 1.0, 1.0), s.own) + s.glow;
+
+    // Snow has no gloss, and most of the floor is snow or lies under it.
+    SR_BRANCH
+    if (s.gloss > half(0.001))
+    {
+        float3 middle = normalize(light.direction + toCamera);
+        half shine = SRKeyGlint(light, n, middle) * s.gloss;
+        half grazing = half(1.0) - half(saturate(dot(n, toCamera)));
+        lit += light.up * (grazing * grazing * grazing * half(0.35) * s.gloss);
+
+        // Only the rims, which have a gloss of their own as well.
+        SR_BRANCH
+        if (s.rimGloss > half(0.001))
+        {
+            shine += SRRimGlint(light, n, middle) * s.rimGloss;
+        }
+
+        lit += light.sun * shine;
+    }
+
+    return lit;
 }
 
 // ---------------------------------------------------------------- open snow and decks
@@ -346,7 +424,7 @@ half3 SRSnowGround(half3 colour, half snow, half4 grain, half4 wide, half near, 
     half3 albedo = colour * (half(1.0) - hollow * snow);
     half crease = saturate(half(0.55) - wide.x) * loose;
     albedo *= half3(1.0, 1.0, 1.0) - half3(0.46, 0.45, 0.22) * crease;
-    return albedo * lerp(SRDiffuse(light, n), SRSnowLight(light, n), snow);
+    return albedo * SRGroundLight(light, n, snow);
 }
 
 // ---------------------------------------------------------------- puffs
@@ -508,6 +586,7 @@ struct SRMarkPaint
     half3 tooth;
     half fill;          // cover of the inside
     half progress;      // 0 to 1: a second, denser fill grows from the middle; full when the danger lands
+    half clear;         // 1 with the setting "Clear dangers": broader lines, larger teeth and chevrons, a denser fill with an ink edge
 };
 
 // In full precision: with halfs the HLSL compiler stops with an internal error (X8000) at the comparisons of these two functions.
@@ -524,16 +603,22 @@ float4 SRMarkRing(SRMarkPaint paint, float2 at, float radius, float width, float
     float cover = SRCovers(radius, r, pixel);
     float body = SRCovers(r, inner, pixel) * cover;
     float grown = SRCovers(inner * float(paint.progress), r, pixel);
+    float bold = float(paint.clear);
     float fill = float(paint.fill);
-    float alpha = cover * (body + (1.0 - body) * lerp(fill, saturate(fill * 2.4), grown));
+    // Not much denser than without the setting: the white zigzags of the keys below have to be seen.
+    float alpha = cover * (body + (1.0 - body) * lerp(fill * (1.0 + 0.5 * bold), saturate(fill * (2.4 + 0.3 * bold)), grown));
     float3 colour = float3(paint.body);
     float turn = frac(atan2(at.x, at.y) * 0.15915494 * teeth) - 0.5;
     float depth = saturate((r - inner) / width);
     float toothPixel = pixel * teeth * 0.15915494 / max(r, 0.1);
-    float tooth = SRCovers(depth * 0.30, abs(turn), toothPixel) * step(0.16, depth) * step(depth, 0.80) * body;
+    float tooth = SRCovers(depth * (0.30 + 0.12 * bold), abs(turn), toothPixel) * step(0.16, depth) * step(depth, 0.80) * body;
     colour = lerp(colour, float3(paint.tooth), tooth);
-    float lineWidth = 0.055;
+    // Of the thin ring that still follows the runner some coral has to be left.
+    float lineWidth = 0.055 + bold * min(0.055, width * 0.18);
     float ink = max(SRCovers(r, radius - lineWidth, pixel), SRCovers(r, inner - lineWidth, pixel) * SRCovers(inner, r, pixel)) * cover;
+    // The time that is left can be read from a line that comes outwards, without telling two reds apart.
+    float front = inner * float(paint.progress);
+    ink = max(ink, bold * step(0.2, front) * SRCovers(lineWidth * 0.6, abs(r - front), pixel) * (1.0 - body));
     colour = lerp(colour, float3(paint.edge), ink);
     return float4(colour, max(alpha, ink));
 }
@@ -545,12 +630,13 @@ float4 SRMarkBand(SRMarkPaint paint, float2 at, float2 halfSize, float pitch, fl
     float2 inside = halfSize - abs(at);
     float border = min(inside.x, inside.y);
     float cover = SRCovers(border, 0.0, pixel);
-    float body = 1.0 - SRCovers(border, 0.28, pixel);
-    float4 c = float4(float3(paint.body), cover * max(body, float(paint.fill)));
+    float bold = float(paint.clear);
+    float body = 1.0 - SRCovers(border, 0.28 + 0.08 * bold, pixel);
+    float4 c = float4(float3(paint.body), cover * max(body, float(paint.fill) * (1.0 + 0.5 * bold)));
     float wave = (frac((at.y - abs(at.x) * 0.55) / pitch + flow) - 0.5) * pitch;
-    float chevron = SRCovers(0.17, abs(wave), pixel) * SRCovers(halfSize.x * 0.55 - abs(at.x), 0.0, pixel) * (1.0 - body);
-    c = lerp(c, float4(float3(paint.tooth), cover), chevron * 0.85);
-    float ink = 1.0 - SRCovers(border, 0.06, pixel);
+    float chevron = SRCovers(0.17 + 0.09 * bold, abs(wave), pixel) * SRCovers(halfSize.x * (0.55 + 0.13 * bold) - abs(at.x), 0.0, pixel) * (1.0 - body);
+    c = lerp(c, float4(float3(paint.tooth), cover), chevron * (0.85 + 0.15 * bold));
+    float ink = 1.0 - SRCovers(border, 0.06 + 0.06 * bold, pixel);
     c.rgb = lerp(c.rgb, float3(paint.edge), ink);
     return c;
 }

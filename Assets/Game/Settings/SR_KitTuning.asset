@@ -91,7 +91,7 @@ MonoBehaviour:
     MoveClipSpeed: 0.5
     WalkSpeedFraction: 0.6
     ClipFade: 0.08
-    EffectVoices: 8
+    EffectVoices: 12
     EffectLifetime: 1.5
     GroundMarkMaxDistance: 8
     GroundMarkNearRadius: 0.35

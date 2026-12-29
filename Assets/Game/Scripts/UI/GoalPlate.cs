@@ -72,6 +72,7 @@ namespace SpeedRunner.UI
         public void Translate()
         {
             _zone = -1;
+            _prizeShown = -1;
         }
 
         public void SetVisible(bool visible)
@@ -129,14 +130,18 @@ namespace SpeedRunner.UI
             _zone = zone;
             _line.SetActive(inZone);
             _number.text = zone > 0 ? NumberText.Whole(zone, false) : string.Empty;
-            HudFactory.Fit(_name, name, UiTokens.Body, TextWidth);
+
+            // In the hall both lines have room for the next larger size. In a zone the way stands below them, and the hexagon at its end.
+            float nameRoom = inZone ? 50f : 57f;
+            float lineRoom = inZone ? 44f : 48f;
+            HudFactory.Fit(_name, name, UiTokens.Body, TextWidth, nameRoom);
             HudFactory.Put(_name.rectTransform, new UiRect(TextLeft, inZone ? 1f : 5f, TextWidth, 50f));
             float y = inZone ? 50f : 56f;
             HudFactory.Put(_hintIcon, new UiRect(TextLeft, y + 5f, iconWidth, 34f));
             float room = TextWidth - iconWidth - 8f;
-            if (HudFactory.Fit(_hintText, line + more, UiTokens.Label, room) > room)
+            if (HudFactory.Fit(_hintText, line + more, UiTokens.Label, room, lineRoom) > room)
             {
-                HudFactory.Fit(_hintText, line, UiTokens.Label, room);
+                HudFactory.Fit(_hintText, line, UiTokens.Label, room, lineRoom);
             }
 
             HudFactory.Put(_hintText.rectTransform, new UiRect(TextLeft + iconWidth + 8f, y, room, 44f));

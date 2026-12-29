@@ -30,7 +30,12 @@ namespace SpeedRunner.EditorTools
         private const int TaviTriangles = 3340, CrewTriangles = 2250, CrewFarTriangles = 800, KlonkTriangles = 4500;
 
         // Keys of each file (section 6); of zone 2 this build shows those up to the closed fence.
-        private static readonly (string Area, int Keys)[] KeyCounts = { ("hall", 364), ("zone1", 296), ("plaza", 78), ("zone2", 675), ("zone3", 791) };
+        private static readonly (string Area, int Keys)[] KeyCounts =
+        {
+            ("hall", 364), ("zone1", 296), ("plaza", 78), ("zone2", 675), ("zone3", 791), ("zone4", 225), ("zone5", 550), ("zone6", 640), ("zone7", 342),
+            ("zone8", 380), ("zone9", 1677), ("crown", 90)
+        };
+
         private const int YardKeysToFence = 351;
 
         private static readonly Type[] Modules = { typeof(AudioCueService), typeof(EffectsService), typeof(PlayerInputHub), typeof(UiModule), typeof(GameModule) };
@@ -311,7 +316,10 @@ namespace SpeedRunner.EditorTools
                                 continue;
                             }
 
-                            bool may = component is UiModule && field.name == "_font"; // no font: the built-in one
+                            // No font: the built-in one. No plain copy: a small thing that is only switched off far away.
+                            // The last zone has no strip beside its fading deck, and its presses stand in the open and have no shutter before them.
+                            bool may = (component is UiModule && field.name == "_font") || (component is AreaStreamer && field.name == nameof(FarPair.Far)) ||
+                                (component is ZoneView { Area: AreaId.Zone9 } && (field.name == "_strip" || field.name == "_shutter"));
                             if (IsLost(field) || (own && !may))
                             {
                                 broken.Add(part.name + "." + component.GetType().Name + "." + field.propertyPath);
@@ -345,13 +353,31 @@ namespace SpeedRunner.EditorTools
             {
                 report.Fault("the modules are " + string.Join(", ", found.Select(type => type != null ? type.Name : "nothing")) + ", they have to be " + string.Join(", ", Modules.Select(type => type.Name)));
             }
+
+            GameModule game = UnityEngine.Object.FindFirstObjectByType<GameModule>(FindObjectsInactive.Include);
+            if (game != null)
+            {
+                Files(game, "_areaFiles", FloorLabBuilder.AreaTexts(), report);
+                Files(game, "_keyFiles", FloorLabBuilder.KeyTexts(), report);
+            }
+        }
+
+        // The scene holds the files of the zones behind the shut gate too: the gate alone decides how far the road goes.
+        private static void Files(GameModule game, string field, TextAsset[] wanted, AuditReport report)
+        {
+            SerializedProperty list = new SerializedObject(game).FindProperty(field);
+            UnityEngine.Object[] found = Enumerable.Range(0, list.arraySize).Select(i => list.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
+            if (!found.SequenceEqual(wanted))
+            {
+                report.Fault("the scene holds " + found.Length + " files in " + field + ", it needs " + string.Join(", ", wanted.Select(file => file.name)));
+            }
         }
 
         private static void Areas(Scene scene, AuditReport report)
         {
             var course = new CourseMap(AreaFiles.ReadAreas(FloorLabBuilder.AreaTexts()));
             var roots = new List<GameObject>();
-            foreach (AreaId area in WorldBuilder.Areas)
+            foreach (AreaId area in WorldBuilder.AreasOf(course))
             {
                 GameObject root = Array.Find(scene.GetRootGameObjects(), item => item.name == area.ToString());
                 if (root == null || !PrefabUtility.IsAnyPrefabInstanceRoot(root))

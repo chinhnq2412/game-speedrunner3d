@@ -8,7 +8,8 @@ Every component has one or two public methods named `Configure`, `SetData` or `S
 
 ```
 Bootstrap            KitBootstrapper (tuning SR_KitTuning, five modules in this order, autoStart may stay on)
-  Audio              AudioCueService        no library yet, every cue is silent
+  Loops              LoopPlayer             Configure(mus-hall, mus-run, sfx-spin-ring-loop, sfx-tyre-roll-loop); makes its four sources itself
+  Audio              AudioCueService        Configure(SR_AudioCues.asset, which SoundLibrary.Build makes from Art/Audio)
   Effects            EffectsService         no library yet
   Input              PlayerInputHub         Configure(Assets/InputSystem_Actions.inputactions)
   Interface          UiModule               Configure(Data/Text/text.json)
@@ -27,8 +28,12 @@ Crew                 CrewView3D
   Bax ... Asti       instances of char-crew-*, each with RunnerAnimator, in the order of crew.json
   Hoop 2, Hoop 3     SpinHoop
 Klonk                KlonkView
-Hall, Zone1, Plaza1, Zone2      one root for the fixed scenery and the colliders of each area
+Hall, Zone1, Plaza1, Zone2 ...  one root for the fixed scenery and the colliders of each area up to the shut gate
+  Wind               below Zone4: WindView with LampFaces, made by WindMeshes; it is shown and hidden with the zone
+  Presses            below Zone5: PressView with LampFaces and the shutter, made by PressMeshes
 ```
+
+**Zones from 4 on.** Their danger is a `ZoneView` below the root of the zone. `GameModule.SetScene` gets the list of them, and `RunSession` treats all alike (`Prepare`, `Cut`, `Record`, `Hold`, `Present`, `TryCue`): a new danger needs a `DangerClock` in `Domain`, a `ZoneView` in `Gameplay` and its builder in `Editor`, and no new line in the session. The timing lamps of every zone are `LampFaces` with the shader `SR/Lamp`.
 
 Every object of this table lies at the origin with no turn and scale 1, except `Sun` and `Player Camera`, whose places the code sets. The views move the children, never the roots. The order of the modules is `AudioCueService`, `EffectsService`, `PlayerInputHub`, `UiModule`, `GameModule`. There is no `LevelSession`, no `HumanoidAnimationDriver` and no Canvas in the scene file: `UiModule` builds the interface at the start.
 
@@ -36,15 +41,15 @@ Every object of this table lies at the origin with no turn and scale 1, except `
 
 | Component | Field (type) | What belongs there | Set with |
 | --- | --- | --- | --- |
-| `GameModule` | `_areaFiles` (`TextAsset[5]`) | `Data/Areas/` hall, zone1, plaza, zone2, zone3, any order | `SetData(TextAsset[] areaFiles, TextAsset[] keyFiles, TextAsset crewFile, FloorArt art, SnowTuning snowTuning)` |
-| | `_keyFiles` (`TextAsset[5]`) | `Data/Keys/keys-*.json`, any order | |
+| `GameModule` | `_areaFiles` (`TextAsset[11]`) | `Data/Areas/` hall, plaza, zone1 to zone9, any order | `SetData(TextAsset[] areaFiles, TextAsset[] keyFiles, TextAsset crewFile, FloorArt art, SnowTuning snowTuning)` |
+| | `_keyFiles` (`TextAsset[11]`) | `Data/Keys/keys-*.json`, any order | |
 | | `_crewFile` (`TextAsset`) | `Data/Crew/crew.json` | |
 | | `_art` (`FloorArt`) | `Art/Materials/SR_FloorArt.asset` | |
 | | `_snowTuning` (`SnowTuning`) | `Settings/SR_SnowTuning.asset` | |
-| | `_session` (`RunSession`), `_floor` (`KeyFloor`), `_snow` (`SnowKick`), `_shades` (`FootShades`), `_areas` (`AreaStreamer`), `_view` (`SpeedCamera`), `_tavi` (`TaviView`), `_crew` (`CrewView3D`), `_klonk` (`KlonkView`) | the objects above | `SetScene(RunSession session, KeyFloor floor, SnowKick snow, FootShades shades, AreaStreamer areas, SpeedCamera view, TaviView tavi, CrewView3D crew, KlonkView klonk)` |
+| | `_session` (`RunSession`), `_floor` (`KeyFloor`), `_snow` (`SnowKick`), `_trails` (`RunnerTrails`), `_shades` (`FootShades`), `_areas` (`AreaStreamer`), `_view` (`SpeedCamera`), `_tavi` (`TaviView`), `_crew` (`CrewView3D`), `_klonk` (`KlonkView`), `_tyres` (`TyreView`), `_zones` (`ZoneView[]`), `_loops` (`LoopPlayer`) | the objects above; `_zones` holds one view for each built zone from 4 on | `SetScene`, in the order of this list |
 | `RunSession` | none | | |
 | `AreaStreamer` | `_sun` (`Light`) | the only light of the scene | `Configure(Light sun, Material sky, AreaRoot[] roots)` |
-| | `_sky` (`Material`) | `Settings/SR_Sky.mat` | |
+| | `_sky` (`Material`) | `Settings/SR_Sky.mat`, shader `SR/Sky` | |
 | | `_roots` (`AreaRoot[]`: `Area` (`AreaId`), `Root` (`GameObject`)) | scenery of Hall, Zone1, Plaza1, Zone2. The code switches a root off when it lies behind the fog. **Never** list the floor, the snow or a view here | |
 | `SpeedCamera` | `_camera` (`Camera`) | the camera on the same object | `Configure(Camera view, CameraTuning tuning)` |
 | | `_tuning` (`CameraTuning`) | `Settings/SR_CameraTuning.asset` | |
@@ -87,7 +92,7 @@ Layer 0, name `Base`, weight 1. Names of the states are exact:
 | `JumpStart`, `JumpRise`, `JumpFall`, `Land` | clips `jump-start`, `jump-rise`, `jump-fall`, `land` |
 | `KnockOut` | clip `knock-out` |
 | `Tumble` | clip `crew-tumble` |
-| `Cheer`, `Wave` | clips `cheer`, `crew-wave` |
+| `Cheer`, `Wave`, `Sit` | clips `cheer`, `crew-wave`, `sit-snow` |
 
 Layer 1, name `Lean`, blending **Additive**, weight 0 (the code sets it): one state `Lean` with a 1D blend tree over `Lean`: `lean-left` at -1, `lean-right` at 1.
 
@@ -99,7 +104,9 @@ All states with speed 1 and Write Defaults on. The names are public constants of
 
 - `SpinHoop`: the hoop of 2.4 m with rims, rungs and lamps, one mesh, one child.
 - `KlonkView`: a copy of the material `SR_VertexLit` that is drawn after the snow (render queue 3060), so that snow never covers a danger; the coral ring (a flat square with the material `SR_MarkRing`), the eight warn tabs (eight renderers that share one mesh), and the grey-box Klonk (6 m, boots of 1.6 m with coral soles, wind-up key on the back) while `_body` and `_boot` are empty. A finished model has three parts: `_body` (everything but the right boot; origin on the ground below the right boot, looks along +Z), `_boot` (the right boot with its shaft, origin in the middle of the sole) and `_key` (turns about its own Z).
-- `AreaStreamer`: a copy of the sky material.
+- `AreaStreamer`: a copy of the sky material, and from plaza 6 on a copy of the material of the horizon. Only that copy gets `_Veil` (0 to 1, the share of the fog colour); the town wears the original. From zone 7 on the renderers of the horizon are off.
+- `WindView`: copies of `SR_Wind` and `SR_Gust`, so that the assets stay as they are. The blades and streamers of all fans are two meshes, one for each half of the zone, the ribbons one mesh for each column, both made by `WindMeshes` in the Editor. `LampFaces`: a copy of `SR_Lamp`.
+- `PressView`: nothing. All heads, pistons and tabs are one mesh, made by `PressMeshes` in the Editor; `SR/Press` moves them by the global list `_SRHeads`. It also writes `_SRHall` and `_SRHallBays`, from which every lit shader reckons where the closed ceiling keeps the sun out (`SRSkylight` in `SRUrp.hlsl`). The hall therefore throws no shadow of its own: the shadow map ends 40 m from the camera, and the floor further on would lie in the sun.
 - `TaviView`, `CrewView3D`, `SpeedCamera`, `RunSession`: nothing.
 
 No view adds a collider. Nothing is created or destroyed after the start, with one exception: when the setting for soft snow changes, `SnowKick.Restart` runs once.
@@ -113,6 +120,9 @@ The builder still makes all fixed scenery: decks, rails, gates, the closed fence
 | Tavi, the crew | `Player` |
 | Tall fixed things that can stand between Tavi and the camera: gate posts and headers, fences A and B, the closed fence, sneaker stands, kiosk, dynamo, zone board | `CameraBlocker`, with a collider |
 | Everything else: decks, rails, bay posts, props lower than 1.2 m, snow, Klonk | `Default` |
+| Fans, lamps, streamers and huts beside zone 4 | `Default`, without a collider. They stand alone and far apart: a camera that a finger has turned to the side would jump forward at each of them, which is worse than a ring that passes before the picture for a moment |
+| Walls of Press Hall | `CameraBlocker`, with a collider as high as the ceiling |
+| Heads, pistons, gantries, lamps and the shutter of Press Hall | `Default`, without a collider. The camera passes under the heads; one that hangs between it and Tavi gives way (`PressView`) |
 
 The rules use no collider at all: `CourseMap` holds the ground and the obstacles. The camera alone casts against `CameraBlocker` (mask in `CameraTuning`, filled by its default). The flat deck colliders of the plan are for tests and tools. Never put a deck on `CameraBlocker`.
 
@@ -122,7 +132,7 @@ The rules use no collider at all: `CourseMap` holds the ground and the obstacles
 2. `KitBootstrapper.Start`: `GameModule.Begin` builds floor and snow, binds the camera to the interface, hands `GameInput` to the hub and starts to load the save. `RunSession.Phase` is `Loading` and the hub is inactive.
 3. Some frames later the save is there: the hub becomes active, Tavi stands at S0, `RunSession.IsRunning` is true and `GameModule.IsReady` is true. A test waits for `IsReady` with a time limit; `GameModule.Failure` holds the exception when the start failed.
 
-The save lies in `Application.persistentDataPath/GameFactory.Saves/schema-speedrunner-progress`, slot `main`. **Tests set `GameModule.SaveFolder` (static) to a folder of their own before they load the scene** and back to null at the end.
+The save lies in `Application.persistentDataPath/GameFactory.Saves/schema-speedrunner-progress`, slot `main`. The play-test switch (`PlayTestMode`, only in a build that holds `Assets/Game/Resources/speedrunner-playtest.txt`) has the slot `playtest` of its own and never writes `main`. **Tests set `GameModule.SaveFolder` (static) to a folder of their own before they load the scene** and back to null at the end.
 
 ## 8. Hooks for tests and the automatic player
 

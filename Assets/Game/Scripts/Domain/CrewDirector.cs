@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GameFactory.GameKit.Domain;
 using SpeedRunner.Contracts;
 
 namespace SpeedRunner.Domain
@@ -19,7 +20,17 @@ namespace SpeedRunner.Domain
         private const float PositionOnlyBehind = 10f;
         private const float HoldsWithin = 1f;
         private const float HoldsFrom = 5f;
+
+        // Degrees to each side.
+        private const float AlongTheRoad = 60f;
         private const int MostDrawn = 7;
+
+        // Metres before the end of the fog in which nobody begins to be drawn.
+        private const float FogEdge = 12f;
+
+        // Metres that the camera falls back at most behind the farthest place that is reckoned with: 0.2 m were measured.
+        private const float CameraFallsBack = 0.4f;
+
         private const int NearRunners = 3;
 
         private readonly CrewRoster _roster;
@@ -40,7 +51,9 @@ namespace SpeedRunner.Domain
         private readonly CrewPart[] _parts = new CrewPart[CrewRoster.Starters];
         private readonly Func<int, bool> _inHall;
         private RunnerState _tavi;
+        private RunnerState _taviBefore;
         private RunnerMode _taviMode;
+        private float _liesFor;
         private CrewDraw _draw;
         private int _run;
         private int _zone;
@@ -50,6 +63,7 @@ namespace SpeedRunner.Domain
         private int _step;
         private bool _ended;
         private bool _begun;
+        private bool _returned;
 
         /// <summary>Creates the crew. Nobody is in the world until the hall opens.</summary>
         /// <param name="data">The content of crew.json.</param>
@@ -64,7 +78,13 @@ namespace SpeedRunner.Domain
             _dangers = dangers ?? throw new ArgumentNullException(nameof(dangers));
             _deck = new CrewDeck(_roster, course.Data(AreaId.Zone1).crew.firstVisit);
             _planner = new HallPlanner(course.Data(AreaId.Hall));
-            _cover = new CrewCover(course);
+            NotePresses();
+            _beltRoads = BeltRoad.Of(course);
+            NoteBelts();
+            NoteSwings();
+            _cover = new CrewCover(course, _presses);
+            _files = new CrewFiles(course);
+            _hills = HillBeat.Of(course);
             _inHall = id => _runners[id].Place == CrewPlace.Hall;
             for (int id = 0; id < CrewRoster.Count; id++)
             {
@@ -81,6 +101,12 @@ namespace SpeedRunner.Domain
         /// <inheritdoc/>
         public event Action<CrewPlacement> Placed;
 
+        /// <summary>
+        /// Raised in the fixed step in which a co-player who fell off a deck is gone in the cloud: its number and the world point of its
+        /// feet. From this step on it is not drawn.
+        /// </summary>
+        public event Action<int, V3> GoneInCloud;
+
         /// <inheritdoc/>
         public IReadOnlyList<CrewView> Crew => _views;
 
@@ -92,6 +118,12 @@ namespace SpeedRunner.Domain
 
         /// <summary>Gets or sets the heading of the camera in degrees. The director brings nobody into the picture from nowhere.</summary>
         public float ViewYaw { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether Tavi is on the free return of the Safety bar. Write it before Tick. His run goes on then, and with it the
+        /// race of the crew: a knock-out ends it only without this.
+        /// </summary>
+        public bool TaviReturns { get; set; }
 
         /// <summary>Gets the starters of the present zone in the order front, pace, quick, chase, fifth.</summary>
         public IReadOnlyList<int> Starters => _starters;
@@ -206,11 +238,7 @@ namespace SpeedRunner.Domain
             }
 
             _ranWith.Sort();
-            if (_nearest.Length > 0 && _distances[_nearest[0]] < CheerWithin)
-            {
-                Show(_runners[_nearest[0]], banked ? CrewEmote.Cheer : CrewEmote.Wince, true);
-            }
-
+            React(banked ? CrewEmote.Cheer : CrewEmote.Wince);
             if (banked && CourseMap.IsPlaza(_tavi.Area))
             {
                 OpenParty();
@@ -220,7 +248,9 @@ namespace SpeedRunner.Domain
         /// <inheritdoc/>
         public void Tick(in RunnerState tavi, in DangerView danger, float dt)
         {
+            _taviBefore = _tavi;
             _tavi = tavi;
+            _danger = danger;
             ProgressData progress = _progress();
             if (progress.crew != _mode)
             {
@@ -246,14 +276,33 @@ namespace SpeedRunner.Domain
             TickEmotes(dt);
             Publish();
             _taviMode = tavi.Mode;
+            _liesFor = tavi.Mode == RunnerMode.KnockedOut ? _liesFor + dt : 0f;
             _taviLevel = progress.level;
+            _returned = TaviReturns;
+        }
+
+        /// <summary>
+        /// Lets the whole crew begin at level 0, as Tavi does after an Overdrive, and train out of sight to the level that belongs to his:
+        /// AI_CO_PLAYERS.md section 10, rule 6. Nobody is moved. Call it when Tavi has his new level.
+        /// </summary>
+        /// <param name="newGame">Tavi's progress was reset: the Medals that they have banked are gone as well.</param>
+        public void BeginAnew(bool newGame)
+        {
+            foreach (CrewRunner runner in _runners)
+            {
+                runner.BeginAnew(newGame);
+                Prepare(runner, 1);
+                runner.TrainTo = runner.Level + 1;
+            }
+
+            _taviLevel = _progress().level;
         }
 
         // ---- one body
 
         private void Move(CrewRunner runner, in DangerView danger, float dt)
         {
-            if (runner.Return.Active || runner.Tumble.Active)
+            if (runner.Return.Active || runner.Tumble.Active || runner.Drop.Active)
             {
                 // It does not think now, and the place it was going to is free again.
                 _plans.Forget(runner.Id);
@@ -277,7 +326,7 @@ namespace SpeedRunner.Domain
 
             if (runner.Tumble.Active)
             {
-                if (runner.Tumble.Drive(runner.Motion, dt))
+                if (runner.Tumble.Drive(runner.Motion, dt) || (runner.Tumble.GoesDown && Unseen(runner)) || (runner.Tumble.Lies && !Sees(runner, runner.Motion.State.Feet)))
                 {
                     Remove(runner);
                 }
@@ -285,13 +334,31 @@ namespace SpeedRunner.Domain
                 return;
             }
 
+            if (runner.Drop.Active)
+            {
+                DropAway(runner, dt);
+                return;
+            }
+
+            if (runner.StepOut.Active)
+            {
+                runner.StepOut.Drive(runner.Motion, dt);
+                return;
+            }
+
             RunnerState state = runner.Motion.State;
             if ((_step + runner.Id) % CrewBrain.StepsPerThought == 0)
             {
-                runner.Input = runner.Brain.Think(state, _tavi, _views, danger, _course);
+                runner.Brain.AnotherSlips = AnotherSlips(runner);
+                runner.Input = runner.Brain.Think(state, _tavi, _views, InZone(danger, Road.NumberOf(state.Area + 1)), _course);
                 if (runner.Brain.WantsRing && state.Mode == RunnerMode.Run)
                 {
                     runner.Motion.EnterRing();
+                }
+
+                if (runner.Brain.Waves && runner.EmoteLeft <= 0f)
+                {
+                    Show(runner, CrewEmote.Wave, true);
                 }
             }
 
@@ -299,19 +366,64 @@ namespace SpeedRunner.Domain
             float behind = Behind(runner);
             bool holds = _begun && runner.Place == CrewPlace.Road && !_views[runner.Id].Drawn && !runner.Fresh && state.Grounded
                 && behind < PositionOnlyBehind + HoldsWithin && behind > HoldsFrom && DrawnCount() >= MostDrawn && runner.Brain.CanStop(state);
-            RunnerInput input = holds ? default : runner.Input;
+
+            // On the hill it still has to get out of the way of the tyres while it waits.
+            bool hill = HillOf(state.Area)?.Holds(state.M) ?? false;
+            runner.Brain.StaysBack = holds && hill;
+            RunnerInput input = holds && !hill ? default : runner.Input;
             runner.Motion.Tick(input, dt);
             input.JumpPressed = false;
             runner.Input = input;
             state = runner.Motion.State;
-            if (state.Mode == RunnerMode.Fallen)
+            if (state.Mode == RunnerMode.Fallen && state.Area != AreaId.Zone1)
+            {
+                FallAway(runner, state);
+            }
+            else if (state.Mode == RunnerMode.Fallen)
             {
                 Fall(runner, state);
             }
-            else if (state.Area == AreaId.Zone2)
+            else if ((state.Area == AreaId.Zone2 || HillOf(state.Area) != null || HasPresses(state.Area) || HasBelts(state.Area) || HasSwings(state.Area)) && !IsLeftForGood(runner, state))
             {
                 Contact(runner, state);
             }
+        }
+
+        // The dangers with the pace of one zone. The view has a single pace, the one before Tavi. When he has changed the help option "Calm
+        // dangers" on the way, those behind him still run at the old one, and so does everybody who is there. A plaza belongs to the next zone.
+        private DangerView InZone(in DangerView danger, int zone)
+        {
+            DangerView view = danger;
+            for (int i = 0; i < _dangers.Count; i++)
+            {
+                view.Pace = _dangers[i].Zone == zone ? _dangers[i].Pace : view.Pace;
+            }
+
+            // Two zones have presses and two have belts, each with a time of its own.
+            PressClock presses = zone < _presses.Length ? _presses[zone] : null;
+            view.Presses = presses != null ? presses.Started : view.Presses;
+            view.PressTime = presses != null ? presses.Time : view.PressTime;
+            BeltClock belts = zone < _belts.Length ? _belts[zone] : null;
+            view.BeltTime = belts != null ? belts.Time : view.BeltTime;
+            for (int i = 0; i < _dangers.Count; i++)
+            {
+                if (_dangers[i].Zone == zone && _dangers[i] is WindClock wind)
+                {
+                    view.Wind = wind.Phase;
+                }
+            }
+
+            SwingClock swings = zone < _swings.Length ? _swings[zone] : null;
+            view.SwingTime = swings != null ? swings.Time : view.SwingTime;
+            return view;
+        }
+
+        // From zone 4 on Tavi cannot come back to the road before. Who is still there, unseen and with the card of the next zone, has no
+        // mistake to make on that road any more.
+        private bool IsLeftForGood(CrewRunner runner, in RunnerState state)
+        {
+            int zone = runner.Brain.Part.Zone;
+            return zone >= CrewFiles.FirstZone && ZoneOf(state.Area) < zone && !_views[runner.Id].Drawn;
         }
 
         private void Fall(CrewRunner runner, in RunnerState state)
@@ -330,13 +442,38 @@ namespace SpeedRunner.Domain
         {
             for (int i = 0; i < _dangers.Count; i++)
             {
-                if (_dangers[i].Hits(state))
+                HitCause by = _dangers[i].Cause;
+                if (by == HitCause.Caught || by == HitCause.Snowball || !_dangers[i].Hits(state))
                 {
-                    runner.KnockedOut = true;
-                    runner.Starter = false;
-                    runner.Tumble.Begin(state, _course.Data(AreaId.Zone2), _course, SpeedLadder.TopSpeed(runner.Level));
-                    return;
+                    continue;
                 }
+
+                Lose(runner);
+                if (by == HitCause.Swing)
+                {
+                    SweepOff(runner, state, _dangers[i].CauseOf(state));
+                }
+                else if (by == HitCause.Tyre)
+                {
+                    runner.Tumble.BeginOnHill(state, HillOf(state.Area).Data, _course, _dangers[i].Pace);
+                }
+                else if (by == HitCause.Press)
+                {
+                    runner.Tumble.BeginToWall(state, _course);
+                }
+                else if (by == HitCause.Roller)
+                {
+                    runner.Tumble.BeginBack(state, _course, BeltClock.ThrowsBack(_course.Data(state.Area).belts, state.M), _tavi.U);
+                }
+                else
+                {
+                    // A fence hides a landing behind it only from a camera that looks along the road. Else it goes into the snow at the side.
+                    float his = SpeedLadder.TopSpeed(_progress().level);
+                    bool fence = Math.Abs(MotorMath.DeltaAngle(0f, ViewYaw)) < AlongTheRoad;
+                    runner.Tumble.Begin(state, _course.Data(AreaId.Zone2), _course, SpeedLadder.TopSpeed(runner.Level), _tavi, his, fence);
+                }
+
+                return;
             }
         }
 
@@ -347,7 +484,8 @@ namespace SpeedRunner.Domain
             AreaId here = runner.Motion.State.Area;
             AreaData area = _course.Data(here);
             double gain = SparkTable.PerStep(SneakersOf(runner.Id), progress.trailWorn, progress.overdrive, area != null ? area.keyFactor : 1);
-            if (runner.AddStep(gain, Trains(runner) ? _roster.TargetLevel(runner.Id, progress.level, ZoneOf(here)) : SpeedLadder.MaxLevel) > 0)
+            int zone = Road.IsPlaza(here) && HasShutter(here + 1) ? Road.NumberOf(here + 1) : ZoneOf(here);
+            if (runner.AddStep(gain, Trains(runner) ? _roster.TargetLevel(runner.Id, progress.level, zone) : SpeedLadder.MaxLevel) > 0)
             {
                 Show(runner, CrewEmote.Spark, false);
             }
@@ -360,9 +498,10 @@ namespace SpeedRunner.Domain
             return runner.Own || ((runner.Place == CrewPlace.Hall || runner.Place == CrewPlace.Apron) && runner.Brain.Task != CrewTask.Race);
         }
 
+        // The zone whose floor counts for a level: a plaza belongs to the zone before it, the hall to the first one.
         private static int ZoneOf(AreaId area)
         {
-            return area >= AreaId.Zone3 ? 3 : area >= AreaId.Zone2 ? 2 : 1;
+            return Math.Max(1, Road.NumberOf(area));
         }
 
         // ---- putting somebody somewhere
@@ -372,6 +511,8 @@ namespace SpeedRunner.Domain
             runner.Motion.Place(at, yaw);
             runner.Place = place;
             runner.Fresh = true;
+            runner.LostFor = 0f;
+            runner.Rests = false;
             runner.Input = default;
             Log(runner, at, reason);
         }
@@ -394,8 +535,7 @@ namespace SpeedRunner.Domain
             _plans.Forget(runner.Id);
             runner.Emote = CrewEmote.None;
             runner.EmoteLeft = 0f;
-            runner.Return.Cancel();
-            runner.Tumble.Cancel();
+            runner.Stop();
         }
 
         private bool Unseen(CrewRunner runner)
@@ -416,10 +556,19 @@ namespace SpeedRunner.Domain
         {
             if (_tavi.Mode == RunnerMode.KnockedOut && _taviMode != RunnerMode.KnockedOut)
             {
-                EndRun(false);
+                if (TaviReturns)
+                {
+                    Sort();
+                    React(CrewEmote.Wince);
+                }
+                else
+                {
+                    EndRun(false);
+                }
             }
 
-            if (_tavi.Area == AreaId.Hall && _taviMode == RunnerMode.Scripted && _tavi.Mode != RunnerMode.Scripted)
+            bool arrived = _tavi.Area == AreaId.Hall && _taviMode == RunnerMode.Scripted && _tavi.Mode != RunnerMode.Scripted;
+            if (arrived || (_returned && !TaviReturns && _begun && !_ended))
             {
                 WelcomeBack();
             }
@@ -432,6 +581,15 @@ namespace SpeedRunner.Domain
             if (_tavi.Area == AreaId.Hall && _tavi.Mode == RunnerMode.Ring && _taviMode != RunnerMode.Ring)
             {
                 Join();
+            }
+        }
+
+        // What has just happened to Tavi, seen by the nearest one. Sort first.
+        private void React(int emote)
+        {
+            if (_distances[_nearest[0]] < CheerWithin)
+            {
+                Show(_runners[_nearest[0]], emote, true);
             }
         }
 
@@ -560,7 +718,8 @@ namespace SpeedRunner.Domain
                 ref CrewView view = ref _views[runner.Id];
                 view.State = runner.Motion.State;
                 view.Drawn = Shows(runner, view.Drawn);
-                bool runs = view.State.Area == AreaId.Zone1 || view.State.Area == AreaId.Zone2 || view.State.Area == AreaId.Zone3;
+                view.Sits = view.Drawn && runner.Brain.State == CrewState.Sit;
+                bool runs = Road.IsZone(view.State.Area);
                 view.Label = !view.Drawn ? LabelKind.None : runs && runner.Place == CrewPlace.Road ? LabelKind.Chip : LabelKind.Plate;
                 view.Rank = i < NearRunners ? RunnerRank.CrewNear : RunnerRank.CrewFar;
                 view.Emote = view.Drawn ? runner.Emote : CrewEmote.None;
@@ -586,7 +745,21 @@ namespace SpeedRunner.Domain
                 return true;
             }
 
-            return before ? !PositionOnly(runner) : !PositionOnly(runner) && Unseen(runner) && DrawnCount() < MostDrawn;
+            return !PositionOnly(runner) && (before || (Unseen(runner) && DrawnCount() < MostDrawn && !MayShowSoon(runner)));
+        }
+
+        // Whether one who runs on unseen may come into the picture in a moment without a step of its own: a free return puts Tavi far back, and at the
+        // end of the fog the camera may stand a little nearer than the farthest one that is reckoned with. Right before the camera it is the other way
+        // round: in full run the camera falls back a little farther, and then it sees who is said to be too near to it.
+        // That is asked from the plaza before the bolsters on: the runs of the zones before are proved as they are.
+        private bool MayShowSoon(CrewRunner runner)
+        {
+            float ahead = -Behind(runner);
+            double yaw = ViewYaw * Math.PI / 180.0;
+            V3 feet = runner.Motion.State.Feet;
+            bool close = (HasSwings(_zoneArea) || BeginsWithSwings(NextZone(_zone)))
+                && CrewSight.CouldSee(_tavi, ViewYaw, feet.X + (CameraFallsBack * (float)Math.Sin(yaw)), feet.Z + (CameraFallsBack * (float)Math.Cos(yaw)));
+            return close || (TaviReturns && _liesFor > KnockOutTimeline.Panel) || (ahead > CrewSight.FarLimit - FogEdge && ahead < CrewSight.FarLimit);
         }
 
         // Seven at most on the road. The farthest one that nobody can see runs on as a position.

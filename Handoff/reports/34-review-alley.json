@@ -1,0 +1,85 @@
+{
+ "summary": "Independent read-only review of SR-41, first part (wind, falls, camera, scene, shaders, data and tests of zone 4) by a reviewer that did not write it. Verdict: not ready yet, no fault that stops play. Eleven findings, all answered below. The reviewer ran no compile, no test and no Unity; it read and calculated. The crew code of zone 4 is reviewed separately.",
+ "files": [
+  "Assets/Game/Data/Areas/zone4.json",
+  "Assets/Game/Data/Areas/plaza.json",
+  "Assets/Game/Scripts/Contracts/Contracts.cs",
+  "Assets/Game/Scripts/Domain/WindClock.cs",
+  "Assets/Game/Scripts/Domain/DangerClock.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Domain/KnockOutTimeline.cs",
+  "Assets/Game/Scripts/Domain/CameraRules.cs",
+  "Assets/Game/Scripts/Gameplay",
+  "Assets/Game/Scripts/Editor",
+  "Assets/Game/Shaders",
+  "Assets/Game/Tests"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "Four rule test files (LongRoadTests, CourseTests, RulesTests, HillTests) still expect the gate of plaza 3 to be shut, so about 15 cases must fail.",
+   "answer": "Known before the review. Repaired together with the crew work: tests about the old end of the road use a course that is shut there, tests about the shut gate ask for the last zone."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "The hand-over has no test results, no automatic runs at levels 12 and 5 and no comparison with picture 28.",
+   "answer": "True at the time of the review: the full suites run after the last change. The comparison with picture 28 was made twice (sky, shadow on the slope, arrows, warm snow and clouds were corrected after it)."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "Changing 'Calm dangers' on Tumble Hill and running through gate 4 restarted the tyres behind Tavi, which then stood still for the rest of the run.",
+   "answer": "Repaired: a danger knows its zone (DangerClock.Zone) and only dangers ahead take the new pace. New test HelpOptionTests.CalmDangersSwitchedOnOnTheHillLeaveItsTyresAlone."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "The second mast of a fan on the sunny side threw its shadow on the last arrow row of six columns.",
+   "answer": "Repaired: the fans stand at 2.4 and 5 m of a column instead of 2.5 and 7.5 m."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Fans, masts, lamps and huts have no collider for the camera.",
+   "answer": "Kept on purpose and written down in DevTools/world-wiring.md section 6: they stand alone and far apart, and a camera turned to the side would jump forward at each of them. The camera behind Tavi never comes near them."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "'Clear dangers' strengthened only the ribbons.",
+   "answer": "Repaired for the lamps: brighter face, wider ring. The striped bars stay as they are, written in WA_HANDOFF 3.16."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "A check in WorldMemoryTests could not fail, and there were no tests for a pause in a gust, the calm pace of the lamps, a finger drag in a gust, a fall at top speed or out of a jump, and a fall in zone 4 with the Safety bar.",
+   "answer": "Repaired: the memory test waits for a real gust and for the next one. New tests AlleyWorldTests.HeFallsAtTopSpeedToo, APauseHoldsTheGust, CalmDangersSlowTheLampsWithTheWind, CameraTests.AFingerTurnsItInAGustToo; the Safety bar is tested with the rules. The look of sky, slope and clouds is judged by eye beside picture 28, not by a test."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "CameraRules let the camera sink after a runner who falls behind zone 1, while SpeedCamera keeps it up there: dead code with a wrong comment.",
+   "answer": "Repaired: both keep it above the deck. New test CameraTests.StaysAboveADeckOverTheClouds."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "An invisible wall stands in the doorway of each hut.",
+   "answer": "Kept and written in WA_HANDOFF 3.16: the door is a way out for co-players only. To be looked at again with the finished hut."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "WindData.railed is read by nobody and could disagree with the open parts.",
+   "answer": "New test AreaFileTests.TheRailedColumnsAreTheClosedOnes holds both together."
+  },
+  {
+   "id": 11,
+   "severity": "minor",
+   "what": "Six old meshes that no scene needs; two outdated lines in world-wiring.md; the new rule for led runners also counts for Tavi's legs at the top of a hop; a fast runner blown off column 3 or 9 may pass through the picture of a hut.",
+   "answer": "Lines corrected. The meshes are deleted after the order, because a removed file stops it. Tavi shows a jump pose there, so nobody sees his legs. The hut: accepted, it lasts two pictures below the edge of the deck."
+  }
+ ]
+}

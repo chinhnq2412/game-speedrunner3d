@@ -168,6 +168,15 @@ namespace SpeedRunner.Tests.Domain
         [TestCase(3, 3, 2)]
         [TestCase(7, 3, 1)]
         [TestCase(8, 3, 0)]
+        [TestCase(4, 4, 2)]
+        [TestCase(5, 4, 1)]
+        [TestCase(12, 4, 0)]
+        [TestCase(15, 5, 1)]
+        [TestCase(21, 6, 1)]
+        [TestCase(25, 7, 2)]
+        [TestCase(36, 8, 0)]
+        [TestCase(40, 9, 1)]
+        [TestCase(44, 9, 0)]
         public void Hint(int level, int zone, int hint)
         {
             Assert.That(SpeedLadder.Hint(level, zone), Is.EqualTo(hint));

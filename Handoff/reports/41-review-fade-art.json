@@ -1,0 +1,161 @@
+{
+ "summary": "Independent read-only review of SR-44, first part (floor, shader, view, scene, sounds and tests of zone 7) by a reviewer that did not make them. It read the draft before anything had run in Unity. Verdict: changes required before the Unity run, no blocker, seven major findings and sixteen minor ones. All are answered below. The reviewer could not judge the real pictures, the sounds and measured budgets: those are left to the PlayMode tests, the stills and the play test. Rules and co-players have a review of their own.",
+ "files": [
+  "Assets/Game/Scripts/Domain/FadeClock.cs",
+  "Assets/Game/Scripts/Floor/KeyTray.cs",
+  "Assets/Game/Scripts/Floor/FadeStrip.cs",
+  "Assets/Game/Scripts/Floor/KeyFloor.cs",
+  "Assets/Game/Scripts/Floor/MeshUpload.cs",
+  "Assets/Game/Scripts/Keys/KeyStatePacker.cs",
+  "Assets/Game/Scripts/Keys/KeyLod.cs",
+  "Assets/Game/Scripts/Gameplay/FadeView.cs",
+  "Assets/Game/Scripts/Editor/WorldBuilder.cs",
+  "Assets/Game/Scripts/Editor/WorldColliders.cs",
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/Editor/ZoneStills.cs",
+  "Assets/Game/Shaders/SRKeyCap.shader",
+  "Assets/Game/Tests/Floor/WholeRoadTests.cs",
+  "Assets/Game/Tests/PlayMode/FadeWorldTests.cs",
+  "ArtSource/blender/sr_backdrop_layout.py"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "All side walls of the light tray under a key are inside out: no glow on three sides, and no coral wall round the holes.",
+   "answer": "Fixed, with a test of the winding (NothingLooksDown fails on the state before)."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "The test NothingLooksDown goes red for the new undersides, which look down on purpose.",
+   "answer": "Fixed. For the parts under a key it compares each face with its own normal; the old rule holds for everything else."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "The coral and white lip round a hole exists on its long side only, and a false one lies at both ends of the bridge.",
+   "answer": "Fixed. The rows before and after a hole carry it over the width of the hole, 15 cm out over the edge at -0.05 m, because the snow of the seam would hide it lower down. The false ones are gone."
+  },
+  {
+   "id": 4,
+   "severity": "major",
+   "what": "Nine of the fifteen rows of the demonstration strip beside plaza 6 lie in its snow.",
+   "answer": "Fixed by another place: the strip hangs beside the start of the bridge, zone 7 m 12 to 42, u -12.5, and climbs with the road. Named as a deviation from the design."
+  },
+  {
+   "id": 5,
+   "severity": "major",
+   "what": "Keys fall 10 to 16 m behind Tavi, where they have the middle detail without underside and far wall, and they tip by up to 220 degrees.",
+   "answer": "Fixed. The middle detail has both, four triangles a key more."
+  },
+  {
+   "id": 6,
+   "severity": "major",
+   "what": "The strip pairs the widths of its caps wrongly: a jumping edge, and light line and lamp missing at three rows.",
+   "answer": "Fixed. All caps of the strip have one width."
+  },
+  {
+   "id": 7,
+   "severity": "major",
+   "what": "The test HeHearsTheRoadGo would fail: Tavi stands, is down after 0.97 s, and the first crackle comes at 1.0 s.",
+   "answer": "Fixed. The automatic player runs, and three to seven crackles are heard in four seconds."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "Keys come back all coral and turn plain within one picture.",
+   "answer": "Fixed. The state of a key says whether it falls or rises; a rising one has no coral."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "Keys tremble on in a pause.",
+   "answer": "Fixed. The floor counts its own time."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "'Less motion' takes the coral rim from the strip as well.",
+   "answer": "Fixed. The rim stays, the shaking goes."
+  },
+  {
+   "id": 11,
+   "severity": "minor",
+   "what": "'Calm dangers' does not slow the strip.",
+   "answer": "Fixed."
+  },
+  {
+   "id": 12,
+   "severity": "minor",
+   "what": "The rules let rows carry Tavi at once, but the picture needs 0.6 s to bring them back, and a step back in that time makes all keys jump.",
+   "answer": "Fixed. FadeClock.BackIn tells the time left; the rows begin to rise 0.6 s before the rule has them back, and go down again smoothly when he steps back before that."
+  },
+  {
+   "id": 13,
+   "severity": "minor",
+   "what": "The snow of a seam reads the fall of its key as 'cleared by a step'.",
+   "answer": "Fixed in the shader."
+  },
+  {
+   "id": 14,
+   "severity": "minor",
+   "what": "A tick and a vibration come with the first step on each section, though nothing has come nearer.",
+   "answer": "Fixed."
+  },
+  {
+   "id": 15,
+   "severity": "minor",
+   "what": "The crackle stops as Tavi leaves a section, though the section goes on falling.",
+   "answer": "Fixed. It follows the last section that was awake, on the island and on plaza 7 too."
+  },
+  {
+   "id": 16,
+   "severity": "minor",
+   "what": "The side of the caption is taken from the middle line of a straight road; this one winds.",
+   "answer": "Fixed. The same mistake was found in three tests, which put Tavi beside the deck; they use the middle of the road now."
+  },
+  {
+   "id": 17,
+   "severity": "minor",
+   "what": "The bounds of the meshes do not cover the fall, so keys could vanish at the edge of the picture.",
+   "answer": "Fixed for the bridge and the strip."
+  },
+  {
+   "id": 18,
+   "severity": "minor",
+   "what": "Keys vanish 7 m below the road in open air; the clouds lie 19 m or more below.",
+   "answer": "Fixed. A key shrinks to nothing in the last 0.3 s of its fall. Named as a deviation."
+  },
+  {
+   "id": 19,
+   "severity": "minor",
+   "what": "Loading the strip a second time leaves its texture empty.",
+   "answer": "Fixed."
+  },
+  {
+   "id": 20,
+   "severity": "minor",
+   "what": "The strip pops in and out of the picture.",
+   "answer": "Fixed. It is on from 150 m before it to 90 m behind it."
+  },
+  {
+   "id": 21,
+   "severity": "minor",
+   "what": "Some tests do not prove what their names say, and the trays and the caption have none.",
+   "answer": "Fixed. New FadeRoadTests for lip, lamps and winding; FadeWorldTests read the state of every row; the caption is in HelpOptionTests."
+  },
+  {
+   "id": 22,
+   "severity": "minor",
+   "what": "The still of the strip shows a chance moment.",
+   "answer": "Fixed. Its clock is set, and there is a still of its own, zone7-strip."
+  },
+  {
+   "id": 23,
+   "severity": "minor",
+   "what": "A comment stands over the wrong method.",
+   "answer": "Fixed."
+  }
+ ]
+}

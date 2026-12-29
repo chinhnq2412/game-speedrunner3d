@@ -14,7 +14,7 @@ namespace SpeedRunner.Floor
     public sealed class SnowKick : MonoBehaviour, ISnowKick
     {
         // The snow meshes are never culled; they are switched off while they are empty.
-        private static readonly Bounds Everywhere = new Bounds(Vector3.zero, Vector3.one * 4000f);
+        private static readonly Bounds Everywhere = new Bounds(Vector3.zero, Vector3.one * 6000f);
 
         [Tooltip("Materials and data, written by the material builder.")]
         [SerializeField] private FloorArt _art;
@@ -86,18 +86,20 @@ namespace SpeedRunner.Floor
             float turn = yaw * Mathf.Deg2Rad;
             var velocity = new Vector3(Mathf.Sin(turn) * speed, 0f, Mathf.Cos(turn) * speed);
             SnowRim? rim = null;
+            bool travels = false;
             if (_floor != null && _floor.Map != null && _floor.Map.Space.TryFind(foot.Z, out AreaId area))
             {
                 int key = _floor.FindKey(area, foot.X, foot.Z);
                 if (_floor.TryGetRim(key, out SnowRim found))
                 {
                     rim = found;
+                    travels = _floor.Travels(key);
                     _floor.Track(key, rank);
                 }
             }
 
             _source.Step(at, velocity, RankOf(rank), rim);
-            if (rim.HasValue && !_lessMotion && rank != RunnerRank.CrewFar && _source.DistanceToMark(at) > 0f)
+            if (rim.HasValue && !travels && !_lessMotion && rank != RunnerRank.CrewFar && _source.DistanceToMark(at) > 0f)
             {
                 SnowTiersData values = _tuning.Values;
                 _crowns.Add(rim.Value, velocity, Mathf.InverseLerp(values.speedLow, values.speedHigh, speed), _tuning.Active.wall, rank == RunnerRank.Tavi);
@@ -111,7 +113,7 @@ namespace SpeedRunner.Floor
             _source.Burst(kind, new Vector3(at.X, at.Y, at.Z), new Vector3(velocity.X, velocity.Y, velocity.Z), RankOf(rank));
         }
 
-        /// <summary>One puff of a tyre or a Spin Ring. Repeat it every <see cref="Every"/> seconds while the thing moves.</summary>
+        /// <summary>One puff of a tyre, a Spin Ring or a flying snowball. Repeat it every <see cref="Every"/> seconds while the thing moves.</summary>
         /// <param name="kind">What throws the snow.</param>
         /// <param name="at">World point on the ground.</param>
         /// <param name="velocity">Its velocity.</param>
@@ -119,6 +121,14 @@ namespace SpeedRunner.Floor
         {
             Prepare();
             _source.Spray(kind, new Vector3(at.X, at.Y, at.Z), new Vector3(velocity.X, velocity.Y, velocity.Z));
+        }
+
+        /// <summary>A snowball bursts on the road.</summary>
+        /// <param name="at">World point on the ground.</param>
+        public void Shatter(V3 at)
+        {
+            Prepare();
+            _source.Shatter(new Vector3(at.X, at.Y, at.Z));
         }
 
         /// <summary>Time between two puffs of a spray.</summary>

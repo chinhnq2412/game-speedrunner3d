@@ -7,12 +7,19 @@ namespace SpeedRunner.EditorTools
 {
     /// <summary>
     /// Import rules of the pictures below Assets/Game/Art (UNITY_PLAN.md section 7). The letter atlas holds distances, not
-    /// colours: linear, one uncompressed channel, mips and anisotropic filtering, or letters break up at a flat angle.
+    /// colours: linear, one uncompressed channel, mips and anisotropic filtering, or letters break up at a flat angle. The pictures of the
+    /// interface keep their full size; only those with an opacity are drawn smaller than they are and need mips.
     /// </summary>
     public sealed class TextureRules : AssetPostprocessor
     {
         /// <summary>Largest side of a picture in the world.</summary>
         public const int MostPixels = 512;
+
+        /// <summary>Largest side of a picture of the interface.</summary>
+        public const int MostInterfacePixels = 4096;
+
+        /// <summary>Folder of the pictures of the interface.</summary>
+        public const string InterfaceFolder = ArtFiles.ArtFolder + "/Interface";
 
         /// <summary>Anisotropic filtering of the letter atlas. The floor is seen at 15 to 30 degrees.</summary>
         public const int LetterAnisotropy = 8;
@@ -25,7 +32,15 @@ namespace SpeedRunner.EditorTools
         /// <returns>Version number.</returns>
         public override uint GetVersion()
         {
-            return 1;
+            return 2;
+        }
+
+        /// <summary>Whether a picture belongs to the interface and not to the world.</summary>
+        /// <param name="assetPath">Path from "Assets".</param>
+        /// <returns>True below the folder of the interface.</returns>
+        public static bool IsInterface(string assetPath)
+        {
+            return assetPath != null && assetPath.StartsWith(InterfaceFolder + "/", StringComparison.Ordinal);
         }
 
         /// <summary>Whether a picture is an atlas of distances.</summary>
@@ -41,23 +56,26 @@ namespace SpeedRunner.EditorTools
         public static void Apply(TextureImporter importer)
         {
             bool distances = IsDistanceField(importer.assetPath);
+            bool interfaces = IsInterface(importer.assetPath);
+            bool cutOut = interfaces && importer.assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+            int most = interfaces ? MostInterfacePixels : MostPixels;
             importer.textureType = TextureImporterType.Default;
             importer.textureShape = TextureImporterShape.Texture2D;
             importer.sRGBTexture = !distances;
             importer.alphaSource = distances ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
-            importer.alphaIsTransparency = false;
+            importer.alphaIsTransparency = cutOut;
             importer.isReadable = false;
-            importer.mipmapEnabled = true;
+            importer.mipmapEnabled = !interfaces || cutOut;
             importer.streamingMipmaps = false;
             importer.mipmapFilter = TextureImporterMipFilter.BoxFilter;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.filterMode = FilterMode.Trilinear;
             importer.anisoLevel = distances ? LetterAnisotropy : 1;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = MostPixels;
+            importer.maxTextureSize = most;
 
             TextureImporterPlatformSettings usual = importer.GetDefaultPlatformTextureSettings();
-            usual.maxTextureSize = MostPixels;
+            usual.maxTextureSize = most;
             usual.format = distances ? TextureImporterFormat.R8 : TextureImporterFormat.Automatic;
             usual.textureCompression = distances ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
             importer.SetPlatformTextureSettings(usual);
@@ -65,8 +83,8 @@ namespace SpeedRunner.EditorTools
             {
                 TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(phone);
                 settings.overridden = true;
-                settings.maxTextureSize = MostPixels;
-                settings.format = distances ? TextureImporterFormat.R8 : TextureImporterFormat.ASTC_6x6;
+                settings.maxTextureSize = most;
+                settings.format = distances ? TextureImporterFormat.R8 : cutOut ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
                 settings.textureCompression = distances ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
                 importer.SetPlatformTextureSettings(settings);
             }

@@ -24,9 +24,23 @@ namespace SpeedRunner.Floor
         private const int NoKey = -1;
 
         private static readonly string[] LevelNames = { " close", " near", " middle" };
-        private static readonly int StateId = Shader.PropertyToID("_SRKeyState");
+        /// <summary>Keyword of SRKeyCap.shader for keys that leave their places.</summary>
+        public const string Moves = "_MOVES";
+
+        /// <summary>The texture with the state of the keys in SRKeyCap.shader.</summary>
+        internal static readonly int StateId = Shader.PropertyToID("_SRKeyState");
         private static readonly int RunnerId = Shader.PropertyToID("_SRRunner");
         private static readonly int LetterId = Shader.PropertyToID("_SRLetter");
+        private static readonly int SecondsId = Shader.PropertyToID("_SRSeconds");
+        private static readonly int ClearId = Shader.PropertyToID("_SRClear");
+        private static readonly int BeltsId = Shader.PropertyToID("_SRBelts");
+        private static readonly int OnBeltsId = Shader.PropertyToID("_OnBelts");
+
+        // Four for each block, up to four blocks: its slots, the rests and the ways of its belts, its ends, and its height. SRKeyCap.shader reads them.
+        private const int VectorsOfBlock = 4, BeltVectors = 4 * VectorsOfBlock;
+
+        // After so many metres the snow noise of the shader repeats, on the caps and in the seams.
+        private const double NoiseRepeats = 25.0;
 
         [Tooltip("Materials and data, written by the material builder.")]
         [SerializeField] private FloorArt _art;
@@ -40,14 +54,20 @@ namespace SpeedRunner.Floor
         private readonly KeyVisual[] _visual = new KeyVisual[KeyMap.KeySpace];
         private readonly float[] _strength = new float[KeyMap.KeySpace];
         private readonly bool[] _threat = new bool[KeyMap.KeySpace];
+        private readonly float[] _shake = new float[KeyMap.KeySpace];
+        private readonly float[] _drop = new float[KeyMap.KeySpace];
         private readonly float[] _dwell = new float[AreaSpace.AreaCount];
         private readonly float[] _dwellGoal = new float[AreaSpace.AreaCount];
         private readonly List<int> _threats = new List<int>();
         private readonly List<int> _found = new List<int>();
         private readonly List<float> _distances = new List<float>();
+        private readonly Vector4[] _belts = new Vector4[BeltVectors];
+        private readonly bool[] _helps = new bool[KeyMap.GroupCount * BeltVectors * 2];
         private KeyPressSim _sim;
         private KeyMap _map;
         private float _trackClock;
+        private float _seconds;
+        private bool _clearDangers;
 
         /// <summary>Materials and data. Set it before <see cref="Load"/> when the component is made by code.</summary>
         public FloorArt Art
@@ -65,6 +85,20 @@ namespace SpeedRunner.Floor
 
         /// <summary>Setting "Less motion": a stomp sends no wave through the keys. Steps still press and light their key.</summary>
         public bool LessMotion { get; set; }
+
+        /// <summary>
+        /// Setting "Clear dangers": broader lines and stronger patterns of the ring, the bands and the coral keys. One value for all shaders, so
+        /// it costs no draw call; without the setting every mark looks as before.
+        /// </summary>
+        public bool ClearDangers
+        {
+            get => _clearDangers;
+            set
+            {
+                _clearDangers = value;
+                Shader.SetGlobalFloat(ClearId, value ? 1f : 0f);
+            }
+        }
 
         /// <summary>The numbered keys, or null before <see cref="Load"/>.</summary>
         public KeyMap Map => _map;
@@ -213,6 +247,60 @@ namespace SpeedRunner.Floor
         }
 
         /// <inheritdoc/>
+        public void Carry(AreaId area, int block, int lane, double metres, bool helps, float behind)
+        {
+            KeyBelts belts = _map?.BeltsOf(area);
+            if (belts == null)
+            {
+                return;
+            }
+
+            // Only when a belt has gone on by a whole row, or helps from now on, its keys are written again.
+            int belt = (KeyMap.GroupOf(area) * BeltVectors * 2) + (block * belts.Lanes) + lane - 1;
+            bool other = belts.Move(block, lane, metres) | (_helps[belt] != helps);
+            _helps[belt] = helps;
+            int first = KeyMap.SlotOf(_map.KeyOf(area, belts.FirstOf(block, out int rows)));
+            int at = block * VectorsOfBlock;
+            float way = (float)(metres - (Math.Floor(metres / NoiseRepeats) * NoiseRepeats)) - behind;
+            V3 span = belts.SpanOf(block);
+
+            // Each end for itself: on the ramp of zone 9 the road is longer than its way along the world.
+            _map.Space.ToWorld(area, span.X, 0f, out _, out float height, out float begin);
+            _map.Space.ToWorld(area, span.Y, 0f, out _, out _, out float slot);
+            _map.Space.ToWorld(area, span.Z, 0f, out _, out float top, out float end);
+            _belts[at].x = first;
+            _belts[at].y = first + (rows * belts.Lanes * 2);
+            _belts[at + 1][lane - 1] = belts.RestOf(block, lane) - behind;
+            _belts[at + (lane < 3 ? 0 : 1)][lane < 3 ? lane + 1 : 3] = way;
+            _belts[at + 2] = new Vector4(begin, slot, end, 0f);
+            _belts[at + 3] = new Vector4(height, (top - height) / (end - begin), 0f, 0f);
+            if (!other)
+            {
+                return;
+            }
+
+            _found.Clear();
+            belts.Collect(block, lane, _found);
+            foreach (int index in _found)
+            {
+                Show(_map.KeyOf(area, index));
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Drop(int key, float shake, float drop)
+        {
+            if (_map == null || !_map.TryResolve(key, out _, out _) || (_shake[key] == shake && _drop[key] == drop))
+            {
+                return;
+            }
+
+            _shake[key] = Mathf.Clamp01(shake);
+            _drop[key] = Mathf.Clamp01(drop);
+            Show(key);
+        }
+
+        /// <inheritdoc/>
         public void Tick(float dt)
         {
             if (_map == null)
@@ -220,6 +308,7 @@ namespace SpeedRunner.Floor
                 return;
             }
 
+            _seconds = Mathf.Repeat(_seconds + dt, 2f * Mathf.PI);
             _sim.Tick(dt);
             for (int i = 0; i < _sim.EndedCount; i++)
             {
@@ -253,7 +342,9 @@ namespace SpeedRunner.Floor
         {
             Runner = new Vector3(runner.X, runner.Y, runner.Z);
             Shader.SetGlobalVector(RunnerId, Runner);
-            Shader.SetGlobalVector(LetterId, new Vector4(KeyLod.LetterStrength(runnerSpeed), KeyLod.LettersFadeFrom, KeyLod.LettersFadeTo, 0f));
+            Shader.SetGlobalVector(LetterId, new Vector4(KeyLod.LetterStrength(runnerSpeed), KeyLod.LettersFadeFrom, KeyLod.LettersFadeTo, LessMotion ? 1f : 0f));
+            Shader.SetGlobalFloat(SecondsId, _seconds);
+            Shader.SetGlobalVectorArray(BeltsId, _belts);
             int firstFar = _pieces.Count;
             ShownTriangles = 0;
             for (int i = 0; i < _pieces.Count; i++)
@@ -285,17 +376,27 @@ namespace SpeedRunner.Floor
 
             KeyData keys = _map.KeysOf(area);
             AreaSpace space = _map.Space;
-            space.ToWorld(area, keys.m[index], keys.u[index], out float x, out float y, out float z);
+            float rest = 0f;
+            index = _map.BeltsOf(area)?.PlaceOf(index, out rest) ?? index;
+            space.ToWorld(area, keys.m[index] + rest, keys.u[index], out float x, out float y, out float z);
             Quaternion turn = Quaternion.Euler(-space.Slope(area, keys.m[index]), OutwardYaw(space.Data(area), keys, index), 0f);
             rim.Centre = transform.TransformPoint(new Vector3(x, y, z));
             rim.Right = transform.rotation * turn * new Vector3(keys.halfU[index], 0f, 0f);
-            rim.Forward = transform.rotation * turn * new Vector3(0f, 0f, keys.halfM[index]);
+            rim.Forward = transform.rotation * turn * new Vector3(0f, 0f, keys.halfM[index] * space.Stretch(area, keys.m[index]));
             rim.Round = keys.kind[index] == KeyKind.Bank;
             return true;
         }
 
+        /// <summary>Tells whether a key travels on a belt. What stands in the world around it would stay behind.</summary>
+        /// <param name="key">Key number.</param>
+        /// <returns>False for every key with a place of its own.</returns>
+        public bool Travels(int key)
+        {
+            return _map != null && _map.TryResolve(key, out AreaId area, out int index) && _map.BeltsOf(area) != null && _map.BeltsOf(area).TryBelt(index, out _, out _, out _);
+        }
+
         /// <summary>The texture that tells the shader how the keys of a group stand. For tests and the lab scene.</summary>
-        /// <param name="group">0 hall, 1 to 3 the zones with their plazas.</param>
+        /// <param name="group">0 hall, 1 to 9 the zones with what lies behind them.</param>
         /// <returns>The texture, or null when the group is not built.</returns>
         public Texture2D StateTexture(int group)
         {
@@ -316,10 +417,14 @@ namespace SpeedRunner.Floor
             _tracks.Clear();
             Array.Clear(_groups, 0, _groups.Length);
             Array.Clear(_visual, 0, _visual.Length);
+            Array.Clear(_shake, 0, _shake.Length);
+            Array.Clear(_drop, 0, _drop.Length);
             Array.Clear(_strength, 0, _strength.Length);
             Array.Clear(_threat, 0, _threat.Length);
             Array.Clear(_dwell, 0, _dwell.Length);
             Array.Clear(_dwellGoal, 0, _dwellGoal.Length);
+            Array.Clear(_helps, 0, _helps.Length);
+            Array.Clear(_belts, 0, _belts.Length);
             _map = null;
         }
 
@@ -354,6 +459,7 @@ namespace SpeedRunner.Floor
 
         private void OnDestroy()
         {
+            ClearDangers = false;
             Unload();
         }
 
@@ -370,6 +476,16 @@ namespace SpeedRunner.Floor
                     _made.Add(_groups[g].Material);
                     _made.Add(_groups[g].Texture);
                 }
+
+                if (_map.BeltsOf((AreaId)i) != null || (_map.Space.Has((AreaId)i) && _map.Space.Data((AreaId)i).fade != null))
+                {
+                    _groups[g].Material.EnableKeyword(Moves);
+                }
+
+                if (_map.BeltsOf((AreaId)i) != null)
+                {
+                    _groups[g].Material.SetFloat(OnBeltsId, 1f);
+                }
             }
         }
 
@@ -380,20 +496,25 @@ namespace SpeedRunner.Floor
                 AreaSpace space = _map.Space;
                 var place = new Vector3(0f, 0f, 0f);
                 float slope = 0f;
+                float stretch = 1f;
                 if (chunk.Area != AreaId.Hall)
                 {
                     space.ToWorld(chunk.Area, chunk.FromM, 0f, out float x, out float y, out float z);
                     place = new Vector3(x, y, z);
                     slope = space.Slope(chunk.Area, chunk.FromM + 0.01f);
+                    stretch = space.Stretch(chunk.Area, chunk.FromM + 0.01f);
                 }
 
                 var piece = new Piece(chunk);
+                float travels = _map.BeltsOf(chunk.Area) != null ? KeyBelts.Pitch * 0.5f : 0f;
+                float falls = chunk.Keys.Exists(k => AreaParts.Fades(space.Data(chunk.Area), _map.KeysOf(chunk.Area).m[k])) ? MeshUpload.Fall : 0f;
                 for (int level = 0; level < KeyLod.MeshLevels; level++)
                 {
                     MeshLists<KeyVertex> lists = plan.Build(chunk, level);
                     string label = "Keys " + chunk.Area + " " + (chunk.Area == AreaId.Hall ? chunk.FromZ : chunk.FromM).ToString("0") + LevelNames[level];
-                    MeshRenderer shown = Child(label, MeshUpload.Keys(label, lists, true), _groups[KeyMap.GroupOf(chunk.Area)].Material);
+                    MeshRenderer shown = Child(label, MeshUpload.Keys(label, lists, true, travels, falls), _groups[KeyMap.GroupOf(chunk.Area)].Material);
                     shown.transform.SetLocalPositionAndRotation(place, Quaternion.Euler(-slope, 0f, 0f));
+                    shown.transform.localScale = new Vector3(1f, 1f, stretch);
                     piece.Put(level, shown, lists.TriangleCount);
                 }
 
@@ -409,7 +530,7 @@ namespace SpeedRunner.Floor
 
                 var starts = new List<int>();
                 MeshLists<KeyVertex> strip = plan.BuildStrip(g, starts);
-                Mesh mesh = MeshUpload.Keys("Keys strip " + g, strip, false);
+                Mesh mesh = MeshUpload.Keys("Keys strip " + g, strip, false, 0f, 0f);
                 _groups[g].SetStrip(mesh, Child("Keys strip " + g, mesh, _groups[g].Material), starts, strip.Triangles.Count);
             }
         }
@@ -419,10 +540,17 @@ namespace SpeedRunner.Floor
             var decks = new DeckMeshBuilder(_map, palette);
             for (int i = 0; i < AreaSpace.AreaCount; i++)
             {
-                if (_map.Space.Has((AreaId)i))
+                var area = (AreaId)i;
+                int pieces = _map.Space.Has(area) ? decks.PiecesOf(area) : 0;
+                for (int piece = 0; piece < pieces; piece++)
                 {
-                    string label = "Deck " + (AreaId)i;
-                    Child(label, MeshUpload.Surface(label, decks.Build((AreaId)i)), _art.Snow);
+                    // Where the road falls away the keys carry what is below them, and there is no deck.
+                    MeshLists<SurfaceVertex> deck = decks.Build(area, piece);
+                    if (deck.Triangles.Count > 0)
+                    {
+                        string label = "Deck " + area + (pieces > 1 ? " " + (piece + 1) : string.Empty);
+                        Child(label, MeshUpload.Surface(label, deck), _art.Snow);
+                    }
                 }
             }
 
@@ -432,11 +560,10 @@ namespace SpeedRunner.Floor
             }
 
             var ground = new GroundMeshBuilder(_map.Space, palette);
-            List<float> borders = ground.Borders();
-            for (int i = 0; i < borders.Count - 1; i++)
+            foreach (Vector2 piece in ground.Pieces())
             {
-                string label = "Snow " + borders[i].ToString("0");
-                Child(label, MeshUpload.Surface(label, ground.Build(borders[i], borders[i + 1])), _art.Snow);
+                string label = "Snow " + piece.x.ToString("0");
+                Child(label, MeshUpload.Surface(label, ground.Build(piece.x, piece.y)), _art.Snow);
             }
         }
 
@@ -479,7 +606,19 @@ namespace SpeedRunner.Floor
                 depth = Mathf.Max(depth, extra * BankDepth);
             }
 
-            _groups[KeyMap.GroupOf(key)].Write(key, KeyStatePacker.Compose(look, visual, strength, depth, _sim.Glow(key), extra));
+            // What a key on a belt shows is written into the place where it lies now.
+            KeyBelts belts = _map.BeltsOf(area);
+            int place = key;
+            if (belts != null && belts.TryBelt(index, out int block, out int lane, out int row))
+            {
+                look = KeyLook.OnBelt(look, row, _helps[(KeyMap.GroupOf(area) * BeltVectors * 2) + (block * belts.Lanes) + lane - 1]);
+                place = _map.KeyOf(area, belts.PlaceOf(index, out _));
+            }
+
+            KeyState state = KeyStatePacker.Compose(look, visual, strength, depth, _sim.Glow(key), extra);
+            state.Shake = _shake[key];
+            state.Drop = _drop[key];
+            _groups[KeyMap.GroupOf(key)].Write(place, state);
         }
 
         // The key follows the dwell down; when the runner leaves early it comes back up in 0.15 s.
@@ -501,7 +640,7 @@ namespace SpeedRunner.Floor
             }
         }
 
-        // Keys that share a material: the hall, or a zone with the plaza behind it.
+        // Keys that share a material: the hall, or a zone with what lies behind it.
         private sealed class Group
         {
             private readonly byte[] _texels = new byte[KeyStatePacker.Bytes];

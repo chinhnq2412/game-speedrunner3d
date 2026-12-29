@@ -424,6 +424,7 @@ def tavi():
                 rows.append(row)
             m.loops(rows, "pink", caps=(None, "pink"))
     m = out["Shoes"] = S.Mesh()
+    m.data = (-1.0, 0.0)                                                         # welt, laces and chevrons keep their colour in every pair
     m.push(scale=K)
     shoes(m, 1.0, ("white", "aqua", "aqua", "amber", 0.45))
     return out

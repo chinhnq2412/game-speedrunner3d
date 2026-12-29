@@ -17,10 +17,14 @@ namespace SpeedRunner.Gameplay
         private static readonly int ZenithId = Shader.PropertyToID("_Zenith");
         private static readonly int HorizonId = Shader.PropertyToID("_Horizon");
         private static readonly int BelowId = Shader.PropertyToID("_Below");
+        private static readonly int ReachId = Shader.PropertyToID("_Reach");
+        private static readonly int MistId = Shader.PropertyToID("_BelowPower");
+        private static readonly int MoonId = Shader.PropertyToID("_Moon");
+        private static readonly int StarsId = Shader.PropertyToID("_Stars");
 
         [Tooltip("The only light of the scene.")]
         [SerializeField] private Light _sun;
-        [Tooltip("Material with the kit's gradient sky. The colours are written into a copy.")]
+        [Tooltip("Material with the gradient sky, shader SR/Sky. The colours are written into a copy.")]
         [SerializeField] private Material _sky;
 
         private Material _shownSky;
@@ -68,10 +72,13 @@ namespace SpeedRunner.Gameplay
             RenderSettings.fogColor = Hex.Parse(light.fog);
             RenderSettings.fogStartDistance = light.fogFrom;
             RenderSettings.fogEndDistance = light.fogTo;
-            ShowSky(Hex.Parse(area.light.sky), Hex.Parse(light.horizon), Hex.Parse(light.fog));
+            ShowSky(Hex.Parse(area.light.sky), Hex.Parse(light.horizon), Hex.Parse(light.fog), light.skyReach);
+            _shownSky.SetFloat(MistId, light.mist);
+            _shownSky.SetVector(MoonId, LightMood.MoonOf(light));
+            _shownSky.SetFloat(StarsId, light.stars);
         }
 
-        private void ShowSky(Color zenith, Color horizon, Color below)
+        private void ShowSky(Color zenith, Color horizon, Color below, float reach)
         {
             if (_shownSky == null)
             {
@@ -81,6 +88,7 @@ namespace SpeedRunner.Gameplay
             _shownSky.SetColor(ZenithId, zenith);
             _shownSky.SetColor(HorizonId, horizon);
             _shownSky.SetColor(BelowId, below);
+            _shownSky.SetFloat(ReachId, reach);
             RenderSettings.skybox = _shownSky;
         }
 

@@ -1,3 +1,4 @@
+using System;
 using SpeedRunner.Contracts;
 using SpeedRunner.Domain;
 
@@ -34,7 +35,10 @@ namespace SpeedRunner.Gameplay
         Cheer,
 
         /// <summary>One arm up.</summary>
-        Wave
+        Wave,
+
+        /// <summary>Sits in the snow and gets its breath back.</summary>
+        Sit
     }
 
     /// <summary>Picks the pose of a runner from its state. No engine, no memory: the same look gives the same pose.</summary>
@@ -49,6 +53,15 @@ namespace SpeedRunner.Gameplay
         // On a script the runner stands still while it is in the snow; faster than this it flies.
         private const float ScriptedStill = 0.5f;
 
+        /// <summary>Tells whether a script leads the runner over level ground, as out of a snow hut: his legs run although no key goes down.</summary>
+        /// <param name="state">The runner.</param>
+        /// <returns>True while he is led.</returns>
+        public static bool Led(in RunnerState state)
+        {
+            V3 way = state.Velocity;
+            return state.Mode == RunnerMode.Scripted && Math.Abs(way.Y) <= ScriptedStill && way.X * way.X + way.Z * way.Z > ScriptedStill * ScriptedStill;
+        }
+
         /// <summary>Gives the pose.</summary>
         /// <param name="look">The runner in this picture.</param>
         /// <returns>The pose.</returns>
@@ -61,6 +74,8 @@ namespace SpeedRunner.Gameplay
                     return look.Crew ? RunnerPose.Tumble : RunnerPose.KnockOut;
                 case RunnerMode.Fallen:
                     return RunnerPose.JumpFall;
+                case RunnerMode.Scripted when look.Crew && Led(look.State):
+                    return RunnerPose.Gait;
                 case RunnerMode.Scripted:
                     return rise > ScriptedStill ? RunnerPose.JumpRise : rise < -ScriptedStill ? RunnerPose.JumpFall : RunnerPose.Idle;
                 case RunnerMode.Air:
@@ -72,6 +87,11 @@ namespace SpeedRunner.Gameplay
             if (look.Speed > RunnerMotion.SteppingShare * look.TopSpeed)
             {
                 return RunnerPose.Gait;
+            }
+
+            if (look.Sits)
+            {
+                return RunnerPose.Sit;
             }
 
             switch (look.Emote)

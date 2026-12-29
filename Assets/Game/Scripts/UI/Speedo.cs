@@ -81,6 +81,9 @@ namespace SpeedRunner.UI
         public void Translate()
         {
             HudFactory.Fit(_levelLabel, _ui.Text.Get(TextIds.Level), UiTokens.Label, 220f);
+
+            // A larger word grows upwards, away from the number below it.
+            HudFactory.Put(_levelLabel.rectTransform, new UiRect(102f, 120f - 0.4f * (_levelLabel.fontSize - UiTokens.Label), 300f, 48f));
             _unit.text = _ui.Text.Get(TextIds.Speed);
             _drawnKmH = -1;
         }

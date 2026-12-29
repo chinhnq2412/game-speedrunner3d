@@ -14,12 +14,21 @@ namespace SpeedRunner.Gameplay
     [DisallowMultipleComponent]
     public sealed class CrewView3D : MonoBehaviour
     {
-        // The camera rule of AI_CO_PLAYERS.md section 7.
+        // The camera rule of AI_CO_PLAYERS.md section 7: metres from the camera.
         private const float GoneWithin = 4f, SolidFrom = 7f;
+
+        // Between those two it is a matter of time and not of the place: a co-player who stands there is wholly in the picture or not in it,
+        // and no pattern of dots stays. It goes below the first distance and comes back above the second one, in so many seconds.
+        private const float HidesBelow = 5.5f, ShowsAbove = 6.5f, FadeTime = 0.2f;
+        private const float NotYet = -1f;
 
         // Steps between the legs of two neighbours in the roster while they run in a Spin Ring: eight of them share the two steps of a stride.
         private const float RingApart = 0.25f;
         private const int Nobody = -1;
+
+        // Metres from the camera within which those at the Crown have a shade, and those at which they are gone and solid: the camera of the finish
+        // stands still, and nobody before it hides the road any more, so they may be nearer than on it.
+        private const float GuestShades = 40f, GuestGoneWithin = 2.6f, GuestSolidFrom = 3.6f;
 
         [Tooltip("In the order of crew.json: Bax, Tabbo, Enta, Tilda, Uppa, Altie, Eski, Asti.")]
         [SerializeField] private RunnerAnimator[] _bodies = Array.Empty<RunnerAnimator>();
@@ -29,8 +38,13 @@ namespace SpeedRunner.Gameplay
         private readonly RunnerTrack[] _tracks = new RunnerTrack[CrewRoster.Count];
         private readonly CrewView[] _shown = new CrewView[CrewRoster.Count];
         private readonly RunnerLook[] _looks = new RunnerLook[CrewRoster.Count];
+        private readonly float[] _opacity = new float[CrewRoster.Count];
+        private readonly bool[] _shows = new bool[CrewRoster.Count];
         private int[] _ownerOf = Array.Empty<int>();
         private SpinBays _bays;
+
+        /// <summary>Gets or sets those who wait at the end of the road, or null while the road ends before it.</summary>
+        public FinishGuests Guests { get; set; }
 
         /// <summary>Gets the co-players with their places in the last picture. The list lives as long as the component.</summary>
         public IReadOnlyList<CrewView> Shown => _shown;
@@ -52,6 +66,22 @@ namespace SpeedRunner.Gameplay
             return _bodies[id];
         }
 
+        /// <summary>Gives how much of a co-player the last picture shows.</summary>
+        /// <param name="id">Number in the roster.</param>
+        /// <returns>1 solid, 0 not in the picture.</returns>
+        public float OpacityOf(int id)
+        {
+            return Mathf.Max(0f, _opacity[id]);
+        }
+
+        /// <summary>Gives a co-player as the last picture showed it.</summary>
+        /// <param name="id">Number in the roster; it has to be drawn.</param>
+        /// <returns>The co-player, with his feet on the ground.</returns>
+        public RunnerLook LookOf(int id)
+        {
+            return _looks[id];
+        }
+
         /// <summary>Prepares the bodies. Call it once, before the first picture.</summary>
         /// <param name="palette">All colours.</param>
         /// <param name="bays">The bays of the hall.</param>
@@ -67,6 +97,7 @@ namespace SpeedRunner.Gameplay
             for (int id = 0; id < _bodies.Length; id++)
             {
                 _tracks[id] = new RunnerTrack();
+                _opacity[id] = NotYet;
                 _bodies[id].Prepare(false);
             }
 
@@ -85,6 +116,7 @@ namespace SpeedRunner.Gameplay
             for (int id = 0; id < _tracks.Length; id++)
             {
                 _tracks[id].Cut(crew.Crew[id].State);
+                _opacity[id] = NotYet;
             }
         }
 
@@ -103,6 +135,7 @@ namespace SpeedRunner.Gameplay
         /// <summary>Lets a fixed step pass in which everybody holds still.</summary>
         public void Hold()
         {
+            Guests?.Hold();
             foreach (RunnerTrack track in _tracks)
             {
                 track.Hold();
@@ -121,18 +154,17 @@ namespace SpeedRunner.Gameplay
             for (int id = 0; id < _bodies.Length; id++)
             {
                 CrewView view = crew.Crew[id];
-                if (view.Drawn)
+                if (view.Drawn && !(Guests != null && Guests.Leads(id)))
                 {
                     RunnerLook look = _tracks[id].Look(share, SpeedLadder.TopSpeed(crew.LevelOf(id)));
                     look.Crew = true;
                     look.Emote = view.Emote;
+                    look.Sits = view.Sits;
                     _looks[id] = look;
                     float ground = look.Feet.y;
                     look.Feet.y += _bays.RaiseAt(look.Feet) * OpenOf(id);
                     var away = new Vector3(look.Feet.x - eye.X, look.Feet.y - eye.Y, look.Feet.z - eye.Z);
-
-                    // Steep in the middle: he is a pattern of dots for as short a way as the two distances allow.
-                    float opacity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GoneWithin, SolidFrom, away.magnitude));
+                    float opacity = Fade(id, away.magnitude, dt);
                     _bodies[id].Present(look, view.Rank, opacity, dt);
                     view.State.Feet = new V3(look.Feet.x, look.Feet.y, look.Feet.z);
                     view.Drawn = opacity > 0f;
@@ -142,15 +174,42 @@ namespace SpeedRunner.Gameplay
                         look.AddShade(shades, course);
                     }
                 }
+                else if (Guests != null && Guests.TryLook(id, share, out RunnerLook guest, out RunnerRank rank))
+                {
+                    // Only a picture: the interface has no label for it, and its shade lies on the step and not on the road below.
+                    var away = new Vector3(guest.Feet.x - eye.X, guest.Feet.y - eye.Y, guest.Feet.z - eye.Z);
+                    _looks[id] = guest;
+                    float goal = Mathf.InverseLerp(GuestGoneWithin, GuestSolidFrom, away.magnitude);
+                    _opacity[id] = _opacity[id] < 0f ? goal : Mathf.MoveTowards(_opacity[id], goal, dt / FadeTime);
+                    _bodies[id].Present(guest, rank, _opacity[id], dt);
+                    view.Drawn = false;
+                    if (away.magnitude < GuestShades && _opacity[id] > 0f)
+                    {
+                        shades.Add(guest.Feet, 0f, 0f, 1f);
+                    }
+                }
                 else
                 {
                     _bodies[id].SetShown(false);
+                    _opacity[id] = NotYet;
                 }
 
                 _shown[id] = view;
             }
 
             ShowHoops(dt);
+        }
+
+        // Who comes into the picture anew, after a cut as well, is there at once or not at all: there unless it is too near. The two distances
+        // of the design hold at any speed.
+        private float Fade(int id, float away, float dt)
+        {
+            bool anew = _opacity[id] < 0f;
+            _shows[id] = away > (anew || _shows[id] ? HidesBelow : ShowsAbove);
+            float goal = _shows[id] ? 1f : 0f;
+            float opacity = anew ? goal : Mathf.MoveTowards(_opacity[id], goal, dt / FadeTime);
+            _opacity[id] = Mathf.Clamp(opacity, Mathf.InverseLerp(ShowsAbove, SolidFrom, away), Mathf.InverseLerp(GoneWithin, HidesBelow, away));
+            return _opacity[id];
         }
 
         private void ShowHoops(float dt)

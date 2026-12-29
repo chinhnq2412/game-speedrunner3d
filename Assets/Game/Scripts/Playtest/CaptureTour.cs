@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using GameFactory.Core;
@@ -13,7 +12,6 @@ using SpeedRunner.Domain;
 using SpeedRunner.Floor;
 using SpeedRunner.Gameplay;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace SpeedRunner.Playtest
 {
@@ -36,13 +34,19 @@ namespace SpeedRunner.Playtest
         public const string SheetName = "sheet-beside-concepts.png", MeasuresName = "measures.csv", TimelineName = "timeline.json", ShortTimelineName = "timeline-1920.json";
 
         /// <summary>
-        /// Number of pictures of a complete tour: 36 of the floors and the snow, 101 of the whole play, 19 of its first minute, 12 of the
-        /// panels and notes at each of the two sizes, and the sheet.
+        /// Number of pictures of a complete tour: 60 of the floors and the snow, 195 of the whole play, 19 of its first minute, 20 of the
+        /// panels and notes at each of the two sizes, 4 of the crew on Tumble Hill, and the sheet.
         /// </summary>
-        public const int Complete = 36 + 101 + 19 + 2 * 12 + 1;
+        public const int Complete = 60 + 195 + 19 + 2 * 20 + 4 + 1;
+
+        /// <summary>Number of pictures of Grand Sparkway and the finish, which come to them when the road goes on to the Crown: three of each of its seven moments, and three from other places.</summary>
+        public const int OfTheLastZone = (3 * 7) + 3;
 
         /// <summary>Folder below the pictures for the play itself: its time lines, each moment as the player sees it, and the series of pictures.</summary>
         public const string PlayFolder = "play";
+
+        // The concepts of the zones from 4 on, as seen from the folder of the first ones.
+        private const string LaterConcepts = "../zones-4-9/concepts/";
 
         private const int FrameRate = 60;
         private const int ResizeFrames = 12;
@@ -50,6 +54,16 @@ namespace SpeedRunner.Playtest
         private const int KickAfter = 3, HighAfter = 9, DeepAfter = 12;
         private const float MovedWithin = 2f;
         private const float BesideConcept = 42f;
+        private const int HillLevel = 8;
+        private const int StepsPerFrame = 30;
+        private const int GrandLevel = 44;
+        private const float GrandLimit = 60f, FinishShines = 3.2f;
+        private const float AlleyPocket = 36f, OpenColumn = 45f, UnderAPress = 46f, OnTheRoller = 8.8f, OnTheBridge = 20f, UnderTheSwing = 20f;
+
+        // Outside Unity two of three runs with such a rest on the plazas hold a moment like picture 08; a run takes a minute and a half.
+        private const float HillRest = 5f;
+        private const int HillRuns = 6;
+        private const int HillSteps = 60 * 200;
 
         // Camera and target of the concepts 21, 22, 26 and 27 from Tavi's feet: right, up, along the road.
         private static readonly Vector3 FloorEye = new Vector3(3.3f, 2.45f, -6.3f), FloorAim = new Vector3(-0.2f, 0.8f, 0.9f);
@@ -66,7 +80,27 @@ namespace SpeedRunner.Playtest
             new ConceptCamera("yard-ring", "06-yard", Anchor.Ring, new Vector3(1.7f, 4.05f, -11.2f), new Vector3(2.6f, 2.05f, 3.2f), 48f),
             new ConceptCamera("yard-ring", "07-duel", Anchor.Ring, new Vector3(-11.56f, 2.4f, -7.28f), new Vector3(-3.9f, 3f, 2.1f), 52f),
             new ConceptCamera("yard-box-c", "07-duel", Anchor.Ring, new Vector3(-11.56f, 2.4f, -7.28f), new Vector3(-3.9f, 3f, 2.1f), 52f),
+            new ConceptCamera("hill-tyre", "08-hill", Anchor.Tavi, new Vector3(1.25f, 3.02f, -7.1f), new Vector3(0.75f, 1.37f, 7f), 50f),
+            new ConceptCamera("hill-shelter", "08-hill", Anchor.Tavi, new Vector3(1.25f, 3.02f, -7.1f), new Vector3(0.75f, 1.37f, 7f), 50f),
+            new ConceptCamera("hill-crew", "08-hill", Anchor.Tavi, new Vector3(1.25f, 3.02f, -7.1f), new Vector3(0.75f, 1.37f, 7f), 50f),
+            new ConceptCamera("alley-gust", "28-alley", Anchor.Tavi, new Vector3(-1.6f, 5.1f, -8.5f), new Vector3(-0.55f, 1.35f, 6.8f), 50f),
+            new ConceptCamera("hall-warns", "29-press", Anchor.Tavi, new Vector3(-1.1f, 4.6f, -8.2f), new Vector3(-0.4f, 2.2f, 7.4f), 50f),
+            new ConceptCamera("town-belts", "30-belt", Anchor.Tavi, new Vector3(-0.6f, 5f, -8.3f), new Vector3(-0.2f, 1.7f, 7.2f), 50f),
+            new ConceptCamera("bridge-start", "31-fade", Anchor.Tavi, new Vector3(5.75f, 7.3f, -13f), new Vector3(0.65f, -0.1f, 3.3f), 54f),
+            new ConceptCamera("swing-rest", "32-swing", Anchor.Tavi, new Vector3(-2.1f, 5.2f, -9.4f), new Vector3(0.8f, 2.6f, 7.1f), 54f),
+            new ConceptCamera("grand-deck", "33-grand", Anchor.Tavi, new Vector3(0.9f, 4.3f, -8.6f), new Vector3(-0.9f, 5f, 7.9f), 56f),
+            new ConceptCamera("grand-chase", "34-chase", Anchor.Tavi, new Vector3(-1.7f, 5.7f, -21.8f), new Vector3(-2.1f, 4.9f, 1.4f), 52f),
             new ConceptCamera("knock-out-500ms", "11-fail", Anchor.Tavi, new Vector3(-7.5f, 3.2f, 0.3f), new Vector3(0f, 0.8f, 0f), 43f)
+        };
+
+        // The Crown from beside the road: camera and target from the line, right, up, along the road.
+        private const float CrownField = 50f;
+        private static readonly Vector3 CrownEye = new Vector3(30f, 2.5f, -60f), CrownAim = new Vector3(0f, 9f, 26f);
+
+        // Moments of the last zone: metres into it.
+        private static readonly (string Name, float M)[] GrandMoments =
+        {
+            ("grand-ramp", 14f), ("grand-beacon", 92f), ("grand-belts", 222f), ("grand-deck", 301.6f), ("grand-chase", 451.6f), ("grand-line", 540f)
         };
 
         // Concept, picture with its camera, picture of the player.
@@ -82,12 +116,34 @@ namespace SpeedRunner.Playtest
             new[] { "06-yard", "yard-ring-as-06-yard.jpg", "yard-ring-player-hud.png" },
             new[] { "07-duel", "yard-ring-as-07-duel.jpg", "yard-demo-landing-player-hud.png" },
             new[] { "07-duel", "yard-box-c-as-07-duel.jpg", "yard-box-c-player-hud.png" },
+            new[] { "08-hill", "hill-tyre-as-08-hill.jpg", "hill-tyre-player-hud.png" },
+            new[] { "08-hill", "hill-shelter-as-08-hill.jpg", "hill-crest-player-hud.png" },
+            new[] { "08-hill", "hill-crew-as-08-hill.jpg", "hill-crew-player-hud.png" },
+            new[] { LaterConcepts + "28-alley", "alley-gust-as-28-alley.jpg", "alley-gust-player-hud.png" },
+            new[] { LaterConcepts + "28-alley", "alley-calm-player-hud.png", "alley-end-player-hud.png" },
+            new[] { LaterConcepts + "29-press", "hall-warns-as-29-press.jpg", "hall-warns-player-hud.png" },
+            new[] { LaterConcepts + "29-press", "hall-shutter-player-hud.png", "hall-under-player-hud.png" },
+            new[] { LaterConcepts + "30-belt", "town-belts-as-30-belt.jpg", "town-belts-player-hud.png" },
+            new[] { LaterConcepts + "30-belt", "town-hop-player-hud.png", "town-end-player-hud.png" },
+            new[] { LaterConcepts + "31-fade", "bridge-start-as-31-fade.jpg", "bridge-start-player-hud.png" },
+            new[] { LaterConcepts + "31-fade", "bridge-bend-player-hud.png", "bridge-island-player-hud.png" },
+            new[] { LaterConcepts + "32-swing", "swing-rest-as-32-swing.jpg", "swing-rest-player-hud.png" },
+            new[] { LaterConcepts + "32-swing", "swing-through-player-hud.png", "swing-end-player-hud.png" },
             new[] { "11-fail", "knock-out-500ms-as-11-fail.jpg", "fail-panel-player-hud.png" },
             new[] { "21-kick-sequence", "pressed-50ms.jpg", "pressed-200ms.jpg" },
             new[] { "22-kick-speed", "kick-06-default-picture.jpg", "kick-24-default-picture.jpg" },
             new[] { "25-keys-alphabet", "floor-hall-still-picture.jpg", "floor-hall-still-player.jpg" },
             new[] { "26-keys-zones", "floor-zone1-still-picture.jpg", "floor-zone2-still-picture.jpg" },
+            new[] { "26-keys-zones", "floor-zone3-still-picture.jpg", "floor-zone3-fast-picture.jpg" },
             new[] { "27-keys-demo", "floor-zone1-fast-picture.jpg", "floor-plaza-still-player.jpg" }
+        };
+
+        // The same for the last zone, when the road goes on to the Crown.
+        private static readonly string[][] GrandRows =
+        {
+            new[] { LaterConcepts + "33-grand", "grand-deck-as-33-grand.jpg", "grand-deck-player-hud.png" },
+            new[] { LaterConcepts + "34-chase", "grand-chase-as-34-chase.jpg", "grand-chase-player-hud.png" },
+            new[] { "12-finish", "grand-finish-player.jpg", "grand-crown-outside.jpg" }
         };
 
         private readonly List<string> _pictures = new List<string>();
@@ -108,6 +164,7 @@ namespace SpeedRunner.Playtest
         private string _suffix;
         private int _frameRateBefore;
         private double _nextPicture;
+        private bool _toTheCrown;
 
         private enum Anchor
         {
@@ -121,6 +178,9 @@ namespace SpeedRunner.Playtest
 
         /// <summary>Why the tour stopped early, or what is wrong with it as a whole; null when it is complete.</summary>
         public string Fault { get; private set; }
+
+        /// <summary>How many pictures there are when the tour is complete.</summary>
+        public int Expected => Complete + (_toTheCrown ? OfTheLastZone : 0);
 
         /// <summary>Full paths of all pictures.</summary>
         public IReadOnlyList<string> Pictures => _pictures;
@@ -155,6 +215,8 @@ namespace SpeedRunner.Playtest
             yield return Resize(Wide);
             yield return Floors();
             yield return Watch(true, "play", TimelineName);
+            yield return HillWithCrew();
+            yield return ToTheCrown();
             yield return Texts();
             yield return Resize(Narrow);
             yield return Watch(false, "play-1920", ShortTimelineName);
@@ -216,7 +278,9 @@ namespace SpeedRunner.Playtest
                 Attend(stage.Session);
                 foreach ((AreaId area, string name, float m, float seconds) in new[]
                 {
-                    (AreaId.Hall, "hall", -13f, 1.6f), (AreaId.Zone1, "zone1", 2f, 1.4f), (AreaId.Plaza1, "plaza", 1f, 1f), (AreaId.Zone2, "zone2", 2f, 0.9f)
+                    (AreaId.Hall, "hall", -13f, 1.6f), (AreaId.Zone1, "zone1", 2f, 1.4f), (AreaId.Plaza1, "plaza", 1f, 1f), (AreaId.Zone2, "zone2", 2f, 0.9f),
+                    (AreaId.Zone3, "zone3", 2f, 0.9f), (AreaId.Zone4, "zone4", 0.5f, 0.6f), (AreaId.Zone5, "zone5", 22f, 0.6f),
+                    (AreaId.Zone6, "zone6", 14f, 0.6f), (AreaId.Zone7, "zone7", 142f, 0.4f), (AreaId.Zone8, "zone8", 38f, 0.4f)
                 })
                 {
                     stage.HeldLevel = 0;
@@ -356,22 +420,184 @@ namespace SpeedRunner.Playtest
                 ScreenFinger.Press(ScreenFinger.ToHall);
                 yield return Let(stage, 1f, null);
 
-                stage.Enter(AreaId.Plaza2, 9f, game.Course.Data(AreaId.Plaza2).go.u);
-                yield return Let(stage, 1.5f, "vi-shut-gate");
-                stage.Enter(AreaId.Plaza2, bank.m, bank.u);
-                yield return Let(stage, 2.6f, "vi-plaza2-panel");
-                ScreenFinger.Press(ScreenFinger.ToHall);
-                yield return Let(stage, 1f, null);
-                stage.Enter(AreaId.Zone2, 40f);
-                for (int i = 0; i < 1200 && game.Phase != RunPhase.Result; i++)
+                AreaId last = Road.Behind(game.Course.LastZone);
+                if (last == AreaId.Crown)
                 {
-                    stage.Step();
+                    // The first time there are the city and the credits before the panel, the second time it comes at once.
+                    stage.Enter(last, 1f);
+                    yield return Let(stage, 8f, "vi-credits");
+                    game.Command(UiCommand.ToHall, 0);
+                    stage.Enter(last, 1f);
+                    yield return Let(stage, 2.6f, "vi-finish-panel");
+                    game.Command(UiCommand.ToHall, 0);
+                }
+                else
+                {
+                    stage.Enter(last, 9f, game.Course.Data(last).go.u);
+                    yield return Let(stage, 1.5f, "vi-shut-gate");
+                    stage.Enter(last, bank.m, bank.u);
+                    yield return Let(stage, 2.6f, "vi-last-panel");
+                    ScreenFinger.Press(ScreenFinger.ToHall);
                 }
 
-                yield return Let(stage, 1f, "vi-fail-panel");
+                yield return Let(stage, 1f, null);
+                yield return Fail(stage, AreaId.Zone2, 40f, "vi-fail-panel");
+                ScreenFinger.Press(ScreenFinger.TryAgain);
+                yield return Let(stage, 1f, null);
+
+                // Under a roof with the camera down the hill: the shelter fades out before him.
+                AreaData hill = game.Course.Data(AreaId.Zone3);
+                stage.Enter(AreaId.Zone3, hill.shelters[1].m + 0.5f * HillShelter.Room, HillShelter.LaneU(hill, hill.shelters[1].lane), 180f);
+                yield return Let(stage, 1.5f, "vi-hill-down");
+                yield return Fail(stage, AreaId.Zone3, 20f, "vi-tyre-panel");
+                ScreenFinger.Press(ScreenFinger.TryAgain);
+                yield return Let(stage, 1f, null);
+
+                // In a gust with the words for its sound, and after a fall out of an open column.
+                game.Progress.ApplySettings(data => data.soundCaptions = true);
+                stage.Enter(AreaId.Zone4, AlleyPocket);
+                yield return Let(stage, 2.9f, "vi-alley");
+                yield return Fail(stage, AreaId.Zone4, OpenColumn, "vi-fall-panel");
+                ScreenFinger.Press(ScreenFinger.TryAgain);
+                yield return Let(stage, 1f, null);
+                yield return Fail(stage, AreaId.Zone5, UnderAPress, "vi-press-panel");
+                ScreenFinger.Press(ScreenFinger.TryAgain);
+                yield return Let(stage, 1f, null);
+                yield return Fail(stage, AreaId.Zone6, OnTheRoller, "vi-roller-panel");
+                ScreenFinger.Press(ScreenFinger.TryAgain);
+                yield return Let(stage, 1f, null);
+                yield return Fail(stage, AreaId.Zone7, OnTheBridge, "vi-bridge-panel");
+                ScreenFinger.Press(ScreenFinger.TryAgain);
+                yield return Let(stage, 1f, null);
+                yield return Fail(stage, AreaId.Zone8, UnderTheSwing, "vi-swing-panel");
             }
 
             Forget();
+        }
+
+        // ---- the crew on the hill
+
+        // A run from the hall at the level of Tumble Hill, up to a moment like picture 08: tyres beside him and the crew around him. The
+        // automatic play comes to the hill some levels higher and leaves the others behind.
+        private IEnumerator HillWithCrew()
+        {
+            WorldStage stage = null;
+            yield return WorldStage.Load(Path.Combine(_saves, "hill"), (services, session) => stage = WorldStage.TakeOver(services, session));
+            using (stage)
+            {
+                RunSession game = stage.Session;
+                Attend(game);
+                stage.HeldLevel = HillLevel;
+                bool taken = false;
+                for (int run = 0; run < HillRuns && !taken; run++)
+                {
+                    stage.SetLevel(HillLevel);
+                    game.OpenHall(RunSession.RunSpawn);
+                    RunPilot pilot = stage.Pilot();
+                    pilot.Yard = YardPlan.StopAndPass;
+                    pilot.RestOnPlaza = HillRest;
+                    pilot.Banks = true;
+                    pilot.BanksFrom = AreaId.Plaza3;
+                    pilot.Begin();
+                    for (int i = 1; i < HillSteps && !taken && game.Phase != RunPhase.Result && game.Phase != RunPhase.KnockOut; i++)
+                    {
+                        stage.Draws = game.Tavi.Area == AreaId.Zone3;
+                        stage.Follow(pilot.Next(game.Tavi, game.Danger, WorldStage.Dt));
+                        stage.Step();
+                        if (i % StepsPerFrame == 0)
+                        {
+                            yield return null;
+                        }
+
+                        if (LikePicture08(game))
+                        {
+                            TakeMoment("hill-crew");
+                            taken = true;
+                        }
+                    }
+                }
+
+                if (!taken)
+                {
+                    Miss("no moment on Tumble Hill in " + HillRuns + " runs at level " + HillLevel + " with a tyre beside him and the crew around him");
+                }
+            }
+
+            Forget();
+        }
+
+        // ---- the last zone and the finish
+
+        // The automatic player at the level that is recommended there, from the gate to the Crown, and on until everything shines.
+        private IEnumerator ToTheCrown()
+        {
+            WorldStage stage = null;
+            yield return WorldStage.Load(Path.Combine(_saves, "crown"), (services, session) => stage = WorldStage.TakeOver(services, session));
+            using (stage)
+            {
+                RunSession game = stage.Session;
+                Attend(game);
+                _toTheCrown = game.Course.LastZone == Road.ZoneCount;
+                if (_toTheCrown)
+                {
+                    stage.HeldLevel = GrandLevel;
+                    stage.Enter(AreaId.Zone9, RunRules.HeadStartM);
+                    RunPilot pilot = stage.Pilot();
+                    pilot.Begin();
+                    foreach ((string name, float m) in GrandMoments)
+                    {
+                        if (stage.Drive(pilot, () => game.Rules.Finished || game.Tavi.M >= m, GrandLimit) < 0f || game.Rules.Finished)
+                        {
+                            Miss("the automatic player did not come to m " + m + " of the last zone");
+                            break;
+                        }
+
+                        TakeMoment(name);
+                        yield return null;
+                    }
+
+                    stage.Drive(pilot, () => game.Rules.Finished, GrandLimit);
+                    stage.LetGo();
+                    yield return Let(stage, FinishShines, null);
+                    TakeMoment("grand-finish");
+                    V3 crown = game.Course.ToWorld(AreaId.Crown, 0f, 0f);
+                    With(Point(crown) + CrownEye, Point(crown) + CrownAim, CrownField, () => Take("grand-crown-outside.jpg", false));
+                }
+            }
+
+            Forget();
+        }
+
+        private bool LikePicture08(RunSession game)
+        {
+            RunnerState tavi = game.Tavi;
+            if (tavi.Area != AreaId.Zone3 || tavi.M < 18f)
+            {
+                return false;
+            }
+
+            bool beside = false;
+            foreach (TyreBody tyre in game.Tyres.Bodies)
+            {
+                float ahead = tyre.M - tavi.M;
+                float side = Mathf.Abs(tyre.U - tavi.U);
+                beside |= tyre.Stage == TyreStage.Rolling && ahead > 6f && ahead < 14f && side > 3f && side < 7f;
+            }
+
+            return beside && WorldSight.CountSeen(_view.View, (float)_width / High, _crew.Shown) >= (tavi.M < 100f ? 3 : 2);
+        }
+
+        // Stands in the way until the run is over.
+        private IEnumerator Fail(WorldStage stage, AreaId area, float m, string picture)
+        {
+            // On a winding road the middle is not at 0.
+            stage.Enter(area, m, stage.Session.Course.CentreU(area, m));
+            for (int i = 0; i < 1800 && stage.Session.Phase != RunPhase.Result; i++)
+            {
+                stage.Step();
+            }
+
+            yield return Let(stage, 1f, picture);
         }
 
         // Plays on for a while, one step a frame, and takes a picture with the interface at the end.
@@ -406,6 +632,12 @@ namespace SpeedRunner.Playtest
                 new FilmStrip("crew", 18, false, session => session.Tavi.Area == AreaId.Zone1 && session.Tavi.M > 95f),
                 new FilmStrip("yard", 8, false, session => session.Tavi.Area == AreaId.Zone2 && session.Danger.RingLocked),
                 new FilmStrip("spring", 6, false, session => session.Tavi.Area == AreaId.Zone2 && session.Tavi.M > 50f && session.Klonk.Stage == KlonkStage.SpringBack),
+                new FilmStrip("hill", 12, false, session => session.Tavi.Area == AreaId.Zone3 && session.Tavi.M > 25f),
+                new FilmStrip("alley", 8, false, session => session.Tavi.Area == AreaId.Zone4 && session.Tavi.M > 32f),
+                new FilmStrip("press", 8, false, session => session.Tavi.Area == AreaId.Zone5 && session.Tavi.M > 26f),
+                new FilmStrip("belts", 8, false, session => session.Tavi.Area == AreaId.Zone6 && session.Tavi.M > 54f),
+                new FilmStrip("bridge", 8, false, session => session.Tavi.Area == AreaId.Zone7 && session.Tavi.M > 26f),
+                new FilmStrip("swings", 8, false, session => session.Tavi.Area == AreaId.Zone8 && session.Tavi.M > 44f),
                 new FilmStrip("knock-out", 4, true, session => session.Tavi.Mode == RunnerMode.KnockedOut),
                 new FilmStrip("arrival", 4, true, session => session.Phase == RunPhase.Arrival),
                 new FilmStrip("bank", 8, true, session => session.Phase == RunPhase.Plaza && session.Rules.Dwell01 > 0.05f),
@@ -510,12 +742,11 @@ namespace SpeedRunner.Playtest
         private Vector3 RingCentre()
         {
             DangerView danger = _session.Danger;
-            if (danger.Marks == null || danger.Marks.Count == 0)
+            if (!KlonkClock.TryRing(danger, out MarkArea ring))
             {
                 return Point(danger.Boot);
             }
 
-            MarkArea ring = danger.Marks[0];
             return Point(_session.Course.ToWorld(ring.Area, ring.M, ring.U));
         }
 
@@ -549,14 +780,14 @@ namespace SpeedRunner.Playtest
 
             string nearest = string.Empty;
             DangerView danger = _session.Danger;
-            if (danger.Marks != null && danger.Marks.Count > 0)
+            if (KlonkClock.TryRing(danger, out MarkArea ring))
             {
-                float metres = WorldSight.NearestTo(danger.Marks[0], _crew.Shown);
+                float metres = WorldSight.NearestTo(ring, _crew.Shown);
                 nearest = metres < float.MaxValue ? Number(metres) : string.Empty;
                 if (moment.StartsWith("yard-", StringComparison.Ordinal) && moment != "yard-spring")
                 {
                     // Who has a mistake card runs into the ring; and on his way to the next box Klonk threatens nobody yet.
-                    metres = WorldSight.NearestTo(danger.Marks[0], _crew.Shown, mate => _session.Crew.StateOf(mate.Id) == CrewState.Slip);
+                    metres = WorldSight.NearestTo(ring, _crew.Shown, mate => _session.Crew.StateOf(mate.Id) == CrewState.Slip);
                     Hold(picture, "metres from the nearest co-player to the ring", metres, 5f, float.MaxValue);
                 }
             }
@@ -671,7 +902,8 @@ namespace SpeedRunner.Playtest
 
         private void Sheet()
         {
-            int height = Rows.Length * (CellHeight + CellGap) - CellGap;
+            string[][] rows = _toTheCrown ? Rows.Concat(GrandRows).ToArray() : Rows;
+            int height = rows.Length * (CellHeight + CellGap) - CellGap;
             var sheet = new Texture2D(3 * CellWidth + 2 * CellGap, height, TextureFormat.RGB24, false);
             var target = new RenderTexture(CellWidth, CellHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             RenderTexture active = RenderTexture.active;
@@ -679,12 +911,12 @@ namespace SpeedRunner.Playtest
             try
             {
                 sheet.SetPixels32(Enumerable.Repeat(new Color32(23, 22, 63, 255), sheet.width * sheet.height).ToArray());
-                for (int row = 0; row < Rows.Length; row++)
+                for (int row = 0; row < rows.Length; row++)
                 {
                     int y = height - CellHeight - row * (CellHeight + CellGap);
                     for (int column = 0; column < 3; column++)
                     {
-                        string file = column == 0 ? Path.Combine(_concepts, Rows[row][0] + ".jpg") : Path.Combine(_folder, Rows[row][column]);
+                        string file = column == 0 ? Path.Combine(_concepts, rows[row][0] + ".jpg") : Path.Combine(_folder, rows[row][column]);
                         if (!File.Exists(file))
                         {
                             // A play that stopped early has not taken them all: the cell stays empty.
@@ -697,7 +929,7 @@ namespace SpeedRunner.Playtest
                         sheet.ReadPixels(new Rect(0f, 0f, CellWidth, CellHeight), column * (CellWidth + CellGap), y);
                     }
 
-                    list.Append(row + 1).Append(',').Append(string.Join(",", Rows[row])).Append('\n');
+                    list.Append(row + 1).Append(',').Append(string.Join(",", rows[row])).Append('\n');
                 }
 
                 string path = Path.Combine(_folder, SheetName);
@@ -773,30 +1005,6 @@ namespace SpeedRunner.Playtest
                 Eye = eye;
                 Aim = aim;
                 FieldOfView = fieldOfView;
-            }
-        }
-
-        // The interface is drawn at full resolution on a phone, but the camera of the capture would use the smaller render scale of the
-        // scene. This assembly does not know the pipeline, so the property is found by its name.
-        private sealed class FullScale : IDisposable
-        {
-            private readonly RenderPipelineAsset _pipeline = GraphicsSettings.currentRenderPipeline;
-            private readonly PropertyInfo _scale;
-            private readonly object _before;
-
-            public FullScale()
-            {
-                _scale = _pipeline != null ? _pipeline.GetType().GetProperty("renderScale") : null;
-                if (_scale != null)
-                {
-                    _before = _scale.GetValue(_pipeline);
-                    _scale.SetValue(_pipeline, 1f);
-                }
-            }
-
-            public void Dispose()
-            {
-                _scale?.SetValue(_pipeline, _before);
             }
         }
     }

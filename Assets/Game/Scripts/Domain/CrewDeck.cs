@@ -37,7 +37,7 @@ namespace SpeedRunner.Domain
         /// <summary>Zone 1: jumps a little too early and misses the far edge by a hand's width.</summary>
         Edge,
 
-        /// <summary>Zone 1: jumps far too early. Zone 3: moves before the row has passed.</summary>
+        /// <summary>Zone 1: jumps far too early. Zone 3: moves before the row has passed. Zone 8: goes one beat too early.</summary>
         Early,
 
         /// <summary>Zone 2: stands and stares inside the ring.</summary>
@@ -50,7 +50,34 @@ namespace SpeedRunner.Domain
         Stay,
 
         /// <summary>Zone 3: chooses the far lane and is late.</summary>
-        Late
+        Late,
+
+        /// <summary>Zone 4: stops in a wind column to wave and forgets to lean.</summary>
+        Wave,
+
+        /// <summary>Zone 4: weaves from side to side, and the last swing ends over the edge.</summary>
+        Weave,
+
+        /// <summary>Zone 5: goes when the head already shakes, and is late.</summary>
+        Shake,
+
+        /// <summary>Zone 5: stops under a press and looks up at the head.</summary>
+        LookUp,
+
+        /// <summary>Zone 6: jumps late over the roller.</summary>
+        Roller,
+
+        /// <summary>Zone 7: turns round to look and steps back over the edge.</summary>
+        TurnRound,
+
+        /// <summary>Zone 7: takes the wide line in a bend, over the edge.</summary>
+        Wide,
+
+        /// <summary>Zone 8: stops under the swing.</summary>
+        Under,
+
+        /// <summary>Zone 9: the mistake it makes in the zone that this beat brings back.</summary>
+        Again
     }
 
     /// <summary>What was drawn for one co-player before a zone began.</summary>
@@ -65,10 +92,10 @@ namespace SpeedRunner.Domain
         /// <summary>Mistake, and number of the gap, box or leg where it happens (from 1).</summary>
         public Slip Slip;
 
-        /// <summary>Number of the danger for the mistake, from 1.</summary>
+        /// <summary>Number of the danger for the mistake, from 1; in zone 7 the metre.</summary>
         public int SlipAt;
 
-        /// <summary>Lets one ring pass before it goes (zone 2).</summary>
+        /// <summary>Lets one ring (zone 2) or one opening (zones 4, 5 and 8) pass before it goes.</summary>
         public bool LetsOnePass;
 
         /// <summary>A share from 0 to 1 for small differences: where it waits, when it decides.</summary>
@@ -130,6 +157,8 @@ namespace SpeedRunner.Domain
         private readonly XorShift _later = new XorShift(0);
         private CrewDraw _draw;
         private int _run;
+        private int _askedRun = int.MinValue, _askedZone;
+        private bool _somebodyFails;
         private bool _failed1;
         private bool _failed2;
 
@@ -184,7 +213,9 @@ namespace SpeedRunner.Domain
         /// <param name="zone">Zone behind the gate.</param>
         /// <param name="starters">The starters in the order of their roles.</param>
         /// <param name="parts">Receives one part for each of them.</param>
-        public void DrawAtGate(int run, int zone, IReadOnlyList<int> starters, IList<CrewPart> parts)
+        /// <param name="ahead">So many of the first ones start before Tavi, from the hill on.</param>
+        /// <param name="behind">Place in the list of one who starts at his heels and can make no mistake there; -1 for nobody.</param>
+        public void DrawAtGate(int run, int zone, IReadOnlyList<int> starters, IList<CrewPart> parts, int ahead = 2, int behind = -1)
         {
             run = Math.Max(1, run);
             bool clean = CleanRun(run, zone);
@@ -194,7 +225,7 @@ namespace SpeedRunner.Domain
             for (int i = 0; i < starters.Count; i++)
             {
                 CrewPart part = Form(random, zone, starters[i], (CrewRole)i);
-                if (!clean && failures < _roster.Data.mostFailures && CardAtGate(run, zone, starters[i]))
+                if (!clean && i != behind && failures < _roster.Data.mostFailures && CardAtGate(run, zone, starters[i]))
                 {
                     SetSlip(ref part, random, places, zone, failures++);
                 }
@@ -207,15 +238,65 @@ namespace SpeedRunner.Domain
                 return;
             }
 
-            int clumsy = 0;
-            for (int i = 1; i < starters.Count; i++)
+            // From the hill on only those who start before Tavi: a tyre takes the others down behind him, where he does not see it.
+            int clumsy = Clumsiest(zone, starters, zone > 2 ? ahead : starters.Count, behind);
+            if (clumsy == behind)
             {
-                clumsy = Mistakes(starters[i], zone) > Mistakes(starters[clumsy], zone) ? i : clumsy;
+                return;
             }
 
             CrewPart chosen = parts[clumsy];
             SetSlip(ref chosen, random, places, zone, 0);
             parts[clumsy] = chosen;
+        }
+
+        /// <summary>Tells whether the card of a co-player for a zone behind a Go gate is a mistake. It depends on the run and on nothing else.</summary>
+        /// <param name="run">Number of the run, from 1.</param>
+        /// <param name="zone">Zone behind the gate.</param>
+        /// <param name="id">Number of the character.</param>
+        /// <returns>True when it makes one there, if it is among the starters.</returns>
+        public bool FailsAtGate(int run, int zone, int id)
+        {
+            return !CleanRun(Math.Max(1, run), zone) && CardAtGate(Math.Max(1, run), zone, id);
+        }
+
+        /// <summary>Tells whether somebody makes a mistake in a zone behind a Go gate in this run, whoever the starters are.</summary>
+        /// <param name="run">Number of the run, from 1.</param>
+        /// <param name="zone">Zone behind the gate.</param>
+        /// <returns>False in a clean run.</returns>
+        public bool SomebodyFailsAtGate(int run, int zone)
+        {
+            // It is asked in every step before a gate, and the answer takes a way through all runs up to this one.
+            if (run != _askedRun || zone != _askedZone)
+            {
+                _askedRun = run;
+                _askedZone = zone;
+                _somebodyFails = !CleanRun(Math.Max(1, run), zone);
+            }
+
+            return _somebodyFails;
+        }
+
+        /// <summary>Gives the one of the first starters who makes the most mistakes in a zone: he gets the card when nobody has drawn one.</summary>
+        /// <param name="zone">Zone.</param>
+        /// <param name="starters">The starters in the order of their roles.</param>
+        /// <param name="first">So many of them are asked.</param>
+        /// <param name="without">Place in the list of one who is not asked; -1 for nobody.</param>
+        /// <returns>Place in the list.</returns>
+        public int Clumsiest(int zone, IReadOnlyList<int> starters, int first, int without = -1)
+        {
+            int clumsy = without == 0 && Math.Min(first, starters.Count) > 1 ? 1 : 0;
+            for (int i = clumsy + 1; i < Math.Min(first, starters.Count); i++)
+            {
+                if (i == without)
+                {
+                    continue;
+                }
+
+                clumsy = Mistakes(starters[i], zone) > Mistakes(starters[clumsy], zone) ? i : clumsy;
+            }
+
+            return clumsy;
         }
 
         /// <summary>
@@ -235,6 +316,25 @@ namespace SpeedRunner.Domain
             return part;
         }
 
+        /// <summary>
+        /// Draws one who waits at a rest of its zone and goes on from there before Tavi: like one who comes in later, but its card counts, with the
+        /// second list of places.
+        /// </summary>
+        /// <param name="run">Number of the run, from 1.</param>
+        /// <param name="zone">Zone of the rest.</param>
+        /// <param name="id">Number of the character.</param>
+        /// <returns>The part.</returns>
+        public CrewPart DrawAtRest(int run, int zone, int id)
+        {
+            CrewPart part = DrawLater(run, zone, id);
+            if (FailsAtGate(run, zone, id))
+            {
+                SetSlip(ref part, _later, _roster.Zone(zone), zone, 1);
+            }
+
+            return part;
+        }
+
         private static Slip SlipOf(string name)
         {
             return string.IsNullOrEmpty(name) ? Slip.None : (Slip)Enum.Parse(typeof(Slip), name, true);
@@ -247,8 +347,10 @@ namespace SpeedRunner.Domain
 
         private CrewPart Form(XorShift random, int zone, int id, CrewRole role)
         {
+            // A ring of zone 2 is let pass by the form of the day, an opening of a later zone by the character.
             int form = random.Below(_roster.Data.forms.Length);
-            bool pass = random.Share() < _roster.Data.forms[form].letOnePass;
+            bool opens = zone == 4 || zone == 5 || zone == 8;
+            bool pass = random.Share() < (opens ? _roster[id].letOnePass : _roster.Data.forms[form].letOnePass);
             return new CrewPart { Id = id, Zone = zone, Role = role, Form = form, LetsOnePass = pass, Dice = random.Share() };
         }
 

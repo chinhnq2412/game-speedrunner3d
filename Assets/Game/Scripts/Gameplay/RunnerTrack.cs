@@ -1,5 +1,6 @@
 using System;
 using SpeedRunner.Contracts;
+using SpeedRunner.Domain;
 using SpeedRunner.Floor;
 using UnityEngine;
 
@@ -26,8 +27,8 @@ namespace SpeedRunner.Gameplay
         /// <summary>Emote that plays, 0 for none.</summary>
         public int Emote;
 
-        /// <summary>True for a co-player.</summary>
-        public bool Crew;
+        /// <summary>True for a co-player, and for one that sits for a breath.</summary>
+        public bool Crew, Sits;
 
         /// <summary>Adds the soft shade on the ground below the hips, also while the runner jumps. Over a gap there is none.</summary>
         /// <param name="shades">The shades of this picture.</param>
@@ -57,6 +58,7 @@ namespace SpeedRunner.Gameplay
         private const float LeanFrom = 6f;
         private const float LeanTime = 0.1f;
         private const float LongAgo = 10f;
+        private const float StepTime = StepClock.TicksPerStep / 60f;
 
         private RunnerState _before;
         private RunnerState _now;
@@ -108,6 +110,11 @@ namespace SpeedRunner.Gameplay
             if (state.Mode == RunnerMode.Ring)
             {
                 _phaseNow = Mathf.Repeat(_phaseNow + apart, 2f);
+            }
+            else if (RunnerPoses.Led(state))
+            {
+                // No key goes down, so nothing counts his steps: the legs go on at their one pace.
+                _phaseNow = Mathf.Repeat(_phaseBefore + (dt / StepTime), 2f);
             }
 
             _ring = ringTime;

@@ -118,7 +118,7 @@ namespace SpeedRunner.Tests.Domain
 
         /// <summary>
         /// The arch of the yard is cleared: whoever runs at it inside the width of the plaza comes to plaza 2, and beside it the wall
-        /// holds. Plaza 1 is open and plaza 2 is shut.
+        /// holds. Every gate of the game is open.
         /// </summary>
         /// <param name="u">Where the runner comes in.</param>
         /// <param name="open">Whether there is a way.</param>
@@ -138,15 +138,45 @@ namespace SpeedRunner.Tests.Domain
                     runner.Tick(Rig.Push(), Rig.Step);
                 }
 
-                Assert.That(runner.State.Area, Is.EqualTo(open ? AreaId.Plaza2 : AreaId.Zone2), "level " + level);
+                // The quickest ones are already behind the open gate of the plaza.
+                Assert.That(runner.State.Area, open ? Is.GreaterThanOrEqualTo(AreaId.Plaza2) : Is.EqualTo(AreaId.Zone2), "level " + level);
             }
 
-            Assert.That(Rig.Course.IsShut(AreaId.Plaza1), Is.False);
-            Assert.That(Rig.Course.IsShut(AreaId.Plaza2), Is.True);
+            for (AreaId plaza = AreaId.Plaza1; plaza <= AreaId.Plaza8; plaza += 2)
+            {
+                Assert.That(Rig.Course.IsShut(plaza), Is.False, plaza + " leads on");
+                Assert.That(Rig.ShutRoad.IsShut(plaza), Is.EqualTo(plaza == AreaId.Plaza8), plaza + " of a build that ends there");
+            }
         }
 
         /// <summary>
-        /// Zone 3 is not built, and nobody gets there: from every place on plaza 2, at every speed, running or jumping at the shut gate
+        /// What stands along the road stands at its height: 0 up to the foot of the ramp, on the ramp the height of the ground, and
+        /// behind the crest that of plaza 3. The road has no step anywhere.
+        /// </summary>
+        [Test]
+        public void TheRoadHasAHeightEverywhere()
+        {
+            float before = 0f;
+            for (float z = -15f; z < 546f; z += 0.25f)
+            {
+                float y = Rig.Course.RoadY(z);
+                float ramp = z < 375f ? 0f : Math.Min(z - 375f, 141.533f) * (float)Math.Tan(17.0 * Math.PI / 180.0);
+                Assert.That(y, Is.EqualTo(ramp).Within(2e-3f), "z " + z);
+                Assert.That(y - before, Is.InRange(-1e-4f, 0.08f), "z " + z);
+                before = y;
+            }
+
+            foreach (float m in new[] { 0f, 3f, 6f, 40f, 153.9f, 159f })
+            {
+                V3 at = Rig.Course.ToWorld(AreaId.Zone3, m, 4f);
+                Assert.That(Rig.Course.RoadY(at.Z), Is.EqualTo(at.Y).Within(1e-3f), "m " + m);
+            }
+
+            Assert.That(before, Is.EqualTo(43.271f).Within(2e-3f));
+        }
+
+        /// <summary>
+        /// In a build that ends at plaza 8 nobody gets behind it: from every place there, at every speed, running or jumping at the shut gate
         /// from any side, a runner stays in front of it.
         /// </summary>
         /// <param name="level">Level.</param>
@@ -156,19 +186,22 @@ namespace SpeedRunner.Tests.Domain
         [TestCase(52)]
         public void TheShutGateHolds(int level)
         {
-            float touch = Rig.Course.WayEndM(AreaId.Plaza2);
-            Assert.That(touch, Is.LessThan(Rig.Course.Data(AreaId.Plaza2).go.lineM - 0.9f), "in front of the posts");
+            CourseMap road = Rig.ShutRoad;
+            AreaId last = Road.Behind(road.LastZone);
+            Assert.That(last, Is.EqualTo(AreaId.Plaza8));
+            float touch = road.WayEndM(last);
+            Assert.That(touch, Is.LessThan(road.Data(last).go.lineM - 0.9f), "in front of the posts");
             float farthest = 0f;
             for (float u = -7f; u <= 7f; u += 1.75f)
             {
                 for (int degrees = -75; degrees <= 75; degrees += 15)
                 {
-                    RunnerMotion runner = Rig.Runner(level, Rig.Course.ToWorld(AreaId.Plaza2, 10f, u));
+                    RunnerMotion runner = Rig.Runner(level, road.ToWorld(last, 10f, u), 0f, road);
                     for (int i = 0; i < 150; i++)
                     {
                         bool jumps = degrees % 30 == 0;
                         runner.Tick(Rig.Push(degrees, jumps && i % 45 == 20, jumps && i % 45 < 40), Rig.Step);
-                        Assert.That(runner.State.Area, Is.EqualTo(AreaId.Plaza2));
+                        Assert.That(runner.State.Area, Is.EqualTo(last));
                         farthest = Math.Max(farthest, runner.State.M);
                     }
                 }
@@ -202,6 +235,10 @@ namespace SpeedRunner.Tests.Domain
             starts.Add(Rig.Course.ToWorld(AreaId.Zone2, 108f, 8f));
             starts.Add(Rig.Course.ToWorld(AreaId.Plaza2, 1f, -7f));
             starts.Add(Rig.Course.ToWorld(AreaId.Plaza2, 20f, -5f));
+            starts.Add(Rig.Course.ToWorld(AreaId.Zone3, 1f, -7f));
+            starts.Add(Rig.Course.ToWorld(AreaId.Zone3, 38f, 7.4f));
+            starts.Add(Rig.Course.ToWorld(AreaId.Zone3, 158f, 8f));
+            starts.Add(Rig.Course.ToWorld(AreaId.Plaza3, 20f, -5f));
             for (int i = 0; i < 40 * starts.Count; i++)
             {
                 RunnerMotion runner = Rig.Runner(level, starts[i % starts.Count]);

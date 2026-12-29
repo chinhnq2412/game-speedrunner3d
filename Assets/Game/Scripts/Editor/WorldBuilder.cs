@@ -44,12 +44,17 @@ namespace SpeedRunner.EditorTools
         /// <summary>Names of the objects that hold the modules and the views.</summary>
         internal const string BootstrapName = "Bootstrap", TaviName = "Tavi", CrewName = "Crew", CameraName = "Player Camera", FarName = "Horizon";
 
-        /// <summary>The areas of this build in the order of the road.</summary>
-        internal static readonly AreaId[] Areas = { AreaId.Hall, AreaId.Zone1, AreaId.Plaza1, AreaId.Zone2, AreaId.Plaza2 };
+        // The tyres of zone 3 and those of the ramp in zone 9; Playtest finds the first ones by their name.
+        internal const string TyresName = "Tyres", RampTyresName = "Ramp tyres";
+
+        // Size of the Medal that floats over Tavi at the finish: about as wide as his head, as in concept 12.
+        private const float WonMedalSize = 0.85f;
 
         private const string InputPath = "Assets/InputSystem_Actions.inputactions";
-        private const string SkyShader = "GameFactory/GameKit/Gradient Sky";
         private const float CapWidth = 0.34f;
+
+        // The road that falls away.
+        private const int FadeZone = 7;
 
         /// <summary>Builds and saves the scene. Safe to run more than once. Editor main thread only.</summary>
         public static void BuildWorld()
@@ -63,6 +68,14 @@ namespace SpeedRunner.EditorTools
         public static string AreaPath(AreaId area)
         {
             return AreaFolder + "/SR_" + area + ".prefab";
+        }
+
+        /// <summary>Gives the areas of a build in the order of the road: the hall, and each zone that a runner can reach with what lies behind it.</summary>
+        /// <param name="course">The course of the build.</param>
+        /// <returns>The areas.</returns>
+        internal static AreaId[] AreasOf(CourseMap course)
+        {
+            return Enumerable.Range(0, 1 + (2 * course.LastZone)).Select(number => (AreaId)number).ToArray();
         }
 
         private static void BuildScene()
@@ -85,25 +98,48 @@ namespace SpeedRunner.EditorTools
             Assign(snow, "_art", art);
             Assign(snow, "_tuning", snowTuning);
             Assign(snow, "_floor", floor);
+            var trails = New<RunnerTrails>("Trails");
+            Assign(trails, "_solid", solid);
             var shades = New<FootShades>("Shades");
             Assign(shades, "_art", art);
             SpeedCamera view = BuildCamera();
             TaviView tavi = BuildTavi(solid);
             CrewView3D crew = BuildCrew(solid);
             KlonkView klonk = BuildKlonk();
+            TyreView tyres = BuildTyres(TyresName);
 
             var scenery = new WorldScenery(course, areas, palette, solid);
             var colliders = new WorldColliders(course);
-            AreaRoot[] roots = Areas.Select(area => BuildArea(area, scenery, colliders)).ToArray();
+            var zones = new List<ZoneView>();
+            AreaRoot[] roots = AreasOf(course).Select(area => BuildArea(area, scenery, colliders, course, palette, art, zones)).ToArray();
             tavi.SetBay(scenery.WaitingRing.ToArray());
             tavi.SetPrize(scenery.Prize.ToArray());
+            var rack = tavi.gameObject.AddComponent<ShoeRack>();
+            rack.Configure(tavi.GetComponentsInChildren<Renderer>(true).First(part => part.name == PrefabBuilder.Shoes), scenery.ShoeRows.ToArray());
+            tavi.SetShoes(rack);
             Transform far = new GameObject(FarName).transform;
             scenery.BuildFar(far);
             AreaStreamer streamer = BuildLight(roots, far, palette, course.Data(AreaId.Hall));
+            streamer.SetPairs(scenery.FarPairs);
+            streamer.SetDynamo(scenery.DynamoLocked.ToArray(), scenery.DynamoUnlocked);
+            tyres.SetShelters(scenery.Shelters.ToArray());
+            TyreView ramp = null;
+            FinishView finish = null;
+            int end = Array.FindIndex(roots, root => root.Area == AreaId.Crown);
+            if (end >= 0)
+            {
+                ramp = BuildTyres(RampTyresName);
+                zones.Add(BuildChase(new GrandPlan(course).Seat.At));
+                finish = BuildFinish(roots[end].Root.transform, art);
+            }
 
             var host = new GameObject(BootstrapName);
-            var session = BuildModules(host.transform, art, snowTuning, out GameModule game);
-            game.SetScene(session, floor, snow, shades, streamer, view, tavi, crew, klonk);
+            var loops = Child<LoopPlayer>("Loops", host.transform);
+            loops.Configure(Sound("mus-hall"), Sound("mus-run"), Sound("sfx-spin-ring-loop"), Sound("sfx-tyre-roll-loop"), Sound("sfx-belt-hum-loop"),
+                Array.Exists(roots, root => root.Area == AreaId.Zone9) ? Sound("mus-chase") : null);
+            var session = BuildModules(host.transform, course.LastZone, art, snowTuning, out GameModule game);
+            game.SetScene(session, floor, snow, trails, shades, streamer, view, tavi, crew, klonk, tyres, zones.ToArray(), loops);
+            game.SetEnd(ramp, finish);
             Save(scene);
             Debug.Log("[SpeedRunner] world: " + ProjectSetup.WorldScenePath + ", areas " + roots.Length + ", props " + scenery.Count + ", batches " + scenery.Batches + ", colliders " + colliders.Count +
                       ", grey boxes " + scenery.GreyBoxes.Count + (scenery.GreyBoxes.Count > 0 ? ": " + string.Join(", ", scenery.GreyBoxes) : string.Empty));
@@ -118,23 +154,135 @@ namespace SpeedRunner.EditorTools
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static AreaRoot BuildArea(AreaId area, WorldScenery scenery, WorldColliders colliders)
+        // The views of a zone lie below its root and are shown and hidden with it.
+        private static AreaRoot BuildArea(AreaId area, WorldScenery scenery, WorldColliders colliders, CourseMap course, PaletteData palette, FloorArt art, List<ZoneView> zones)
         {
             var root = new GameObject(area.ToString());
             scenery.Build(area, root.transform);
             colliders.Build(area, root.transform);
+            if (area != AreaId.Hall && area != AreaId.Crown && !Road.IsPlaza(area))
+            {
+                zones.AddRange(BuildViews(area, root.transform, scenery, course, palette, art));
+            }
+
             PrefabUtility.SaveAsPrefabAssetAndConnect(root, AreaPath(area), InteractionMode.AutomatedAction, out bool saved);
             return saved ? new AreaRoot { Area = area, Root = root } : throw new IOException("could not save " + AreaPath(area));
         }
 
-        private static RunSession BuildModules(Transform host, FloorArt art, SnowTuning snowTuning, out GameModule game)
+        // One view for each danger that a zone has in its data, asked for as in DangerClocks.OfZone. Tyres and Klonk are bodies of the scene.
+        private static List<ZoneView> BuildViews(AreaId area, Transform root, WorldScenery scenery, CourseMap course, PaletteData palette, FloorArt art)
+        {
+            var views = new List<ZoneView>();
+            AreaData zone = course.Data(area);
+            if (zone.wind?.push?.Length > 0)
+            {
+                var wind = new WindMeshes(new AlleyPlan(course, area), palette);
+                views.Add(wind.Build(root));
+                Note(scenery, wind.Missing, wind.Small);
+            }
+
+            if (zone.press?.count > 0)
+            {
+                var presses = new PressMeshes(new PressPlan(course, area), palette);
+                views.Add(presses.Build(root));
+                Note(scenery, presses.Missing, presses.Small);
+            }
+
+            if (zone.belts?.blocks?.Length > 0)
+            {
+                var belts = new BeltMeshes(new BeltPlan(course, area), palette);
+                views.Add(belts.Build(root));
+                Note(scenery, belts.Missing, belts.Small);
+            }
+
+            if (zone.fade?.sections?.Length > 0)
+            {
+                views.Add(BuildFade(Road.NumberOf(area), root, course, art));
+            }
+
+            if (zone.swing?.groups?.Length > 0)
+            {
+                var swings = new SwingMeshes(new SwingPlan(course, area), palette);
+                views.Add(swings.Build(root, art));
+                Note(scenery, swings.Missing, swings.Small);
+            }
+
+            if (Beacons.Has(zone))
+            {
+                views.Add(GrandMeshes.Build(Road.NumberOf(area), new GrandPlan(course), palette, root));
+            }
+
+            return views;
+        }
+
+        private static void Note(WorldScenery scenery, IEnumerable<string> missing, IEnumerable<Renderer> small)
+        {
+            scenery.GreyBoxes.UnionWith(missing);
+            scenery.HideFar(small);
+        }
+
+        // The keys that fall belong to the floor. Only the strip beside them is made here: it climbs with the road on its right, where nobody walks.
+        // In zone 9 the runner knows it already.
+        private static FadeView BuildFade(int zone, Transform parent, CourseMap course, FloorArt art)
+        {
+            var view = Child<FadeView>("Fade", parent);
+            if (zone != FadeZone)
+            {
+                view.Configure(zone, null);
+                return view;
+            }
+
+            var strip = Child<FadeStrip>("Strip", view.transform);
+            V3 from = course.ToWorld(Road.Zone(FadeZone), FadeStrip.FromM, FadeStrip.SideU);
+            V3 to = course.ToWorld(Road.Zone(FadeZone), FadeStrip.FromM + FadeStrip.Length, FadeStrip.SideU);
+            var way = new Vector3(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
+            strip.transform.SetPositionAndRotation(new Vector3(from.X, from.Y, from.Z), Quaternion.LookRotation(way));
+            strip.Art = art;
+            view.Configure(zone, strip);
+            return view;
+        }
+
+        private static Texture2D InterfacePicture(string file)
+        {
+            return PrefabBuilder.Need<Texture2D>(TextureRules.InterfaceFolder + "/" + file);
+        }
+
+        // Like a grey box: while the picture of a zone has not arrived, the one of the start screen stands in and the log says so.
+        private static Texture2D ZonePicture(int zone)
+        {
+            string file = "ui-zone-" + zone + ".jpg";
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(TextureRules.InterfaceFolder + "/" + file);
+            if (picture == null)
+            {
+                Debug.LogWarning("[SpeedRunner] world: no " + file + ", ui-home.jpg stands in");
+                picture = InterfacePicture("ui-home.jpg");
+            }
+
+            return picture;
+        }
+
+        private static AudioClip Sound(string name)
+        {
+            return PrefabBuilder.Need<AudioClip>(AudioRules.Folder + "/" + name + ".wav");
+        }
+
+        private static RunSession BuildModules(Transform host, int zones, FloorArt art, SnowTuning snowTuning, out GameModule game)
         {
             var sound = Child<AudioCueService>("Audio", host);
+            sound.Configure(SoundLibrary.Build());
             var effects = Child<EffectsService>("Effects", host);
             var input = Child<PlayerInputHub>("Input", host);
             input.Configure(PrefabBuilder.Need<InputActionAsset>(InputPath));
             var ui = Child<UiModule>("Interface", host);
             ui.Configure(PrefabBuilder.Need<TextAsset>(TextPath));
+            ui.SetPictures(new UiPictures
+            {
+                home = InterfacePicture("ui-home.jpg"),
+                map = InterfacePicture("ui-map.jpg"),
+                sneakers = InterfacePicture("ui-sneakers.png"),
+                runner = InterfacePicture("ui-runner.png"),
+                zones = Enumerable.Range(1, zones).Select(ZonePicture).ToArray(),
+            });
             ui.SetSigns(UnityEngine.Object.FindObjectsByType<WorldSign>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             game = Child<GameModule>("Game", host);
             game.SetData(FloorLabBuilder.AreaTexts(), FloorLabBuilder.KeyTexts(), PrefabBuilder.Need<TextAsset>(CrewPath), art, snowTuning);
@@ -144,7 +292,7 @@ namespace SpeedRunner.EditorTools
             }
 
             // The bootstrapper composes the modules in this order; it comes last, so that nothing awakes half made.
-            host.gameObject.AddComponent<KitBootstrapper>().Configure(PrefabBuilder.Need<KitTuning>(ProjectSetup.KitTuningPath), new MonoBehaviour[] { sound, effects, input, ui, game });
+            host.gameObject.AddComponent<KitBootstrapper>().Configure(ProjectSetup.ApplyKitTuning(), new MonoBehaviour[] { sound, effects, input, ui, game });
             return session;
         }
 
@@ -156,13 +304,7 @@ namespace SpeedRunner.EditorTools
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
             sun.shadowNormalBias = 0.3f;
-            Material sky = AssetDatabase.LoadAssetAtPath<Material>(FloorLabBuilder.SkyPath);
-            if (sky == null)
-            {
-                sky = new Material(Shader.Find(SkyShader));
-                AssetDatabase.CreateAsset(sky, FloorLabBuilder.SkyPath);
-            }
-
+            Material sky = FloorLabBuilder.BuildSky();
             var streamer = sun.gameObject.AddComponent<AreaStreamer>();
             streamer.Configure(sun, sky, roots, far);
 
@@ -234,6 +376,43 @@ namespace SpeedRunner.EditorTools
             klonk.Configure(PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.VertexLitFade)), PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.MarkRing)),
                 model.GetComponent<Animator>(), parts.First(part => part.name == PrefabBuilder.KlonkBody), parts.First(part => part.name == PrefabBuilder.KlonkBoot));
             return klonk;
+        }
+
+        // A second body of him with a view of its own: the first one follows the clock of zone 2. Like that one it lies beside the areas, for he
+        // runs on from zone 9 to the Crown.
+        private static ChaseView BuildChase(Vector3 seat)
+        {
+            var chase = New<ChaseView>("Klonk of the chase");
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(PrefabBuilder.Need<GameObject>(PrefabBuilder.KlonkPath), chase.transform);
+            var ball = (GameObject)PrefabUtility.InstantiatePrefab(PrefabBuilder.Need<GameObject>(PrefabBuilder.PropPath(PropList.Snowball)), chase.transform);
+            Renderer[] parts = model.GetComponentsInChildren<Renderer>(true);
+            chase.Configure(Road.NumberOf(AreaId.Zone9), PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.VertexLitFade)),
+                PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.MarkRing)), model.GetComponent<Animator>(),
+                new[] { parts.First(part => part.name == PrefabBuilder.KlonkBody), parts.First(part => part.name == PrefabBuilder.KlonkBoot) }, ball.GetComponentInChildren<Renderer>(true), seat);
+            return chase;
+        }
+
+        // The lights and the beam are looked for in the finished root: as it became a prefab, the scene may have lost the ones that were put there.
+        private static FinishView BuildFinish(Transform crown, FloorArt art)
+        {
+            var effects = New<FinaleEffects>("Finale");
+            effects.Configure(PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.Picture)), art);
+            var medal = (GameObject)PrefabUtility.InstantiatePrefab(PrefabBuilder.Need<GameObject>(PrefabBuilder.PropPath(PropList.Medal)), effects.transform);
+            medal.transform.localScale = WonMedalSize * Vector3.one;
+            var finish = effects.gameObject.AddComponent<FinishView>();
+            Transform props = crown.Find(WorldScenery.PropsName);
+            finish.Configure(effects, props.Find(WorldScenery.CrownName).GetComponentsInChildren<Renderer>(true).FirstOrDefault(part => part.name == PropList.CrownLights),
+                props.Find(WorldScenery.BeamName).GetComponentInChildren<Renderer>(true), medal.transform);
+            return finish;
+        }
+
+        // TyreView makes the tyres themselves when the game starts.
+        private static TyreView BuildTyres(string name)
+        {
+            var tyres = New<TyreView>(name);
+            tyres.Configure(PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.VertexLitFade)), PrefabBuilder.Need<Material>(MaterialBuilder.PathOf(MaterialBuilder.MarkBand)),
+                PrefabBuilder.Need<GameObject>(PrefabBuilder.PropPath(PropList.Tyre)));
+            return tyres;
         }
 
         private static RunnerAnimator Runner(string id, string title, Transform parent)

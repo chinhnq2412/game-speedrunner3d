@@ -12,8 +12,15 @@ namespace SpeedRunner.UI
     /// </summary>
     internal sealed class Controls
     {
-        private const float KnobSize = 136f;
-        private const float KnobTravel = 120f;
+        // Sizes and places inside the normal controls. Large ones have everything in them larger by the same factor.
+        private const float StickSize = 304f, KnobSize = 136f, KnobTravel = 120f;
+        private const float JumpSize = 236f, JumpIcon = 84f, JumpIconY = 97f, JumpLabelY = 157f, JumpLabelWidth = 200f;
+        private const float RingSize = 168f, RingIcon = 60f, RingIconY = 66f, RingLabelY = 112f, RingLabelWidth = 150f;
+        private const float LabelHeight = 46f;
+
+        // A label in larger letters goes down by this part of what it grows, away from the icon above it.
+        private const float LabelSinks = 0.3f;
+        private const float PauseSize = 124f;
         private const float RestOpacity = 0.6f;
         private const float ReturnSeconds = 0.15f;
         private const float JumpPressed = 0.94f;
@@ -21,12 +28,18 @@ namespace SpeedRunner.UI
         private readonly UiContext _ui;
         private readonly RectTransform _root;
         private readonly RectTransform _stick;
+        private readonly ShapeGraphic _stickBase;
+        private readonly ShapeGraphic _knobShape;
         private readonly RectTransform _knob;
         private readonly CanvasGroup _stickGroup;
         private readonly RectTransform _jump;
         private readonly RectTransform _jumpFace;
+        private readonly ShapeGraphic _jumpPlate;
+        private readonly ShapeGraphic _jumpIcon;
         private readonly Text _jumpText;
         private readonly RectTransform _pause;
+        private readonly RectTransform _pauseFace;
+        private readonly UiButton _pauseButton;
         private readonly RectTransform _ring;
         private readonly RectTransform _ringFace;
         private readonly ShapeGraphic _ringPlate;
@@ -39,59 +52,79 @@ namespace SpeedRunner.UI
         public Controls(UiContext ui, Transform parent, Action pause, Action ring)
         {
             _ui = ui;
-            HudLayout layout = ui.Layout;
             _root = HudFactory.Layer("Controls", parent);
 
-            _stick = HudFactory.Node("Stick", _root, layout.Stick);
+            _stick = HudFactory.Node("Stick", _root, default);
             _stickGroup = _stick.gameObject.AddComponent<CanvasGroup>();
             _stickGroup.blocksRaycasts = false;
-            HudFactory.Shape("Base", _stick, new UiRect(0f, 0f, layout.Stick.W, layout.Stick.H), DrawStick);
-            _knob = HudFactory.Shape("Knob", _stick, UiRect.Around(0.5f * layout.Stick.W, 0.5f * layout.Stick.H, KnobSize, KnobSize),
-                (mesh, w, h) => DrawRound(mesh, w, UiTokens.Cream, UiTokens.Drop)).rectTransform;
+            _stickBase = HudFactory.Shape("Base", _stick, default, DrawStick);
+            _knobShape = HudFactory.Shape("Knob", _stick, default, (mesh, w, h) => DrawRound(mesh, w, UiTokens.Cream, UiTokens.Drop));
+            _knob = _knobShape.rectTransform;
 
-            _jump = HudFactory.Node("Jump", _root, layout.Jump);
-            UiRect jumpBox = Inside(layout.Jump);
-            _jumpFace = HudFactory.Node("Face", _jump, jumpBox);
-            HudFactory.Shape("Plate", _jumpFace, jumpBox, (mesh, w, h) => DrawRound(mesh, w, UiTokens.Amber, UiTokens.Drop));
-            HudFactory.Icon("Icon", _jumpFace, UiRect.Around(118f, 97f, 84f, 84f), UiIcon.Jump, UiTokens.Ink);
-            _jumpText = HudFactory.Label(ui, "Label", _jumpFace, new UiRect(18f, 134f, 200f, 46f), UiTokens.Label, UiTokens.Ink,
-                TextAnchor.MiddleCenter);
+            _jump = HudFactory.Node("Jump", _root, default);
+            _jumpFace = HudFactory.Node("Face", _jump, default);
+            _jumpPlate = HudFactory.Shape("Plate", _jumpFace, default, (mesh, w, h) => DrawRound(mesh, w, UiTokens.Amber, UiTokens.Drop));
+            _jumpIcon = HudFactory.Icon("Icon", _jumpFace, default, UiIcon.Jump, UiTokens.Ink);
+            _jumpText = HudFactory.Label(ui, "Label", _jumpFace, default, UiTokens.Label, UiTokens.Ink, TextAnchor.MiddleCenter);
 
-            _pause = HudFactory.Node("Pause", _root, layout.PauseTouch);
+            _pause = HudFactory.Node("Pause", _root, default);
             _pause.gameObject.AddComponent<KitHitArea>();
-            UiButton pauseButton = _pause.gameObject.AddComponent<UiButton>();
-            RectTransform pauseFace = HudFactory.Node("Face", _pause, new UiRect(10f, 10f, 124f, 124f));
-            ShapeGraphic pausePlate = HudFactory.Shape("Plate", pauseFace, new UiRect(0f, 0f, 124f, 124f),
-                (mesh, w, h) => DrawRound(mesh, w, UiTokens.Indigo, pauseButton.Pressed ? 2f : UiTokens.Drop));
-            HudFactory.Icon("Icon", pauseFace, UiRect.Around(62f, 62f, 64f, 64f), UiIcon.Pause, UiTokens.Cream);
-            pauseButton.Configure(ui, pauseFace, pausePlate, pause);
+            _pauseButton = _pause.gameObject.AddComponent<UiButton>();
+            _pauseFace = HudFactory.Node("Face", _pause, default);
+            ShapeGraphic pausePlate = HudFactory.Shape("Plate", _pauseFace, new UiRect(0f, 0f, PauseSize, PauseSize),
+                (mesh, w, h) => DrawRound(mesh, w, UiTokens.Indigo, _pauseButton.Pressed ? 2f : UiTokens.Drop));
+            HudFactory.Icon("Icon", _pauseFace, UiRect.Around(0.5f * PauseSize, 0.5f * PauseSize, 64f, 64f), UiIcon.Pause, UiTokens.Cream);
+            _pauseButton.Configure(ui, _pauseFace, pausePlate, pause);
 
-            _ring = HudFactory.Node("SpinRing", _root, layout.Ring);
+            _ring = HudFactory.Node("SpinRing", _root, default);
             _ring.gameObject.AddComponent<KitHitArea>();
             _ringButton = _ring.gameObject.AddComponent<UiButton>();
-            UiRect ringBox = Inside(layout.Ring);
-            _ringFace = HudFactory.Node("Face", _ring, ringBox);
-            _ringPlate = HudFactory.Shape("Plate", _ringFace, ringBox, DrawRing);
-            _ringIcon = HudFactory.Shape("Icon", _ringFace, UiRect.Around(84f, 66f, 60f, 60f),
+            _ringFace = HudFactory.Node("Face", _ring, default);
+            _ringPlate = HudFactory.Shape("Plate", _ringFace, default, DrawRing);
+            _ringIcon = HudFactory.Shape("Icon", _ringFace, default,
                 (mesh, w, h) => IconSet.Draw(mesh, _ringLocked ? UiIcon.Lock : UiIcon.Spin, 0.5f * w, 0.5f * h, h, RingInk));
-            _ringText = HudFactory.Label(ui, "Label", _ringFace, new UiRect(9f, 90f, 150f, 44f), UiTokens.Label, UiTokens.Cream,
-                TextAnchor.MiddleCenter);
+            _ringText = HudFactory.Label(ui, "Label", _ringFace, default, UiTokens.Label, UiTokens.Cream, TextAnchor.MiddleCenter);
             _ringButton.Configure(ui, _ringFace, _ringPlate, ring);
+            Place();
         }
 
         private uint RingInk => _ringLocked ? UiTokens.LockInk : _ringOn ? UiTokens.Ink : UiTokens.Cream;
 
+        // How much larger than normal the controls are drawn; the layout knows it from the setting "Button size".
+        private float Factor => _ui.Layout.Stick.W / StickSize;
+
+        /// <summary>Puts everything on its place, in the size of the setting "Button size" and on the sides of "Jump side".</summary>
         public void Place()
         {
             HudLayout layout = _ui.Layout;
+            float factor = Factor;
+            HudFactory.Put(_stick, layout.Stick);
+            HudFactory.Put(_stickBase.rectTransform, Inside(layout.Stick));
+            HudFactory.Put(_knob, UiRect.Around(0.5f * layout.Stick.W, 0.5f * layout.Stick.H, factor * KnobSize, factor * KnobSize));
             HudFactory.Put(_jump, layout.Jump);
+            HudFactory.Put(_jumpFace, Inside(layout.Jump));
+            HudFactory.Put(_jumpPlate.rectTransform, Inside(layout.Jump));
+            HudFactory.Put(_jumpIcon.rectTransform, UiRect.Around(0.5f * layout.Jump.W, factor * JumpIconY, factor * JumpIcon, factor * JumpIcon));
+
+            // Only the place that a finger meets grows: a larger pause button would reach into the Medals.
             HudFactory.Put(_pause, layout.PauseTouch);
+            HudFactory.Put(_pauseFace, UiRect.Around(0.5f * layout.PauseTouch.W, 0.5f * layout.PauseTouch.H, PauseSize, PauseSize));
+            _pauseButton.FaceMoved();
             HudFactory.Put(_ring, layout.Ring);
+            HudFactory.Put(_ringFace, Inside(layout.Ring));
+            _ringButton.FaceMoved();
+            HudFactory.Put(_ringPlate.rectTransform, Inside(layout.Ring));
+            HudFactory.Put(_ringIcon.rectTransform, UiRect.Around(0.5f * layout.Ring.W, factor * RingIconY, factor * RingIcon, factor * RingIcon));
+            _stickBase.Redraw();
+            _knobShape.Redraw();
+            _jumpPlate.Redraw();
+            _jumpIcon.Redraw();
+            Translate();
         }
 
         public void Translate()
         {
-            HudFactory.Fit(_jumpText, _ui.Text.Get(TextIds.Jump), UiTokens.Label, 200f);
+            WriteLabel(_jumpText, TextIds.Jump, _ui.Layout.Jump.W, JumpLabelY, JumpLabelWidth);
             WriteRing();
         }
 
@@ -120,16 +153,18 @@ namespace SpeedRunner.UI
             Vector2 knob;
             if (touch != null)
             {
-                // The kit counts from the bottom left of the safe area, in the same pixels as this canvas.
-                middle = new Vector2(layout.Safe.X + touch.BaseX, layout.Safe.Bottom - touch.BaseY);
-                knob = new Vector2(touch.KnobX - touch.BaseX, touch.BaseY - touch.KnobY);
+                // The kit counts from the bottom left of the safe area, in the same pixels as this canvas. It knows the stick at the left
+                // only: with the jump button there the fingers are told to it in the mirror, and its answer is mirrored back here.
+                float side = layout.JumpLeft ? -1f : 1f;
+                middle = new Vector2((layout.JumpLeft ? layout.Safe.Right : layout.Safe.X) + side * touch.BaseX, layout.Safe.Bottom - touch.BaseY);
+                knob = new Vector2(side * (touch.KnobX - touch.BaseX), touch.BaseY - touch.KnobY);
                 held = touch.StickActive;
                 jumpHeld = touch.JumpHeld;
             }
             else
             {
                 middle = new Vector2(layout.Stick.CentreX, layout.Stick.CentreY);
-                knob = new Vector2(x, -y) * KnobTravel;
+                knob = new Vector2(x, -y) * (Factor * KnobTravel);
             }
 
             HudFactory.Put(_stick, UiRect.Around(middle.x, middle.y, layout.Stick.W, layout.Stick.H));
@@ -144,9 +179,18 @@ namespace SpeedRunner.UI
         {
             string id = _ringOn && !_ringLocked ? TextIds.Stop : TextIds.Spin;
             _ringText.color = HudFactory.ColourOf(RingInk);
-            HudFactory.Fit(_ringText, _ui.Text.Get(id), UiTokens.Label, 150f);
+            WriteLabel(_ringText, id, _ui.Layout.Ring.W, RingLabelY, RingLabelWidth);
             _ringPlate.Redraw();
             _ringIcon.Redraw();
+        }
+
+        // The letters follow the setting "Text size" alone; a large button gives them more room.
+        private void WriteLabel(Text text, string id, float button, float middle, float width)
+        {
+            float factor = Factor;
+            HudFactory.Fit(text, _ui.Text.Get(id), UiTokens.Label, factor * width);
+            float down = LabelSinks * (text.fontSize - UiTokens.Label) / factor;
+            HudFactory.Put(text.rectTransform, UiRect.Around(0.5f * button, factor * (middle + down), factor * width, LabelHeight));
         }
 
         private void DrawRing(ShapeMesh mesh, float w, float h)

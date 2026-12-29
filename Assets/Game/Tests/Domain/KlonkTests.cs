@@ -277,12 +277,63 @@ namespace SpeedRunner.Tests.Domain
             }
         }
 
-        /// <summary>From level 8 on a runner who does not stop is through fence B before a ring can lock.</summary>
+        /// <summary>
+        /// Nobody up to level 21 gets through the yard by running straight ahead along the middle: a runner who would be through a fence
+        /// before the ring locks is aimed at earlier. From level 24 on he is out of every box before Klonk is there, the reward of training.
+        /// Every ring is seen to follow for 0.35 s and then lies still for 0.9 s, however early he aims. This holds for who runs in from the
+        /// gate; who waits in box A until Klonk is free meets him sooner.
+        /// </summary>
         [Test]
-        public void FastRunnersAreThroughBeforeTheLock()
+        public void RunningStraightAheadIsNoWayThrough()
         {
-            Assert.That(Dodge(7, 9f, 0f, out _, out _, out _), Is.True);
-            Assert.That(Dodge(9, 9f, 0f, out _, out _, out _), Is.False);
+            for (int level = 0; level <= SpeedLadder.MaxLevel; level++)
+            {
+                for (float u = -0.6f; u <= 0.61f; u += 0.3f)
+                {
+                    bool hit = Straight(level, u, out float follows, out float still, out string where);
+                    TestContext.WriteLine("level " + level + ", u " + u + ": " + where);
+                    Assert.That(follows, Is.GreaterThanOrEqualTo(0.35f - 1.5f * Tick), "level " + level + ", u " + u + ": seconds a ring follows him");
+                    Assert.That(still, Is.GreaterThanOrEqualTo(0.9f - 1.5f * Tick), "level " + level + ", u " + u + ": seconds it lies still");
+                    if (level <= 21 || level >= 24)
+                    {
+                        Assert.That(hit, Is.EqualTo(level <= 21), "level " + level + ", u " + u);
+                    }
+                }
+            }
+        }
+
+        // Runs straight through the whole yard. Gives the shortest times for which a ring of the walk followed him and lay still.
+        private static bool Straight(int level, float u, out float follows, out float still, out string where)
+        {
+            var klonk = new KlonkClock(Rig.Course.Data(AreaId.Zone2), Rig.Course);
+            RunnerMotion runner = Rig.Runner(level, Rig.Course.ToWorld(AreaId.Plaza1, 18f, u));
+            follows = 99f;
+            still = 99f;
+            float seen = 0f;
+            float locked = 0f;
+            for (int i = 0; i < 60 * 30 && runner.State.Area != AreaId.Plaza2; i++)
+            {
+                klonk.Tick(runner.State, Tick);
+                runner.Tick(Rig.Push(0f), Tick);
+                if (klonk.LandedNow && klonk.Stage == KlonkStage.Stuck && klonk.Box > 0)
+                {
+                    follows = Math.Min(follows, seen);
+                    still = Math.Min(still, locked);
+                }
+
+                DangerView view = View(klonk);
+                bool aims = view.Marks.Count > 0 && klonk.Stage != KlonkStage.SpringBack;
+                seen = !aims ? 0f : view.RingLocked ? seen : seen + Tick;
+                locked = aims && view.RingLocked ? locked + Tick : 0f;
+                if (klonk.Hits(runner.State))
+                {
+                    where = "hit at m " + runner.State.M + " in box " + klonk.Box + " while " + klonk.Stage;
+                    return true;
+                }
+            }
+
+            where = "through";
+            return false;
         }
 
         /// <summary>
@@ -469,6 +520,70 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(klonk.Stage, Is.EqualTo(KlonkStage.Walking));
             Assert.That(nearest, Is.EqualTo(1.6f).Within(0.05f), "metres from his middle");
             Assert.That(ticks * Tick, Is.LessThan(6f / SpeedLadder.TopSpeed(level) + 0.9f), "seconds to get past him");
+        }
+
+        /// <summary>
+        /// A stomp goes over the heads and no higher, so that his face stays near the picture. The way over a fence of 2.6 m is higher,
+        /// forwards to the next box and backwards after a Tavi who has run back through the mouth.
+        /// </summary>
+        [Test]
+        public void OnlyTheHopOverAFenceIsHigh()
+        {
+            KlonkClock klonk = AtSpringBack();
+            Assert.That(HighestIn(klonk, KlonkStage.SpringBack, At(28f, 0f), out _), Is.EqualTo(3.2f).Within(0.01f), "metres over the fence");
+            float stomp = HighestIn(StompAt(klonk, At(40f, 0f)), KlonkStage.Stomping, At(40f, 0f), out _);
+            Assert.That(stomp, Is.EqualTo(KlonkClock.StompHeight).Within(0.01f), "metres of a stomp");
+            Assert.That(stomp, Is.GreaterThan(1.8f), "over the tallest runner");
+
+            // At full speed the place where he will be lies behind the fence at 24 m, though he is still in box B.
+            RunnerState turns = At(32.5f, 0f);
+            turns.Velocity = new V3(0f, 0f, -24f);
+            KlonkClock after = StompAt(InBoxB(out _), turns);
+            DangerView view = default;
+            after.Fill(ref view);
+            Assert.That(view.Marks[0].M, Is.LessThan(24f), "the ring lies before the fence");
+            Assert.That(HighestIn(after, KlonkStage.Stomping, turns, out _), Is.EqualTo(3.2f).Within(0.01f), "metres on the way back over the fence");
+        }
+
+        /// <summary>As he takes off his legs still push. In the low hop and in the high one a runner passes below him from the same share of the way on.</summary>
+        [Test]
+        public void ARunnerPassesBelowBothHopsFromTheSameShareOn()
+        {
+            KlonkClock klonk = AtSpringBack();
+            HighestIn(klonk, KlonkStage.SpringBack, At(28f, 0f), out float high);
+            HighestIn(StompAt(klonk, At(40f, 0f)), KlonkStage.Stomping, At(40f, 0f), out float low);
+            TestContext.WriteLine("he pushes for {0:P0} of the high hop and for {1:P0} of the low one", high, low);
+            Assert.That(high, Is.InRange(0.04f, 0.12f), "share of the way over a fence in which he pushes");
+            Assert.That(low, Is.InRange(0.04f, 0.12f), "share of a stomp in which he pushes");
+        }
+
+        private static KlonkClock StompAt(KlonkClock klonk, in RunnerState bait)
+        {
+            for (int i = 0; i < 60 * 12 && klonk.Stage != KlonkStage.Stomping; i++)
+            {
+                klonk.Tick(bait, Tick);
+            }
+
+            Assert.That(klonk.Stage, Is.EqualTo(KlonkStage.Stomping));
+            return klonk;
+        }
+
+        // Goes through one hop: how high his boots come, and for which share of the way his legs push whoever stands beside him.
+        private static float HighestIn(KlonkClock klonk, KlonkStage stage, in RunnerState tavi, out float pushes)
+        {
+            float highest = 0f;
+            int steps = 0, pushed = 0;
+            for (; steps < 60 * 4 && klonk.Stage == stage; steps++)
+            {
+                highest = Math.Max(highest, klonk.Lift);
+                V3 body = Rig.Course.ToWorld(AreaId.Zone2, klonk.BodyM, klonk.BodyU);
+                float x = body.X + 0.5f, z = body.Z, vx = 0f, vz = 0f;
+                pushed += klonk.PushAside(ref x, ref z, ref vx, ref vz, 0.35f) ? 1 : 0;
+                klonk.Tick(tavi, Tick);
+            }
+
+            pushes = pushed / (float)steps;
+            return highest;
         }
 
         /// <summary>The stuck boot is the danger itself: it does not push, it knocks out whoever touches it.</summary>

@@ -42,9 +42,13 @@ namespace SpeedRunner.Domain
         private float _yaw;
         private float _deckY;
         private float _peakY;
+        private float _lift;
+        private float _mostLift;
         private float _airTime;
         private float _ringTime;
         private float _ringPush;
+        private float _rideX;
+        private float _rideZ;
         private bool _grounded;
         private bool _jumped;
         private bool _released;
@@ -92,7 +96,7 @@ namespace SpeedRunner.Domain
         /// </summary>
         public float BackStopZ { get; set; } = float.NegativeInfinity;
 
-        /// <summary>Gets or sets the dangers whose bodies push this runner aside. The same list for Tavi and for every co-player.</summary>
+        /// <summary>Gets or sets the dangers that push this runner aside or carry him along. The same list for Tavi and for every co-player.</summary>
         public IReadOnlyList<DangerClock> Bodies { get; set; } = Array.Empty<DangerClock>();
 
         /// <summary>Gets the seconds since the Spin Ring began to unfold, 0 outside it.</summary>
@@ -113,7 +117,7 @@ namespace SpeedRunner.Domain
         /// <returns>True when the ring may unfold.</returns>
         public static bool RingAllowed(in RunnerState state)
         {
-            bool place = state.Area == AreaId.Hall || state.Area == AreaId.Plaza1 || state.Area == AreaId.Plaza2 || state.Area == AreaId.Plaza3;
+            bool place = state.Area == AreaId.Hall || Road.IsPlaza(state.Area);
             return place && state.Grounded && state.Mode == RunnerMode.Run;
         }
 
@@ -233,6 +237,8 @@ namespace SpeedRunner.Domain
             _vx = 0f;
             _vy = 0f;
             _vz = 0f;
+            _rideX = 0f;
+            _rideZ = 0f;
             _airTime = 0f;
             _jumped = false;
         }
@@ -286,6 +292,7 @@ namespace SpeedRunner.Domain
             // The mean of the old and the new speed is the exact way under a constant acceleration.
             float wayX = 0.5f * (beforeX + _vx) * dt;
             float wayZ = 0.5f * (beforeZ + _vz) * dt;
+            CarryAlong(onGround, ref wayX, ref wayZ, dt);
             if (!onGround)
             {
                 Rise(input.JumpHeld, dt);
@@ -300,6 +307,44 @@ namespace SpeedRunner.Domain
             }
 
             return _grounded && _vx * _vx + _vz * _vz > SteppingShare * top * SteppingShare * top;
+        }
+
+        // Wind and moving ground carry a runner; his legs know nothing of it. Where nothing carries him the way stays as it is, to the last bit.
+        private void CarryAlong(bool onGround, ref float wayX, ref float wayZ, float dt)
+        {
+            if (onGround)
+            {
+                FeelGround();
+            }
+
+            if (_rideX != 0f || _rideZ != 0f)
+            {
+                wayX += _rideX * dt;
+                wayZ += _rideZ * dt;
+            }
+
+            for (int i = 0; i < Bodies.Count; i++)
+            {
+                Bodies[i].Drift(_state, out float vx, out float vz);
+                if (vx != 0f || vz != 0f)
+                {
+                    wayX += vx * dt;
+                    wayZ += vz * dt;
+                }
+            }
+        }
+
+        // In a jump he keeps what the ground gave him last.
+        private void FeelGround()
+        {
+            _rideX = 0f;
+            _rideZ = 0f;
+            for (int i = 0; i < Bodies.Count; i++)
+            {
+                Bodies[i].Ride(_state, out float vx, out float vz);
+                _rideX += vx;
+                _rideZ += vz;
+            }
         }
 
         // The wished speed on the map. Uphill a runner makes only a share of its speed, and a slope is longer than its map.
@@ -336,8 +381,11 @@ namespace SpeedRunner.Domain
             }
 
             _released |= !held;
-            _y += MotorMath.StepJump(ref _vy, _numbers, dt, _airTime, _released, ref _cutDone);
+            float step = MotorMath.StepJump(ref _vy, _numbers, dt, _airTime, _released, ref _cutDone);
+            _y += step;
             _peakY = Math.Max(_peakY, _y);
+            _lift += step;
+            _mostLift = Math.Max(_mostLift, _lift);
             _airTime += dt;
         }
 
@@ -458,7 +506,8 @@ namespace SpeedRunner.Domain
 
             if (!wasOnGround && over && _vy <= 0f && _y <= hit.Y && _y >= hit.Y - FallenBelow)
             {
-                bool full = _peakY - hit.Y > FullJumpAbove;
+                // Uphill he lands higher than he left; the way his jump carried him up counts there, and the drop everywhere.
+                bool full = Math.Max(_mostLift, _peakY - hit.Y) > FullJumpAbove;
                 _y = hit.Y;
                 _vy = 0f;
                 _deckY = hit.Y;
@@ -469,6 +518,18 @@ namespace SpeedRunner.Domain
                 _gate.Landed();
                 Landed?.Invoke(full);
                 return;
+            }
+
+            if (over && hit.Y > _deckY && _y < hit.Y && _y >= hit.Y - FallenBelow)
+            {
+                // Uphill at a high level the ground rises faster than a jump: he skims over it until the jump is over.
+                _y = hit.Y;
+            }
+
+            if (over && _y >= hit.Y)
+            {
+                // On the hill the ground sinks or rises under a jump. As long as he is above ground, that ground is his deck.
+                _deckY = hit.Y;
             }
 
             if (_y < _deckY - FallenBelow)
@@ -484,6 +545,8 @@ namespace SpeedRunner.Domain
             _grounded = false;
             _jumped = byJump;
             _airTime = 0f;
+            _lift = 0f;
+            _mostLift = 0f;
             _peakY = _y;
             _mode = RunnerMode.Air;
             _gate.LeftGround(byJump);

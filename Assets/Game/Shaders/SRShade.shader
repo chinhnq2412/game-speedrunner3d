@@ -1,6 +1,6 @@
 // The soft shade right below a runner: it holds the feet to the ground where the sun shadow falls behind the body. One card for
 // each runner lies on the road. UV0: xy 0 to 1 on the card, z 1 when a foot is down and 0 in the middle of a stride. The alpha of
-// the vertex colour is the strength.
+// the vertex colour is the strength. A shade without red belongs to a danger: with the setting "Clear dangers" it is stronger.
 Shader "SR/Shade"
 {
     Properties
@@ -57,13 +57,14 @@ Shader "SR/Shade"
                 float4 nearer = TransformWorldToHClip(positionWS + normalize(_WorldSpaceCameraPos - positionWS) * _Lift);
                 output.positionCS.z = nearer.z / nearer.w * output.positionCS.w;
                 output.place = float4(positionWS, ComputeFogFactor(output.positionCS.z));
-                output.card = half4(input.card.xy * 2.0 - 1.0, input.card.z, input.colour.a);
+                half strength = input.colour.a * (half(1.0) + half(0.25) * _SRClear * (half(1.0) - input.colour.r));
+                output.card = half4(input.card.xy * 2.0 - 1.0, input.card.z, strength);
                 return output;
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                half cover = SRContactShadow(input.card.xy, input.card.z) * input.card.w;
+                half cover = saturate(SRContactShadow(input.card.xy, input.card.z) * input.card.w);
                 return half4(SRFog(_Ink.rgb, input.place.xyz, half(input.place.w)), cover);
             }
             ENDHLSL

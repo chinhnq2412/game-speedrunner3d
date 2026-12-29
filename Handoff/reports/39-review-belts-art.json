@@ -1,0 +1,104 @@
+{
+ "summary": "Independent read-only review of SR-43, first part (models, shaders, floor, view, scene, sounds and tests of zone 6) by a reviewer that did not make them. It read the draft before anything had run in Unity, with rendered previews beside picture 30. Verdict: ready after the fixes, no blocker, five major findings and eight minor ones. All are answered below. The reviewer could not judge batches and frame time, a camera raised through a lamp frame, the shader variant and the seam of the hum: those are left to the PlayMode tests, the stills and the play test.",
+ "files": [
+  "ArtSource/blender/sr_belt_props.py",
+  "ArtSource/blender/sr_backdrop_layout.py",
+  "ArtSource/blender/sr_sounds.py",
+  "Assets/Game/Scripts/Keys/KeyBelts.cs",
+  "Assets/Game/Scripts/Keys/KeyLooks.cs",
+  "Assets/Game/Scripts/Floor/KeyFloor.cs",
+  "Assets/Game/Scripts/Floor/KeyMeshBuilder.cs",
+  "Assets/Game/Scripts/Floor/PartDeckBuilder.cs",
+  "Assets/Game/Scripts/Floor/MeshUpload.cs",
+  "Assets/Game/Scripts/Editor/BeltPlan.cs",
+  "Assets/Game/Scripts/Editor/BeltMeshes.cs",
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/Gameplay/BeltView.cs",
+  "Assets/Game/Scripts/Gameplay/LoopFollower.cs",
+  "Assets/Game/Shaders/SRKeyCap.shader",
+  "Assets/Game/Shaders/SRLamp.shader",
+  "Assets/Game/Tests/Floor/KeyBeltTests.cs",
+  "Assets/Game/Tests/PlayMode/KeyFloorWorldTests.cs",
+  "Assets/Game/Tests/PlayMode/BeltWorldTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "The ring of snow round a key, its tilt and its lift differ from row to row. The picture of a belt slides by one row and then goes on from the row behind it, so the snow round every key jumps up to five times a second.",
+   "answer": "Fixed. All rows of a block take tilt, lift and snow from its first row (KeyBelts.LikeOf, KeyBelts.Along). New test AllRowsOfABeltLookAlike compares the built meshes point for point at three levels of detail."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "The grain of the snow on the caps stands still in the world while the keys travel, so it seems to flow over them.",
+   "answer": "Fixed. The way of each belt goes to the shader, counted from 0 to 25 m, after which the grain repeats; the caps read the grain at the place where they came from."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "Zone 6 has no railing, unlike the zones before, although the road has a wall there in the rules.",
+   "answer": "Fixed. The railing of zone 2 runs along both sides, in batches of its own."
+  },
+  {
+   "id": 4,
+   "severity": "major",
+   "what": "Both lips of a slot are turned the wrong way: their dark inner faces look away from the slot.",
+   "answer": "Fixed in BeltPlan.cs."
+  },
+  {
+   "id": 5,
+   "severity": "major",
+   "what": "Snow stands up through the comb plates, the lips and the hatches, and the slot of the roller is filled with piled snow.",
+   "answer": "Fixed. The slot is a dark pit without snow, the keys of the first and the last row end under the combs, and the snow stays below the plates and round the hatches."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "When the belts begin anew, by a free return or by Calm dangers on the way, the picture between two steps runs back all the way and the keys are gone for one picture.",
+   "answer": "Fixed. New test TheKeysStayOnTheirBeltsWhenTheyBeginAnew."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The rollers turn on during a pause.",
+   "answer": "Fixed. They turn with the steps of the game now, as slowly as the belts under Calm dangers, and stand still under Less motion."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "The bounds of the key meshes do not know that keys travel up to one metre, so a chunk could vanish at the edge of the picture.",
+   "answer": "Fixed. The bounds have one more metre at both ends where keys travel."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "The belt that helps has the same single chevron as the others and differs by its colour alone.",
+   "answer": "Fixed. The belt that helps has the double chevron in aqua, the others the single white one that points back."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "The hum of the belts stops at once at both arches.",
+   "answer": "Fixed. It fades with the distance on the plazas before and behind them too."
+  },
+  {
+   "id": 11,
+   "severity": "minor",
+   "what": "Clear dangers makes the lamps brighter, not the lines of light on the frames.",
+   "answer": "Fixed in SRLamp.shader."
+  },
+  {
+   "id": 12,
+   "severity": "minor",
+   "what": "The state of all belt keys is written in every picture, wherever Tavi is.",
+   "answer": "Fixed. It is written from 120 m before the zone to 60 m behind it."
+  },
+  {
+   "id": 13,
+   "severity": "minor",
+   "what": "Three tests prove less than their names say: one hears the first tick for the second, one compares the rollers with nothing, one leaves the keys on belts out.",
+   "answer": "Fixed for the first two: every tick is told apart from the last one, and the rollers are compared before, during and after the pause. The keys on belts have tests of their own for their places; the older test goes on without them."
+  }
+ ]
+}

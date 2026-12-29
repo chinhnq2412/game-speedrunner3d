@@ -1,4 +1,5 @@
 using System;
+using SpeedRunner.Contracts;
 using UnityEngine;
 
 namespace SpeedRunner.Floor
@@ -107,7 +108,7 @@ namespace SpeedRunner.Floor
     [Serializable]
     public sealed class PaletteGroup
     {
-        /// <summary>"hall", "zone1", "zone2" or "zone3", and the colours as #RRGGBB.</summary>
+        /// <summary>"hall" or "zone1" to "zone9", and the colours as #RRGGBB.</summary>
         public string id, top, dish, shoulder, farStrip, snowShade;
     }
 
@@ -128,6 +129,21 @@ namespace SpeedRunner.Floor
 
         /// <summary>Factor on the linear sun colour, and the linear fog in metres from the camera.</summary>
         public float sunStrength, fogFrom, fogTo;
+
+        /// <summary>Sine of the height above the horizon at which the sky has the colour of the area file. 1: straight above.</summary>
+        public float skyReach;
+
+        /// <summary>
+        /// How the sky below the horizon goes over into the colour of the fog: exponent on the sine of the depth. Near 0 it has that colour at once,
+        /// as a sheet of mist, and the feet of far houses are lost in it.
+        /// </summary>
+        public float mist;
+
+        /// <summary>Where the moon stands: degrees above the horizon, and from straight ahead, plus to the left. Empty: there is none.</summary>
+        public float[] moon;
+
+        /// <summary>How much of the stars is seen, 0 to 1.</summary>
+        public float stars;
     }
 
     /// <summary>sr-palette.json, the one source of colours.</summary>
@@ -140,13 +156,13 @@ namespace SpeedRunner.Floor
         /// <summary>Format name and version.</summary>
         public string schema;
 
-        /// <summary>Key colours of the four groups.</summary>
+        /// <summary>Key colours of the hall, which every plaza uses too, and of the nine zones.</summary>
         public PaletteGroup[] groups;
 
         /// <summary>All other colours.</summary>
         public PaletteColour[] colours;
 
-        /// <summary>Light of the areas.</summary>
+        /// <summary>Light of the hall and of the nine zones. A plaza keeps the light of the zone before it.</summary>
         public PaletteLight[] lights;
 
         /// <summary>Checks the parts the code relies on.</summary>
@@ -154,7 +170,26 @@ namespace SpeedRunner.Floor
         public void Check()
         {
             ArtCheck.Schema(schema, Schema);
-            ArtCheck.That(groups != null && groups.Length == 4 && colours != null && colours.Length > 0, "sr-palette.json: groups or colours are missing");
+            ArtCheck.That(colours != null && colours.Length > 0, "sr-palette.json: the list colours is empty");
+            CheckPlaces("groups", Array.ConvertAll(groups ?? Array.Empty<PaletteGroup>(), group => group.id));
+            CheckPlaces("lights", Array.ConvertAll(lights ?? Array.Empty<PaletteLight>(), light => light.id));
+            ArtCheck.That(Array.TrueForAll(lights, light => light.skyReach > 0f && light.skyReach <= 1f), "sr-palette.json: a light without skyReach");
+            ArtCheck.That(Array.TrueForAll(lights, light => light.mist > 0f && light.mist <= 3f), "sr-palette.json: a light without mist");
+            ArtCheck.That(Array.TrueForAll(lights, light => light.moon == null || light.moon.Length == 0 || light.moon.Length == 2), "sr-palette.json: moon needs a height and a turn");
+            ArtCheck.That(Array.TrueForAll(lights, light => light.stars >= 0f && light.stars <= 1f), "sr-palette.json: stars go from 0 to 1");
+        }
+
+        // The hall and every zone need exactly one entry in a list. Zone 0 is the hall.
+        private static void CheckPlaces(string list, string[] found)
+        {
+            for (int zone = 0; zone <= Road.ZoneCount; zone++)
+            {
+                string place = zone == 0 ? "hall" : "zone" + zone;
+                int entries = Array.FindAll(found, id => id == place).Length;
+                ArtCheck.That(entries == 1, "sr-palette.json: " + place + " has " + entries + " entries in the list " + list + ", it needs 1");
+            }
+
+            ArtCheck.That(found.Length == Road.ZoneCount + 1, "sr-palette.json: the list " + list + " has an entry for a place the road does not have");
         }
 
         /// <summary>Key colours of a group.</summary>
@@ -302,6 +337,15 @@ namespace SpeedRunner.Floor
         {
             float t = Math.Min(1f, Math.Max(0f, share));
             return new Color32(Blend(a.r, b.r, t), Blend(a.g, b.g, t), Blend(a.b, b.b, t), a.a);
+        }
+
+        /// <summary>Dyes a colour, as glass before it does: white takes the dye, black stays black.</summary>
+        /// <param name="colour">The colour.</param>
+        /// <param name="dye">The dye.</param>
+        /// <returns>The dyed colour with the opacity of the first.</returns>
+        public static Color32 Times(Color32 colour, Color32 dye)
+        {
+            return new Color32((byte)(colour.r * dye.r / 255), (byte)(colour.g * dye.g / 255), (byte)(colour.b * dye.b / 255), colour.a);
         }
 
         private static byte Blend(byte a, byte b, float share)

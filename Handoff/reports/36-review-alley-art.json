@@ -1,0 +1,53 @@
+{
+ "summary": "Independent read-only review of SR-41, third part (the models of zone 4 and what the scene makes of them) by a reviewer that did not make them. Verdict: not ready, one major finding and four minor ones. All are answered below. The reviewer ran neither Unity nor Blender; it read, compared the counts of the scene audit before and after the models and looked at the saved pictures. The repairs were made by the author of the models.",
+ "files": [
+  "ArtSource/blender/sr_alley_props.py",
+  "Assets/Game/Art/Models/alley-*.fbx",
+  "Assets/Game/Art/Models/beat-lamp*.fbx",
+  "Assets/Game/Art/Models/snow-hut*.fbx",
+  "Assets/Game/Art/Models/wind-*.fbx",
+  "Assets/Game/Scripts/Editor/AuditWorld.cs",
+  "Assets/Game/Scripts/Editor/SceneryBatches.cs",
+  "Assets/Game/Scripts/Editor/WindMeshes.cs",
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/EditorArt/ModelRules.cs",
+  "Assets/Game/Scripts/EditorArt/PropList.cs",
+  "Assets/Game/Scripts/Gameplay/WindView.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "Zone 4 is seen from the whole slope of zone 3. With the models in place of the grey boxes that view grows by 6,600 to 13,300 triangles, and the picture at m 51 of zone 3 goes beyond the limit of 120,000.",
+   "answer": "Confirmed with the scene audit. From 40 m on, the things of zone 4 are now shown by plain copies (files that end in -far, 8 to 84 triangles each) in the same way as the rails and the pines. The bands of the streamers have 7 fields each, no longer 11. The blades and streamers are two meshes, one for each half of the zone, and each is drawn within 100 m only. Against the grey boxes the view from the slope is now 1,000 to 2,550 triangles heavier. The whole pictures are measured by BudgetTests."
+  },
+  {
+   "id": 2,
+   "severity": "minor",
+   "what": "The hidden boxes that throw the shadows of the walls, fans and huts stick out of the models and draw grey, saw-toothed patches on them.",
+   "answer": "Confirmed. The boxes now lie inside the models, and the ring of a fan has a thin ring of its own for the shadow instead of eight bars."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "Nothing compares the size of a model with the size in PropList, and a cell that is missing in the picture of the lamps gives only a warning.",
+   "answer": "Correct. The sizes of the twelve models were compared by hand for this order. A check in the scene audit is left open."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "The hand-over has no rows with the results of SR-41 yet.",
+   "answer": "They are written after the last run of all tests, because the counts are not known before."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Supposed, not proven: a pale line in the dark doorway of the near hut in zone4-end.png.",
+   "answer": "It is there: a broken line one pixel wide in a picture 2,400 pixels wide, seen only in an enlargement. Left as it is, see left_open."
+  }
+ ],
+ "left_open": [
+  "A check in the scene audit that compares the bounds of each model with PropList, and that stops when a cell of the lamps is missing.",
+  "The broken one-pixel line in the doorway of the snow hut."
+ ]
+}

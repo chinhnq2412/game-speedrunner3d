@@ -1,0 +1,116 @@
+{
+ "summary": "Independent read-only review of SR-04 (tests of garbage while running, of uneven pictures, and of closing and opening the game), by a reviewer that did not write them. Look 1: no blocker, three majors, all of them tests that were too easy to pass. The author repaired them. Look 2, on the repaired tests: no blocker, no major, four minors. The author repaired them. Look 3, on those repairs: one major, a handler that the last repair had left behind; it makes a test fail that should pass, and the next full run showed exactly that. Repaired. Look 4, on that repair: no fault in what the test does; the reason that the author had given for the garbage in six pictures was wrong. The sentence was taken back, and the test now lists each picture with garbage. The code of the game was not changed in this job. The reviewer read files and results only: it could run neither Unity nor the tests outside Unity.",
+ "files": [
+  "Assets/Game/Tests/PlayMode/RunMemoryTests.cs",
+  "Assets/Game/Tests/PlayMode/UnevenFramesTests.cs",
+  "Assets/Game/Tests/PlayMode/ReopenTests.cs",
+  "Assets/Game/Tests/PlayMode/Fingers.cs",
+  "Assets/Game/Tests/PlayMode/WorldFixture.cs",
+  "Assets/Game/Tests/PlayMode/SaveTests.cs",
+  "Assets/Game/Tests/PlayMode/TouchTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "Look 1. The moment of the locked ring was Klonk's practice ring at the entrance, far from Tavi.",
+   "answer": "Repaired: it waits until the ring is locked and Klonk stomps, and asserts that Tavi stands in the ring."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "Look 1. The test of a tap wrote into the memory of the stage and did not use a touch screen, so it said nothing about the way from a finger to a jump.",
+   "answer": "Repaired: Fingers.cs is a touch screen for tests. The tap goes through the Input System and GameInput, and for pictures of 8 ms the test asserts that a picture without a step really followed."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "Look 1. The limits for garbage were 35 to 39 of 360 where 0 to 2 are measured, and the control was far above them.",
+   "answer": "Repaired: 8 pictures or steps and 100 pieces. The deliberate waste, 15 to 21 of 360, is measured in the same window."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "Look 1. After closing, the old game played on and could still write what the test looked for afterwards.",
+   "answer": "Repaired: WorldFixture.OpenFromDisk copies what is on disk in that moment and opens the copy."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Look 1. Garbage was counted only in what the session does, not in the other scripts of the scene.",
+   "answer": "Repaired: TheWholeSceneMakesNoGarbage lets the engine drive the scene and counts from the first to the last script of each round and in the drawing of the interface."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "Look 1. 2 cm were allowed where 0.5 mm are measured.",
+   "answer": "Repaired: 2 mm."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "Look 1. The deliberate fault of the comparison of runs was in the recorder, not in the game, and Klonk and the tyres were not compared.",
+   "answer": "Repaired: in the faulty game the crew moves with each picture. A line now holds Klonk, the tyres, sparks, level, Medals and the last key as well."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "Look 1. A game that the phone ends in the background was not opened again.",
+   "answer": "Repaired: every moment is tried with both ways of closing."
+  },
+  {
+   "id": 9,
+   "severity": "note",
+   "what": "Look 1. The fee of a run that was cut off is always 0 today, because a run costs nothing. The comparison would add it.",
+   "answer": "Left. All other fields are compared, with the function that SaveTests uses too."
+  },
+  {
+   "id": 10,
+   "severity": "note",
+   "what": "Look 1. Temporary files of the test runner lay in Assets.",
+   "answer": "They belong to a run that was going on. After each run they were gone."
+  },
+  {
+   "id": 11,
+   "severity": "minor",
+   "what": "Look 2 (N1). The game that forgets a tap forgot it in the picture that read it, so it would have failed with every length of a picture.",
+   "answer": "Repaired: it forgets the tap only in a picture without a step."
+  },
+  {
+   "id": 12,
+   "severity": "minor",
+   "what": "Look 2 (N2). Only the Update round of the whole scene had a wasteful script; the other three could have been closed without anybody noticing.",
+   "answer": "Repaired: waste in each of the four rounds, each asserted on its own."
+  },
+  {
+   "id": 13,
+   "severity": "minor",
+   "what": "Look 2 (N3). The summary promised input and panels, but the touch screen was not read and no panel was open.",
+   "answer": "Repaired: a second case runs and jumps with fingers on the touch screen and then opens the pause panel. The test asserts that the panel is open."
+  },
+  {
+   "id": 14,
+   "severity": "minor",
+   "what": "Look 2 (N4). After a timeout the handlers on the canvas stayed behind.",
+   "answer": "Repaired: they are taken away in the TearDown."
+  },
+  {
+   "id": 15,
+   "severity": "major",
+   "what": "Look 3 (N5). The repair of 14 no longer took the pilot off the session, so the next opening of the game ended in an exception and the test failed.",
+   "answer": "Repaired: session and handler are fields, and the TearDown takes the handler off. The run on the version before failed in exactly this test (285 of 286)."
+  },
+  {
+   "id": 16,
+   "severity": "note",
+   "what": "Look 3 (N6). The word (wasteful) could stand in the line of an honest measure.",
+   "answer": "Repaired: the word is gone."
+  },
+  {
+   "id": 17,
+   "severity": "minor",
+   "what": "Look 4 (N7). A comment said that the six pictures with garbage in the case with fingers are the six in which a finger lands. The counts show that at most three of them can be.",
+   "answer": "Repaired: the comment gives the values only, and the test lists every picture with garbage. That list is newer than look 4."
+  }
+ ]
+}

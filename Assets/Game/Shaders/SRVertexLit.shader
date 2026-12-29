@@ -12,7 +12,14 @@ Shader "SR/VertexLit"
         _Glow("Strength of glowing parts", Range(0, 2)) = 1
         _Flash("Flash: colour, and its share in alpha", Color) = (1, 1, 1, 0)
         _Opacity("Opacity, as a fine pattern of holes", Range(0, 1)) = 1
+        _Veil("Share of the colour of the fog, near the camera too", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Hidden side", Float) = 2
+
+        // With the keyword _SR_SLOTS: colours (sRGB, alpha as above) of the parts whose UV0.x is 0, 1, 2 or 3; -1 keeps its own.
+        [HideInInspector] _Slot0("Slot 0", Vector) = (1, 1, 1, 1)
+        [HideInInspector] _Slot1("Slot 1", Vector) = (1, 1, 1, 1)
+        [HideInInspector] _Slot2("Slot 2", Vector) = (1, 1, 1, 1)
+        [HideInInspector] _Slot3("Slot 3", Vector) = (1, 1, 1, 1)
     }
 
     SubShader
@@ -25,12 +32,17 @@ Shader "SR/VertexLit"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half4 _Flash;
+            half4 _Slot0;
+            half4 _Slot1;
+            half4 _Slot2;
+            half4 _Slot3;
             half _Gloss;
             half _Power;
             half _Rim;
             half _Fill;
             half _Glow;
             half _Opacity;
+            half _Veil;
             float _Cull;
         CBUFFER_END
 
@@ -58,6 +70,7 @@ Shader "SR/VertexLit"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma shader_feature_local_fragment _SR_FADES
+            #pragma shader_feature_local_vertex _SR_SLOTS
             #pragma multi_compile_instancing
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 
@@ -66,6 +79,9 @@ Shader "SR/VertexLit"
                 float3 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 colour : COLOR;
+            #ifdef _SR_SLOTS
+                float2 data : TEXCOORD0;
+            #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -84,7 +100,14 @@ Shader "SR/VertexLit"
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.place = float4(positionWS, ComputeFogFactor(output.positionCS.z));
-                output.colour = half4(SRToLinear(input.colour.rgb) * _Tint.rgb, input.colour.a);
+                half4 colour = input.colour;
+            #ifdef _SR_SLOTS
+                float slot = input.data.x;
+                colour = slot < -0.5 ? colour : slot < 0.5 ? _Slot0 : slot < 1.5 ? _Slot1 : slot < 2.5 ? _Slot2 : _Slot3;
+            #else
+                colour = SRCityWindow(colour, _SRCity);
+            #endif
+                output.colour = half4(SRToLinear(colour.rgb) * _Tint.rgb, colour.a);
                 output.normal = half3(TransformObjectToWorldNormal(input.normalOS));
                 return output;
             }
@@ -104,6 +127,7 @@ Shader "SR/VertexLit"
                 lit += light.up * (grazing * grazing * grazing * _Rim * saturate(half(normal.y) * half(0.5) + half(0.6)));
                 half3 colour = lerp(input.colour.rgb * _Glow, lit, input.colour.a);
                 colour = lerp(colour, _Flash.rgb, _Flash.a);
+                colour = lerp(colour, half3(unity_FogColor.rgb), _Veil);
                 return half4(SRFog(colour, positionWS, half(input.place.w)), 1.0);
             }
             ENDHLSL

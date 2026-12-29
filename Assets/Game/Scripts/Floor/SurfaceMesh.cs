@@ -15,7 +15,10 @@ namespace SpeedRunner.Floor
         /// <summary>Place in the space of its chunk.</summary>
         public Vector3 Position;
 
-        /// <summary>Normal, a signed byte for each axis; the fourth is not used.</summary>
+        /// <summary>
+        /// Normal, a signed byte for each axis. On a road that falls away the fourth is the way along it from the middle of the key to the
+        /// point, 1 = 1.27 m: the key tips over there. Else it is 0.
+        /// </summary>
         public sbyte NormalX, NormalY, NormalZ, NormalW;
 
         /// <summary>sRGB colour; the alpha holds the distance to the edge of the cap, 1 = 2.55 m.</summary>

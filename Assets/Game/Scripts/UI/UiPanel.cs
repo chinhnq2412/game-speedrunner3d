@@ -29,6 +29,9 @@ namespace SpeedRunner.UI
         /// <summary>The panel slides in from the side instead of from below.</summary>
         protected virtual bool FromSide => false;
 
+        /// <summary>The panel lies on a cream plate. One that fills the screen has none, and an empty object in its place.</summary>
+        protected virtual bool HasPlate => true;
+
         /// <summary>True from the moment the panel opens until it has faded out.</summary>
         public bool IsOpen { get; private set; }
 
@@ -41,8 +44,16 @@ namespace SpeedRunner.UI
             Ui = ui;
             Body = HudFactory.Node("Body", transform, default);
             _bodyGroup = Body.gameObject.AddComponent<CanvasGroup>();
-            HudFactory.Shape("Panel", Body, default, (mesh, w, h) =>
-                mesh.Plate(0f, 0f, w, h, UiTokens.RadiusPanel, UiTokens.Cream, UiTokens.PanelDrop, 0f));
+            if (HasPlate)
+            {
+                HudFactory.Shape("Panel", Body, default, (mesh, w, h) =>
+                    mesh.Plate(0f, 0f, w, h, UiTokens.RadiusPanel, UiTokens.Cream, UiTokens.PanelDrop, 0f));
+            }
+            else
+            {
+                HudFactory.Node("Panel", Body, default);
+            }
+
             Create();
             Translate();
         }
@@ -101,6 +112,15 @@ namespace SpeedRunner.UI
             _buttons.Add(button);
         }
 
+        /// <summary>Lets all parts ignore taps for a moment: when the panel opens, or when other parts come under the finger.</summary>
+        protected virtual void GuardParts()
+        {
+            foreach (UiButton button in _buttons)
+            {
+                button.Guard(UiTokens.GuardSeconds);
+            }
+        }
+
         /// <summary>Creates a button of the panel.</summary>
         protected HudFactory.PlateButton Button(string name, in UiRect rect, ButtonLook look, UiIcon icon, Action clicked)
         {
@@ -130,11 +150,7 @@ namespace SpeedRunner.UI
             _age = 0f;
             _leaving = -1f;
             Body.gameObject.SetActive(true);
-            foreach (UiButton button in _buttons)
-            {
-                button.Guard(UiTokens.GuardSeconds);
-            }
-
+            GuardParts();
             Apply();
         }
 

@@ -47,7 +47,7 @@ namespace SpeedRunner.Tests.PlayMode
             V3 boot = Session.Danger.Boot;
             V3 feet = Session.Tavi.Feet;
             float beside = Mathf.Sqrt((feet.X - boot.X) * (feet.X - boot.X) + (feet.Z - boot.Z) * (feet.Z - boot.Z));
-            Assert.That(beside, Is.GreaterThan(1.1f), "metres from the middle of the boot");
+            Assert.That(beside, Is.GreaterThan(1.6f), "metres from the middle of the boot");
         }
 
         /// <summary>V5: who stays where he stands in a box is hit by the next landing on him, and it is Klonk of that box.</summary>
@@ -227,7 +227,7 @@ namespace SpeedRunner.Tests.PlayMode
         {
             Stage.HeldLevel = level;
             Stage.Enter(AreaId.Plaza1, RunUp);
-            var pilot = new RunPilot(Session.Course) { Yard = YardPlan.StopAndPass };
+            var pilot = new RunPilot(Session.Course) { Yard = YardPlan.StopAndPass, Banks = true, BanksFrom = AreaId.Plaza2 };
             pilot.Begin();
             int boxes = 0;
             float took = Stage.Drive(pilot, () =>
@@ -271,45 +271,30 @@ namespace SpeedRunner.Tests.PlayMode
         }
 
         /// <summary>
-        /// The road of this version ends at the shut gate of plaza 2: who runs at it from anywhere stands before it, stays in the run and
-        /// may still bank, and the light of a zone 3 never comes in.
+        /// Klonk springs back and lands on Tavi. That is one landing: its snow, sound and shake do not come again in every step while Tavi
+        /// lies there and the panel is up, although Klonk himself stands still from then on.
         /// </summary>
-        /// <param name="level">Level, held.</param>
-        [TestCase(4)]
-        [TestCase(52)]
-        public void NobodyGetsPastTheShutGate(int level)
+        [Test]
+        public void TheLandingThatHitsIsHeardOnce()
         {
-            Stage.HeldLevel = level;
-            float line = Session.Course.Data(AreaId.Plaza2).go.lineM;
-            foreach (float u in new[] { -7f, -2f, 0f, 3f, 7f })
+            StandInBox(1);
+            Assert.That(Stage.RunUntil(() => Session.Klonk.Stage == KlonkStage.SpringBack && Session.Danger.Marks.Count > 0, 12f), Is.GreaterThan(0f), "he springs back");
+            MarkArea ring = Session.Danger.Marks[0];
+            int stamps = 0;
+            Stage.Stepped += () =>
             {
-                Stage.Enter(AreaId.Plaza2, 11f, u);
-                Stage.Head(0f);
-                float farthest = 0f;
-                for (int i = 0; i < 180; i++)
+                if (Session.Sounds.Last == SoundBoard.KlonkStomp)
                 {
-                    if (i % 60 == 30)
-                    {
-                        Stage.Jump();
-                    }
-
-                    Stage.Step();
-                    farthest = Mathf.Max(farthest, Session.Tavi.M);
+                    stamps++;
+                    Session.Sounds.Play(SoundBoard.Land);
                 }
-
-                Assert.That(Session.Tavi.Area, Is.EqualTo(AreaId.Plaza2), "from u " + u);
-                Assert.That(farthest, Is.InRange(line - 2f, line), "from u " + u + " he runs up to the gate and not past it");
-                Assert.That(Session.Phase, Is.EqualTo(RunPhase.Plaza), "from u " + u);
-                AreaStreamer light = Object.FindFirstObjectByType<AreaStreamer>();
-                Assert.That(light.From, Is.EqualTo(2), "the light of zone 2");
-                Assert.That(light.Weight, Is.EqualTo(0f), "nothing of another light");
-            }
-
-            BankData bank = Session.Course.Data(AreaId.Plaza2).bank;
-            Stage.LetGo();
-            Stage.Put(AreaId.Plaza2, bank.m, bank.u, 0f);
-            Assert.That(Stage.RunUntil(() => Session.Phase == RunPhase.Result, 2f), Is.GreaterThan(0f), "he can still bank");
-            Assert.That(Session.Rules.Payout, Is.EqualTo(GearTable.Prize(2)));
+            };
+            Stage.Put(AreaId.Zone2, ring.M, ring.U, 0f);
+            Assert.That(Stage.RunUntil(() => Session.Phase == RunPhase.KnockOut, 3f), Is.GreaterThan(0f), "he lands on Tavi");
+            Assert.That(Session.Klonk.Stage, Is.Not.EqualTo(KlonkStage.Stuck), "no boot is stuck after that landing");
+            Stage.Run(4f);
+            Assert.That(Session.Phase, Is.EqualTo(RunPhase.Result), "the panel is up");
+            Assert.That(stamps, Is.EqualTo(1), "stamps that were heard");
         }
 
         private void RunIntoTheYard(int level)

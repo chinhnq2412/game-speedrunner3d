@@ -13,7 +13,10 @@ namespace SpeedRunner.Floor
         SpinRing,
 
         /// <summary>A rolling tyre.</summary>
-        Tyre
+        Tyre,
+
+        /// <summary>A snowball in the air, which leaves powder behind.</summary>
+        Ball
     }
 
     /// <summary>The seams of the key a foot has just pressed, where the rim pops come out.</summary>
@@ -223,8 +226,21 @@ namespace SpeedRunner.Floor
         {
             if (!LessMotion)
             {
-                Ring(SprayId(kind), at, velocity, kind == SnowSpray.Tyre ? SnowRank.Danger : SnowRank.Tavi);
+                Ring(SprayId(kind), at, velocity, kind == SnowSpray.SpinRing ? SnowRank.Tavi : SnowRank.Danger);
             }
+        }
+
+        /// <summary>A snowball bursts on the road. Its ring has done its work in this moment, so the snow may lie over it.</summary>
+        /// <param name="at">World point on the ground.</param>
+        public void Shatter(Vector3 at)
+        {
+            if (LessMotion)
+            {
+                Still(SnowBurst.Land, at, SnowRank.Danger);
+                return;
+            }
+
+            Ring("ball-burst", at, Vector3.zero, SnowRank.Danger, true);
         }
 
         /// <summary>Time between two puffs of a spray.</summary>
@@ -293,7 +309,7 @@ namespace SpeedRunner.Floor
 
         private static string SprayId(SnowSpray kind)
         {
-            return kind == SnowSpray.Tyre ? "tyre" : "spin-ring";
+            return kind == SnowSpray.Tyre ? "tyre" : kind == SnowSpray.Ball ? "ball-tail" : "spin-ring";
         }
 
         private static int Rounded(int low, int high, float f)

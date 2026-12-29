@@ -1,0 +1,76 @@
+{
+ "summary": "Independent read-only review of SR-40, second part (the co-players for nine zones) by a reviewer that did not write it. Verdict: changes requested. It found no difference in the hall and in zones 1 to 3 while the gate of plaza 3 is shut. Eight findings, all answered below. The reviewer could run no test; it read, compared and used the saved outputs. The repairs were made by the author of the crew code, first with tests that showed the faults.",
+ "files": [
+  "Assets/Game/Data/Crew/crew.json",
+  "Assets/Game/Scripts/Domain/CrewBrain.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Hill.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Lane.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Room.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Walk.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Hall.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Lane.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Domain/CrewFiles.cs",
+  "Assets/Game/Scripts/Domain/CrewSight.cs",
+  "Assets/Game/Scripts/Domain/CrewCover.cs",
+  "Assets/Game/Tests/Domain/CrewLaneTests.cs",
+  "Assets/Game/Tests/Domain/CrewLaneTrial.cs",
+  "Assets/Game/Tests/Domain/CrewHillTests.cs",
+  "Assets/Game/Tests/Domain/CrewSameTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "CrewBrain.Lane.cs was saved after the last full test run had started, so no run on record covered it.",
+   "answer": "The last save changed one blank. After the repairs below the whole rule suite ran again in both number modes; the results are in WA_HANDOFF.md section 6."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "Co-players on a narrow deck stopped for ever when Tavi stood on the plaza behind it (zones 4, 7, 8 and the end of 6). Not reachable while gate 3 is shut.",
+   "answer": "Shown by a new test first: 284 of 331 came too late over the arch or never. Repaired: they follow in file only while Tavi is on that stretch or can still turn round on it. NobodyStaysOnTheDeckBehindHim plays 13 cases with 100 runs each: 0 of 2,886 too late."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "The main test of the later road could not notice a standstill or an empty road.",
+   "answer": "It now holds a floor for the time with somebody in view for each zone and style, asks that the starters arrive, and allows nobody 6 s in one place or 6 s on a narrow deck without Tavi."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "letOnePass and startsAfter were not compared with the design.",
+   "answer": "All sixteen numbers stand in TheFileKnowsNineZones, and CrewRoster refuses values that make no sense."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Limits of the brief without a test: distance in file, distance from an open edge.",
+   "answer": "Both are in CrewLaneTrial. Nobody is beside Tavi on the same open deck. The least distance to an edge was 0.35 m in zone 7; the line beside the holes was moved, now it is 0.65 m, limit 0.6 m."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "A co-player still on the hill when Tavi enters zone 4 lost its plan and could take a mistake of zone 4 among the tyres.",
+   "answer": "Repaired in the brain and in the director. CrewHillTests.TheDrawOfZoneFourChangesNothingOnTheHill holds the brain; the call of the director has no test of its own."
+  },
+  {
+   "id": 7,
+   "severity": "low",
+   "what": "The question who sets off behind a narrow gate was asked once for every runner and step.",
+   "answer": "Asked once before the loop."
+  },
+  {
+   "id": 8,
+   "severity": "low",
+   "what": "The waiting places behind the gates of zones 4 and 8 lie in fan column 2 and under the first bolsters; zone 9 draws 'lets one pass' from the form of the day.",
+   "answer": "The places are temporary and are set with the dangers in SR-41 and SR-45; written down in WA_HANDOFF.md 3.15. Zone 9 stays as it is: the design gives the share for zones 4, 5 and 8 alone."
+  }
+ ],
+ "left_open": [
+  "An unseen eighth co-player is held back while seven are drawn. With Tavi on the Bank key this happened in 10 of 100 runs on plaza 7 and in 7 of 100 on plaza 8, for as long as he stood there. The rule is that of zones 1 to 3. To settle with SR-44 and SR-45.",
+  "Somebody in view: 58% in zone 9, 66 to 73% in some styles of zones 7 and 8. The aim is 90%. Each zone order raises the floor in the test."
+ ]
+}

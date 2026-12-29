@@ -35,16 +35,21 @@ namespace SpeedRunner.Domain
         /// <summary>Metres Klonk keeps from Tavi while he walks (value of the browser prototype).</summary>
         public const float WalkDistance = 7f;
 
+        /// <summary>
+        /// Metres his boots are up in the middle of a stomp: just over the heads of the runners. His face, 5.4 m above them, is as low as that
+        /// allows, because the picture ends a little above it. At the beginning and at the end of a hop the boots are lower than a head.
+        /// </summary>
+        public const float StompHeight = 1.9f;
+
         private const double Tolerance = 1e-4;
         private const float BodyInset = 1.5f;
-        private const float FadeFrom = 1.5f;
-        private const float FadeTo = 3f;
-        private const float FadedShare = 0.3f;
-        private const float HopHeight = 3.2f;
 
-        // Radius of his two legs on the map, and how high they are up when nobody runs into them any more.
+        // A hop over a fence of 2.6 m.
+        private const float FenceHeight = 3.2f;
+
+        // Radius of his two legs on the map, and the share of a hop from which on nobody runs into them any more.
         private const float BodyRadius = 1.2f;
-        private const float LegsUp = 1f;
+        private const float LegsUp = 0.3125f;
 
         // Metres of road around Tavi in which a hop takes his head out of a near picture, and how long that lasts after the landing.
         private const float OverheadBehind = 2f, OverheadAhead = 24f, LandedFor = 0.5f;
@@ -58,15 +63,18 @@ namespace SpeedRunner.Domain
         private int _nextBox;
         private bool _demo;
         private bool _landed;
+        private bool _follows;
         private bool _ringLocked;
         private bool _ringShown;
         private float _ringM;
         private float _ringU;
         private float _left;
+        private float _walk;
         private float _bodyM;
         private float _bodyU;
         private float _fromM;
         private float _fromU;
+        private float _height;
 
         /// <summary>Creates the clock for the boxes that this build opens.</summary>
         /// <param name="yard">Data of zone 2.</param>
@@ -78,6 +86,9 @@ namespace SpeedRunner.Domain
             _boxes = yard.closedAt > 0f ? Array.FindAll(yard.boxes, box => box.fence < yard.closedAt) : yard.boxes;
             Restart();
         }
+
+        /// <inheritdoc/>
+        public override HitCause Cause => HitCause.Boot;
 
         /// <summary>Gets what Klonk does now.</summary>
         public KlonkStage Stage { get; private set; }
@@ -108,14 +119,12 @@ namespace SpeedRunner.Domain
         /// <returns>0.3 to 1. The ring and its warning never fade.</returns>
         public float Opacity(in RunnerState tavi)
         {
-            float behind = tavi.Area == AreaId.Zone2 ? tavi.M - _bodyM : 0f;
-            float share = Math.Max(0f, Math.Min(1f, (behind - FadeFrom) / (FadeTo - FadeFrom)));
-            return 1f - (1f - FadedShare) * share;
+            return Behind(tavi.Area == AreaId.Zone2 ? tavi.M - _bodyM : 0f);
         }
 
         /// <summary>
         /// Tells whether he hops, or is about to, so near in front of Tavi that he is higher than the picture of a slow runner: 6 m and
-        /// 3.2 m of hop. The camera steps back for it, from the moment his ring shows until half a second after the landing.
+        /// the hop. The camera steps back for it, from the moment his ring shows until half a second after the landing.
         /// </summary>
         /// <param name="tavi">Tavi.</param>
         /// <returns>True then.</returns>
@@ -133,6 +142,7 @@ namespace SpeedRunner.Domain
         /// <inheritdoc/>
         public override void Restart()
         {
+            TakePace();
             _box = 0;
             _nextBox = 0;
             _time = 0.0;
@@ -162,7 +172,8 @@ namespace SpeedRunner.Domain
                 return;
             }
 
-            _time += dt;
+            // From here on every time in this class is his own. Only where he looks ahead at Tavi it is made Tavi's again.
+            _time += dt * Pace;
             if (tavi.Area == AreaId.Zone2)
             {
                 _nextBox = Math.Max(_nextBox, BoxOf(tavi.M));
@@ -219,6 +230,23 @@ namespace SpeedRunner.Domain
             return reach > 0f && dm * dm + du * du <= reach * reach;
         }
 
+        /// <summary>Finds Klonk's ring among the marks of all dangers. He writes first, so it is the first mark or there is none.</summary>
+        /// <param name="view">The dangers of a step.</param>
+        /// <param name="ring">The ring; empty when there is none.</param>
+        /// <returns>True while a ring is shown.</returns>
+        public static bool TryRing(in DangerView view, out MarkArea ring)
+        {
+            bool shown = view.Marks != null && view.Marks.Count > 0 && view.Marks[0].Area == AreaId.Zone2;
+            ring = shown ? view.Marks[0] : default;
+            return shown;
+        }
+
+        /// <inheritdoc/>
+        public override V3 CauseOf(in RunnerState runner)
+        {
+            return Course.ToWorld(AreaId.Zone2, _ringM, _ringU);
+        }
+
         /// <summary>
         /// While he stands or walks his legs push everybody aside, as LEVEL_DESIGN.md 4.2 says, also as he takes off. Higher up a runner
         /// passes below him. When he comes down the ring decides, and while the boot is stuck a touch of it is a knock-out.
@@ -232,7 +260,7 @@ namespace SpeedRunner.Domain
         public override bool PushAside(ref float x, ref float z, ref float vx, ref float vz, float radius)
         {
             bool onHisFeet = Stage == KlonkStage.Waiting || Stage == KlonkStage.Walking;
-            if (Stage == KlonkStage.Stuck || (!onHisFeet && (Lift > LegsUp || _left < _time)))
+            if (Stage == KlonkStage.Stuck || (!onHisFeet && (Lift > LegsUp * _height || _left < _time)))
             {
                 return false;
             }
@@ -262,6 +290,7 @@ namespace SpeedRunner.Domain
             view.BootDown = down;
             view.RingLocked = _ringLocked;
             view.FreeIn = down ? Math.Max(0f, _left) : 0f;
+            view.Pace = Pace;
         }
 
         private float StuckTime()
@@ -295,6 +324,7 @@ namespace SpeedRunner.Domain
             {
                 // Outside his box Tavi is no target. He stands and looks, and begins again when Tavi comes in.
                 _time = 0.0;
+                _walk = _klonk.walk;
                 _ringShown = false;
                 return;
             }
@@ -302,20 +332,28 @@ namespace SpeedRunner.Domain
             float dm = tavi.M - _bodyM;
             float du = tavi.U - _bodyU;
             float distance = (float)Math.Sqrt(dm * dm + du * du);
-            float step = Math.Min(_klonk.walkSpeed * dt, distance - WalkDistance);
+            float step = Math.Min(_klonk.walkSpeed * dt * Pace, distance - WalkDistance);
             if (step > 0f)
             {
                 MoveBody(_bodyM + dm / distance * step, _bodyU + du / distance * step, box);
             }
 
-            if (_time + Tolerance >= _klonk.walk - _klonk.follow)
+            // A fast runner would be through the next fence before the ring locks, and no landing would ever be meant for him. In the first
+            // walk after a hop to a new box Klonk aims at him at once: the ring still follows for its full time and lies still for the
+            // full lock. The owner chose this on 2026-12-26.
+            if (_follows && tavi.Velocity.Z * (_walk - (float)_time) / Pace > box.fence - tavi.M)
             {
-                AimAt(tavi, _klonk.lockTime + dt);
-                _ringShown = true;
-                _left = _klonk.walk - (float)_time + _klonk.lockTime;
+                _walk = Math.Min(_walk, (float)_time + _klonk.follow);
             }
 
-            if (_time + Tolerance >= _klonk.walk)
+            if (_time + Tolerance >= _walk - _klonk.follow)
+            {
+                AimAt(tavi, _klonk.lockTime / Pace + dt);
+                _ringShown = true;
+                _left = _walk - (float)_time + _klonk.lockTime;
+            }
+
+            if (_time + Tolerance >= _walk)
             {
                 Enter(KlonkStage.Stomping);
                 _ringLocked = true;
@@ -368,8 +406,25 @@ namespace SpeedRunner.Domain
             float t = Math.Min(1f, (float)_time / duration);
             _bodyM = _fromM + (_ringM - _fromM) * t;
             _bodyU = _fromU + (_ringU - _fromU) * t;
-            Lift = 4f * HopHeight * t * (1f - t);
+
+            // Only a hop that crosses a fence has to be higher than one.
+            _height = Stage == KlonkStage.SpringBack || CrossesFence() ? FenceHeight : StompHeight;
+            Lift = 4f * _height * t * (1f - t);
             _left = duration - (float)_time;
+        }
+
+        // Forwards or backwards: Tavi may have run back through a mouth.
+        private bool CrossesFence()
+        {
+            float near = Math.Min(_fromM, _ringM);
+            float far = Math.Max(_fromM, _ringM);
+            bool crosses = false;
+            for (int i = 0; i < _boxes.Length; i++)
+            {
+                crosses |= near < _boxes[i].fence && far > _boxes[i].fence;
+            }
+
+            return crosses;
         }
 
         private void Land(KlonkStage next)
@@ -386,8 +441,10 @@ namespace SpeedRunner.Domain
 
         private void Enter(KlonkStage stage)
         {
+            _follows = Stage == KlonkStage.SpringBack && stage == KlonkStage.Walking;
             Stage = stage;
             _time = 0.0;
+            _walk = _klonk.walk;
             _fromM = _bodyM;
             _fromU = _bodyU;
         }

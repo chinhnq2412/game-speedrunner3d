@@ -14,9 +14,9 @@ namespace SpeedRunner.Tests.PlayMode
     /// <summary>Two assemblies hold the rule of the road and two readers read its files: here they are compared.</summary>
     public sealed class RoadDataTests
     {
-        private static readonly string[] Ids = { "hall", "zone1", "plaza", "zone2", "zone3" };
+        private static IEnumerable<string> Ids => AreaReader.Ids;
 
-        /// <summary>The keys stand where the runner's ground is: AreaSpace and CourseMap agree along the whole road.</summary>
+        /// <summary>The keys stand where the runner's ground is: AreaSpace and CourseMap agree along the whole road with its nine zones.</summary>
         [Test]
         public void KeysAndGroundUseOneRule()
         {
@@ -26,7 +26,7 @@ namespace SpeedRunner.Tests.PlayMode
             var course = new CourseMap(areas);
             var space = new AreaSpace(areas);
             int points = 0;
-            for (var area = AreaId.Hall; area <= AreaId.Plaza3; area++)
+            for (var area = AreaId.Hall; area < AreaId.Crown; area++)
             {
                 for (float m = area == AreaId.Hall ? -17f : 0f; m <= course.LengthOf(area); m += 0.7f)
                 {
@@ -44,7 +44,7 @@ namespace SpeedRunner.Tests.PlayMode
                 }
             }
 
-            Assert.That(points, Is.GreaterThan(4000));
+            Assert.That(points, Is.GreaterThan(16000));
         }
 
         /// <summary>Test T13: JsonUtility reads every value of the area and key files that the strict reader reads.</summary>
@@ -58,6 +58,27 @@ namespace SpeedRunner.Tests.PlayMode
             values += Same(AreaReader.Keys(id), AreaFiles.ReadKeys(new[] { keys })[0], "keys-" + id);
             TestContext.WriteLine(id + ": " + values + " values");
             Assert.That(values, Is.GreaterThan(500));
+        }
+
+        /// <summary>A danger that a file does not name is not there in the game either: JsonUtility would make an empty one, which the rules take for real.</summary>
+        /// <param name="id">Id of the area file.</param>
+        [TestCaseSource(nameof(Ids))]
+        public void ADangerThatIsNotNamedIsNotThere(string id)
+        {
+            AreaData strict = AreaReader.Area(id);
+            AreaData read = AreaFiles.ReadAreas(new[] { Text("Areas/" + id + ".json") })[0];
+            Assert.That(read.wind == null, Is.EqualTo(strict.wind == null), "wind");
+            Assert.That(read.press == null, Is.EqualTo(strict.press == null), "presses");
+            Assert.That(read.belts == null, Is.EqualTo(strict.belts == null), "belts");
+            Assert.That(read.fade == null, Is.EqualTo(strict.fade == null), "keys that fall");
+            Assert.That(read.swing == null, Is.EqualTo(strict.swing == null), "bolsters");
+            Assert.That(read.tyres == null, Is.EqualTo(strict.tyres == null), "tyres");
+            Assert.That(read.beacons == null, Is.EqualTo(strict.beacons == null), "beacons");
+            Assert.That(read.chase == null, Is.EqualTo(strict.chase == null), "chase");
+            Assert.That(read.steps == null, Is.EqualTo(strict.steps == null), "steps");
+            Assert.That(read.bank == null, Is.EqualTo(strict.bank == null), "Bank key");
+            Assert.That(read.go == null, Is.EqualTo(strict.go == null), "Go gate");
+            Assert.That(read.light == null, Is.EqualTo(strict.light == null), "light");
         }
 
         private static TextAsset Text(string path)

@@ -36,6 +36,7 @@ namespace SpeedRunner.EditorTools
 
         private const string TemplatePipelinePath = "Assets/Settings/Mobile_RPAsset.asset";
         private const float CapsuleRadius = 0.40f;
+        private const int EffectVoices = 12;
         private const float GroundAcceleration = 60f;
         private const float GroundDeceleration = 80f;
         private const float LookDegreesPerPixel = 0.15f;
@@ -86,7 +87,9 @@ namespace SpeedRunner.EditorTools
             }
         }
 
-        private static KitTuning ApplyKitTuning()
+        /// <summary>Writes the numbers of the kit that differ from its defaults.</summary>
+        /// <returns>The tuning.</returns>
+        public static KitTuning ApplyKitTuning()
         {
             KitTuning tuning = AssetDatabase.LoadAssetAtPath<KitTuning>(KitTuningPath);
             if (tuning == null)
@@ -103,6 +106,9 @@ namespace SpeedRunner.EditorTools
 
             // The kit's pause area is at the top left; this game has its own button at the top right.
             tuning.Input.PauseHitSize = 0f;
+
+            // Steps, snow and co-players together would push a warning of two seconds out of the kit's eight voices.
+            tuning.Feedback.EffectVoices = EffectVoices;
             EditorUtility.SetDirty(tuning);
             return tuning;
         }

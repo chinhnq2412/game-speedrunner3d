@@ -18,6 +18,7 @@ namespace SpeedRunner.Domain
         private const int SpreadSteps = 13;
         private const float FarAhead = 20f;
         private const float CloseAgain = 10f;
+        private const float CloseOnHill = 17f;
         private const float LongestWait = 8f;
         private const float PatienceWithStanding = 8f;
         private const float PatienceAlone = 2f;
@@ -609,7 +610,8 @@ namespace SpeedRunner.Domain
             }
 
             // It goes on early when the way over the next gap crosses Tavi's: it has to be through well ahead.
-            return _wait > 0f ? _ahead > CloseAgain && !_late : _ahead > FarAhead;
+            // On the hill it needs more of a start, because it may have to step aside for a row at once.
+            return _wait > 0f ? _ahead > (_part.Zone == 3 ? CloseOnHill : CloseAgain) && !_late : _ahead > FarAhead;
         }
 
         // The mistakes of zone 1. All three are honest: the input is wrong, the gap does the rest.

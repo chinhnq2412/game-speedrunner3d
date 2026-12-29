@@ -265,6 +265,36 @@ MonoBehaviour:
         spread: 0
         radius: 0.5
         outward: 0
+      - id: ball-tail
+        puff: puff-tail
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 60
+        every: 0.03
+        spread: 0
+        radius: 0.3
+        outward: 0
+      - id: ball-burst
+        puff: puff-ball
+        clod: clod-ball
+        pops: 0
+        puffsLow: 18
+        puffsHigh: 18
+        clodsLow: 12
+        clodsHigh: 12
+        streaksLow: 0
+        streaksHigh: 0
+        within: 60
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 3.6
       pieces:
       - id: pop
         startMin: 0.24
@@ -455,6 +485,51 @@ MonoBehaviour:
         upMin: 2.5
         upMax: 3.5
         side: 2
+        carryMin: 0
+        carryMax: 0
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: puff-tail
+        startMin: 0.55
+        startMax: 0.75
+        endLow: 1
+        endHigh: 1
+        life: 0.45
+        upMin: -0.2
+        upMax: 0.3
+        side: 0.3
+        carryMin: 0.05
+        carryMax: 0.15
+        gravity: 0
+        opacity: 0.8
+        grow: 1
+        rise: 1
+      - id: puff-ball
+        startMin: 0.5
+        startMax: 0.7
+        endLow: 1.5
+        endHigh: 1.5
+        life: 0.6
+        upMin: 1.2
+        upMax: 3.4
+        side: 0.6
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-ball
+        startMin: 0.16
+        startMax: 0.34
+        endLow: 0
+        endHigh: 0
+        life: 0.7
+        upMin: 3.4
+        upMax: 5.6
+        side: 2.4
         carryMin: 0
         carryMax: 0
         gravity: 9.8
@@ -719,6 +794,36 @@ MonoBehaviour:
         spread: 0
         radius: 0.5
         outward: 0
+      - id: ball-tail
+        puff: puff-tail
+        clod: 
+        pops: 0
+        puffsLow: 1
+        puffsHigh: 1
+        clodsLow: 0
+        clodsHigh: 0
+        streaksLow: 0
+        streaksHigh: 0
+        within: 60
+        every: 0.03
+        spread: 0
+        radius: 0.3
+        outward: 0
+      - id: ball-burst
+        puff: puff-ball
+        clod: clod-ball
+        pops: 0
+        puffsLow: 18
+        puffsHigh: 18
+        clodsLow: 12
+        clodsHigh: 12
+        streaksLow: 0
+        streaksHigh: 0
+        within: 60
+        every: 0
+        spread: 0
+        radius: 0.7
+        outward: 3.6
       pieces:
       - id: pop
         startMin: 0.18
@@ -909,6 +1014,51 @@ MonoBehaviour:
         upMin: 2.5
         upMax: 3.5
         side: 2
+        carryMin: 0
+        carryMax: 0
+        gravity: 9.8
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: puff-tail
+        startMin: 0.55
+        startMax: 0.75
+        endLow: 1
+        endHigh: 1
+        life: 0.45
+        upMin: -0.2
+        upMax: 0.3
+        side: 0.3
+        carryMin: 0.05
+        carryMax: 0.15
+        gravity: 0
+        opacity: 0.8
+        grow: 1
+        rise: 1
+      - id: puff-ball
+        startMin: 0.5
+        startMax: 0.7
+        endLow: 1.5
+        endHigh: 1.5
+        life: 0.6
+        upMin: 1.2
+        upMax: 3.4
+        side: 0.6
+        carryMin: 0
+        carryMax: 0
+        gravity: 0
+        opacity: 1
+        grow: 1
+        rise: 1
+      - id: clod-ball
+        startMin: 0.16
+        startMax: 0.34
+        endLow: 0
+        endHigh: 0
+        life: 0.7
+        upMin: 3.4
+        upMax: 5.6
+        side: 2.4
         carryMin: 0
         carryMax: 0
         gravity: 9.8

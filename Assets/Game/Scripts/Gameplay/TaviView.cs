@@ -34,6 +34,8 @@ namespace SpeedRunner.Gameplay
         [SerializeField] private GameObject[] _waiting = System.Array.Empty<GameObject>();
         [Tooltip("The Medal over the Bank key. It is gone once he has it.")]
         [SerializeField] private GameObject[] _prize = System.Array.Empty<GameObject>();
+        [Tooltip("The pair he wears, on his feet and on the stands.")]
+        [SerializeField] private ShoeRack _shoes;
 
         private Vector3 _capSize = Vector3.one;
         private SpinBays _bays;
@@ -76,18 +78,29 @@ namespace SpeedRunner.Gameplay
             _prize = parts;
         }
 
+        /// <summary>Gets the pair he wears.</summary>
+        public ShoeRack Shoes => _shoes;
+
+        /// <summary>Sets the shoes on his feet and on the stands. For the builder of the scene.</summary>
+        /// <param name="shoes">The shoes.</param>
+        public void SetShoes(ShoeRack shoes)
+        {
+            _shoes = shoes;
+        }
+
         /// <summary>Prepares the parts. Call it once, before the first picture.</summary>
         /// <param name="palette">All colours.</param>
         /// <param name="bays">The bays of the hall.</param>
-        /// <exception cref="MissingReferenceException">The body or the hoop is missing.</exception>
+        /// <exception cref="MissingReferenceException">The body, the hoop or the shoes are missing.</exception>
         public void Prepare(PaletteData palette, SpinBays bays)
         {
             _bays = bays;
-            if (_body == null || _hoop == null)
+            if (_body == null || _hoop == null || _shoes == null)
             {
-                throw new MissingReferenceException("TaviView needs the body and the Spin Ring.");
+                throw new MissingReferenceException("TaviView needs the body, the Spin Ring and the shoes.");
             }
 
+            _shoes.Prepare(palette);
             _body.Prepare(true);
             _hoop.Prepare(palette);
             Show(_drift, false);
@@ -122,17 +135,33 @@ namespace SpeedRunner.Gameplay
             float raise = _bays.RaiseAt(look.Feet);
             _hoop.Present(look.State.Mode == RunnerMode.Ring, look.RingTime, look.Feet + raise * Vector3.up, look.Yaw, look.TopSpeed, raise > 0f, dt);
             look.Feet.y += raise * _hoop.Open;
-            _body.Present(look, RunnerRank.Tavi, 1f, dt);
+            _body.Present(look, RunnerRank.Tavi, IsGone(rules.KnockOut) ? 0f : 1f, dt);
             ShowWaiting(raise > 0f && _hoop.Open > 0f);
             ShowSnow(rules);
             ShowCap(arrival.Cap01, look);
             ShowPrize(rules);
         }
 
-        // Under a result panel the player looks at his face, not at his back: he turns on the way through the air, or before he cheers.
+        // Who fell off a deck is in the cloud from this moment on.
+        private static bool IsGone(KnockOutTimeline knockOut)
+        {
+            return knockOut.Active && knockOut.Falling && knockOut.Elapsed >= knockOut.GoneAt;
+        }
+
+        // Under a result panel the player looks at his face, not at his back: he turns on the way through the air, or before he cheers. Who
+        // falls into the cloud turns by himself.
         private static void FaceThePlayer(ref RunnerLook look, RunRules rules, V3 eye)
         {
-            float turned = Mathf.Max(rules.Prize01, Mathf.SmoothStep(0f, 1f, rules.KnockOut.Tumble01));
+            if (rules.Finished && rules.PhaseBelow == RunPhase.Result)
+            {
+                // There the camera stands before him, and he stays in the middle of the picture.
+                look.Yaw = Mathf.LerpAngle(look.Yaw, Mathf.Atan2(eye.X - look.Feet.x, eye.Z - look.Feet.z) * Mathf.Rad2Deg, FinishWalk.Turned01(rules.SincePrize));
+                look.Emote = FinishWalk.Cheers(rules.SincePrize, rules.StillReturn) ? CrewEmote.Cheer : look.Emote;
+                return;
+            }
+
+            float tumbles = rules.KnockOut.Falling ? 0f : Mathf.SmoothStep(0f, 1f, rules.KnockOut.Tumble01);
+            float turned = Mathf.Max(rules.Prize01, tumbles);
             if (turned <= 0f)
             {
                 return;
@@ -146,7 +175,7 @@ namespace SpeedRunner.Gameplay
         // From the moment the Medal of the interface rises, the one over the pad is gone.
         private void ShowPrize(RunRules rules)
         {
-            bool taken = rules.Prize01 > 0f && !rules.AtFence && rules.SincePrize >= PrizeTaken;
+            bool taken = rules.Prize01 > 0f && !rules.AtFence && !rules.Finished && rules.SincePrize >= PrizeTaken;
             if (taken == _taken)
             {
                 return;

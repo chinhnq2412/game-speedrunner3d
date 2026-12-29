@@ -1,0 +1,141 @@
+{
+  "summary": "Independent read-only review of SR-12 (the crew on Tumble Hill, plaza 2, plaza 3 and Gate 4), by a reviewer that did not write it. Look 1: changes requested, no blocker, four majors, five minors. The author repaired them. Look 2, on the repaired code: no blocker, no new major; five of the nine findings repaired and four partly open (two of them texts of the handoff), and four new small ones (A to D). The author answered these too. Look 3, on what changed after that: no blocker in the code, one major in the handoff (the owner was told too little about the missed target for company on the hill), three minors and a note; the author repaired them and nobody has looked at these last repairs, which touch tests and texts only. The reviewer read files only: it could run neither Unity nor the tests outside Unity, and it saw no picture. Its number for the cost of a step was an estimate; the author measured 1.4 ms before and 0.12 ms after the repair, on a Mac and not on a phone.",
+  "files": [
+    "Assets/Game/Scripts/Domain/HillRows.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Hill.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Islands.cs",
+    "Assets/Game/Scripts/Domain/CrewBrain.Room.cs",
+    "Assets/Game/Scripts/Domain/CrewCover.cs",
+    "Assets/Game/Scripts/Domain/CrewDeck.cs",
+    "Assets/Game/Scripts/Domain/CrewDirector.cs",
+    "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+    "Assets/Game/Scripts/Domain/CrewRunner.cs",
+    "Assets/Game/Scripts/Playtest/HillPilot.cs",
+    "Assets/Game/Scripts/Playtest/CaptureTour.cs",
+    "Assets/Game/Tests/Domain/CrewWatch.cs",
+    "Assets/Game/Tests/Domain/CrewRunTests.cs",
+    "Assets/Game/Tests/Domain/CrewRoomTests.cs",
+    "Assets/Game/Tests/Domain/HillTests.cs",
+    "Assets/Game/Tests/Domain/HillCompany.cs",
+    "Assets/Game/Tests/PlayMode/CrewWorldTests.cs",
+    "Assets/Game/Tests/PlayMode/WorldMemoryTests.cs",
+    "WA_HANDOFF.md"
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "severity": "major",
+      "what": "A runner who arrived behind a standing Tavi was taken away one step later, because the time for which he had been out of sight was never set back when he was placed. New in zone 3, and a step back in zone 2.",
+      "answer": "Repaired: placing a runner sets that time back. CrewWatch has a new rule, gone-again, which failed in 13 of 100 runs on the old code and passes now."
+    },
+    {
+      "id": 2,
+      "severity": "major",
+      "what": "How long a runner reads a row of tyres depended on where Tavi is: a quarter of the time behind him, half of it at his heels. AI_CO_PLAYERS.md 14.2 allows no change of speed because of how the person plays.",
+      "answer": "Half repaired. The rule at his heels is gone. The quarter behind him stays, as in zone 1, because he has shown them the way; without it somebody is in view for about 81% of the time. WA_HANDOFF.md 3.8 says so, and the owner decides."
+    },
+    {
+      "id": 3,
+      "severity": "major",
+      "what": "The search for a way up the hill was expensive and nobody had measured it.",
+      "answer": "Repaired: the search shares the beginnings of its ways, drops dear ones early and copies the others once. A step of the rules went from 1.4 to 0.12 ms on this Mac. HillTests.TheCrewThinksFastOnTheHill guards it. Not measured on a phone."
+    },
+    {
+      "id": 4,
+      "severity": "major, evidence",
+      "what": "The test that runners reach the crest would have let a thousand of them get stuck.",
+      "answer": "Repaired: at most one start in two hundred may be late, and the hits without a card have a limit of their own."
+    },
+    {
+      "id": 5,
+      "severity": "minor",
+      "what": "The handoff called it rule 6.3 when a lost runner comes back ahead of Tavi; the rule lets him come back from behind only.",
+      "answer": "Repaired in the text. WA_HANDOFF.md 3.8 lists it as different from the design and says how the code chooses."
+    },
+    {
+      "id": 6,
+      "severity": "minor",
+      "what": "Changes in zone 2 were not in the handoff: who may enter the yard, the last reserve kept for the hill, and runners taken away while Tavi is on plaza 2.",
+      "answer": "Repaired in the text."
+    },
+    {
+      "id": 7,
+      "severity": "minor",
+      "what": "A runner who had just taken his Medal on plaza 2 could stand at the first shelter a second and a half later.",
+      "answer": "Repaired: he rests out of sight for 10 s first."
+    },
+    {
+      "id": 8,
+      "severity": "minor",
+      "what": "Two more differences from the design were missing: with Tavi standing on the hill newcomers come from ahead first, and hits without a card are not very rare from level 17 on.",
+      "answer": "Repaired in the text, after look 2 for the first of them."
+    },
+    {
+      "id": 9,
+      "severity": "minor",
+      "what": "Two allocations at the first thought on the hill, and the garbage test had no co-player climbing.",
+      "answer": "Repaired: they are made when the crew is made. WorldMemoryTests.TheCrewOnTheHillMakesNoGarbage watches co-players that climb."
+    },
+    {
+      "id": 10,
+      "severity": "minor",
+      "what": "Look 2, A. The guard of the cost drops the dearest steps and takes a mean, so a hitch once a second would pass.",
+      "answer": "Repaired: it prints the dearest step and limits the step that one in fifty exceeds."
+    },
+    {
+      "id": 11,
+      "severity": "minor",
+      "what": "Look 2, B. CrewRoomTests.SomebodyIsInViewOnTheHill promised 90% of the time, while a hundred other runs at that level give 87%.",
+      "answer": "Repaired: its text says that it keeps what was reached and does not prove A3. A new test measures the player who never looks around: about 60% without a stop on the plazas and 78% with a stop of 3 s."
+    },
+    {
+      "id": 12,
+      "severity": "note",
+      "what": "Look 2, C. The picture hill-crew had no limit of steps.",
+      "answer": "Repaired: at most six runs with a limit of steps each."
+    },
+    {
+      "id": 13,
+      "severity": "note",
+      "what": "Look 2, D. The handoff named the reading time as the only place where Tavi's position matters.",
+      "answer": "Repaired in the text: it also matters for the lane, for a slower pace out of his sight and for the moment of a planned mistake, and never makes anybody faster than his level."
+    },
+    {
+      "id": 14,
+      "severity": "minor, found by the author",
+      "what": "After look 2, in a thousand runs: about one runner in two thousand set off for the crest too late and was hit right below the launcher, in Tavi's view and without a card.",
+      "answer": "Repaired in HillRows.Depth (Doubt): a runner does not count on getting past the launcher at the last moment. Look 3 read every caller and found it right. CrewRunTests.NobodySetsOffForTheCrestTooLate plays the two runs that showed it, one for each way of calculating, and fails without the repair."
+    },
+    {
+      "id": 15,
+      "severity": "major, in the handoff",
+      "what": "Look 3. The miss of A3 was understated where the owner decides: criterion 22 of GDD.md asks for 90% of each run of the automatic runner, and the handoff gave only the average of a test player who pauses.",
+      "answer": "Repaired in the text: WA_HANDOFF.md 3.8 has a table with both players, the share in the real picture and the longest time alone, and the question to the owner names all three figures. The author also tried on a copy to let lost starters begin again ahead of Tavi: 4 to 7 points more, still below 90%, and against the rules of the race, so it is not in the game."
+    },
+    {
+      "id": 16,
+      "severity": "minor",
+      "what": "Look 3. A runner with a card who was hit before the leg of the card was counted as a played card, although the card was not being played there; nothing checked whether Tavi saw it.",
+      "answer": "Looked at in the two known runs (637 and 43): both runners were in the middle of the mistake of their card and were driven 4 to 6 m down before the tyre met them, so the card was played. The test now lets a leg begin 8 m below its reading place and not a whole leg earlier; every hit farther down counts as a misjudged row and has to be out of Tavi's view."
+    },
+    {
+      "id": 17,
+      "severity": "minor",
+      "what": "Look 3. The handoff did not list the lowered limits of the tests on the hill, and did not say that the picture hill-crew is a chosen moment.",
+      "answer": "Repaired in the text of 3.8."
+    },
+    {
+      "id": 18,
+      "severity": "minor",
+      "what": "Look 3. The guard of the cost still missed a hitch of 10 ms once a second.",
+      "answer": "Repaired: it limits the step that one in a hundred exceeds to 8 ms."
+    },
+    {
+      "id": 19,
+      "severity": "note",
+      "what": "Look 3. The limit of 7 s alone in CrewWorldTests.SomebodyRunsAlongOnTheHill had no reason in its comment.",
+      "answer": "Repaired: the comment names the 6.1 s measured outside Unity and the 5 s of the design."
+    }
+  ]
+}

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SpeedRunner.EditorTools
 {
     /// <summary>
-    /// Builds the animator controller of Klonk from his six clips: one state for each clip, named like it, and no transitions, because
+    /// Builds the animator controller of Klonk from his eleven clips: one state for each clip, named like it, and no transitions, because
     /// KlonkView follows Klonk's clock and names the state itself. The asset is refilled in place, so its GUID stays.
     /// </summary>
     public static class KlonkControllerBuilder
@@ -14,7 +14,11 @@ namespace SpeedRunner.EditorTools
         public const string ControllerPath = ArtFiles.ArtFolder + "/Animation/SR_Klonk.controller";
 
         // The first one is the state at the start. Audit compares the names with those of KlonkView, which this assembly does not see.
-        private static readonly string[] Clips = { "klonk-stand", "klonk-walk", "klonk-lift", "klonk-stomp", "klonk-stuck", "klonk-spring" };
+        private static readonly string[] Clips =
+        {
+            "klonk-stand", "klonk-walk", "klonk-lift", "klonk-stomp", "klonk-stuck", "klonk-spring", "klonk-sit", "klonk-drop", "klonk-run", "klonk-throw", "klonk-cheer"
+        };
+
         private const int ColumnWidth = 260, RowHeight = 60;
 
         /// <summary>Builds the controller and lets an exception pass.</summary>

@@ -1,0 +1,143 @@
+{
+ "summary": "Independent read-only review of SR-44, second part (clock, rules, data, ground, view and tests of zone 7) by a reviewer that did not write them. It read the state of the project before the co-players of the zone were in it. Verdict: clock, ground rule and picture agree with each other and with the design numbers, zones 1 to 6 are unchanged; not ready to hand in yet, one blocker, two major findings and six minor ones. Afterwards the same reviewer read the co-players of the zone, joined with the project: no co-player can wake the bridge or stand on a key that is gone, no changed behaviour in zones 1 to 6, three major findings and seven minor ones (10 to 19). All are answered below. The reviewer ran no tests and no Unity.",
+ "files": [
+  "Assets/Game/Scripts/Domain/FadeClock.cs",
+  "Assets/Game/Scripts/Domain/DangerClock.cs",
+  "Assets/Game/Scripts/Domain/CourseMap.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Domain/RunnerMotion.cs",
+  "Assets/Game/Scripts/Gameplay/FadeView.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Data/Areas/zone7.json",
+  "Assets/Game/Tests/Domain/FadeTests.cs",
+  "Assets/Game/Tests/Domain/LongRunTests.cs",
+  "Assets/Game/Tests/Domain/GameLoop.cs",
+  "Assets/Game/Tests/PlayMode/FadeWorldTests.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Fade.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Fade.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Domain/CrewDeck.cs",
+  "Assets/Game/Scripts/Gameplay/RunnerPoses.cs",
+  "Assets/Game/Scripts/Gameplay/RunnerAnimator.cs",
+  "Assets/Game/Tests/Domain/CrewBridgeTests.cs",
+  "Assets/Game/Tests/Domain/CrewWatch.Bridge.cs",
+  "Assets/Game/Tests/Domain/CrewLaneTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "blocker",
+   "what": "A head start and the free return of the Safety bar put Tavi onto the first row of the bridge. It falls 0.6 s later without a step of his, and behind him there is no solid ground.",
+   "answer": "Fixed. Both lead into the gate of plaza 6 (m 23), where the bridge still sleeps. LongRunTests.HeBeginsAndComesBackInTheGate stands there for ten seconds after a head start and after the free return, also with calm dangers and with Less motion."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "Four older groups of tests still described a build that ends at plaza 6 (CourseTests, RulesTests, HeadStartTests, LongRoadTests).",
+   "answer": "Fixed. They go by plaza 7 and zone 8 now."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "The whole-game loop of the tests without Unity had no fall, so none of them could see finding 1.",
+   "answer": "Fixed. GameLoop has the clock of the bridge, on its own copy of the road."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "A jump on solid ground began the three seconds anew after which the rows come back.",
+   "answer": "Fixed. A jump on solid ground does not begin them anew; only who jumps off a key has none until he lands."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Cases without a test: a run into a hole, a landing where the row has gone meanwhile, a head start, the free return.",
+   "answer": "Fixed. Tests for the hole, the missing row, the head start and the free return were added (FadeTests, HeadStartTests)."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "The last row goes 9.0 s after the first step; the sum of the design has 9.13 s.",
+   "answer": "Not changed, reported as a deviation in WA_HANDOFF.md 3.19: a row falls when the fall reaches its near edge, because the picture shows it like that. Level 26 still passes on the centre line and level 25 does not, as the design wants it (FadeTests.TheCentreLineNeedsTheFloor)."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The data of the fall were neither described nor checked.",
+   "answer": "Fixed. DevTools/formats.md describes them, and check_layout.py checks that the sections lie where the deck is open, on the borders of its rows."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "The view asks the clock for every key of an awake section in every step, also when all of them are down.",
+   "answer": "Not changed: 171 keys at most, without garbage, and a key whose state has not changed is not written. It is on the list for the measurements of the whole game (SR-47)."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "Suspicion: the camera looks for the resting place on the ground of the moment of the fall; the rows that go during the fall may move the real place by some metres.",
+   "answer": "Fixed. While the camera looks for the resting place, the clock is asked for the ground as it will be in each moment of the fall (FadeClock.Ahead). FadeWorldTests.TheCameraLooksWhereHeGoesDown compares the place with the one he reaches."
+  },
+  {
+   "id": 10,
+   "severity": "major",
+   "what": "The game did not call the new line-up after the free return; only the test loop did. In the first picture after the cut the co-players stood at their old places and jumped a step later.",
+   "answer": "Fixed. RunSession calls it before the views are cut. FadeWorldTests.TheOthersLineUpBehindTheCut looks at that step in the scene."
+  },
+  {
+   "id": 11,
+   "severity": "major",
+   "what": "The rule of the design, never in Tavi's strip for more than 0.5 s, had limits of up to 0.95 s in the tests and was not checked with calm dangers, with a few co-players, below the floor level and after the free return.",
+   "answer": "Fixed on the bridge: nobody is in his strip for more than 0.5 s in any watched run without a free return, and the tests demand it with calm dangers, with a few co-players, below the floor level and after the free return as well. What is left: 2 of 2,000 runs with a free return (0.55 s), and the lane trials: 5 of 1,200 runs up to 0.55 s at the far end of the second stretch, 19 of 1,200 up to 0.67 s and 0.70 s in the rows from zone 6 to plaza 6. WA_HANDOFF.md 3.19 names it as a deviation."
+  },
+  {
+   "id": 12,
+   "severity": "major",
+   "what": "In file on the bridge the design wants more than 15 m to the one ahead; the test allowed 12 m.",
+   "answer": "Fixed as far as it goes: the test demands 14 m, the rows measure 14.2 m and more. One metre less than the design is named as a deviation."
+  },
+  {
+   "id": 13,
+   "severity": "minor",
+   "what": "Three falls in one run were possible against the limit of two in the code: who had not started yet did not count.",
+   "answer": "Fixed. Everybody who is not away counts."
+  },
+  {
+   "id": 14,
+   "severity": "minor",
+   "what": "The side on which the one at his heels passes, and sitting, went over into the next run.",
+   "answer": "Fixed. Both are reset, and a test plays the same run again in the same game. It proves the reset of the sitter; the reset of the side shows no difference in 192 runs and stays without a proof."
+  },
+  {
+   "id": 15,
+   "severity": "minor",
+   "what": "Tavi turns back on the first stretch and starts again: nobody is before him the second time.",
+   "answer": "Left open and named as a deviation: somebody is in view for about half of the second try, and at level 26 he is alone for up to 5.6 s from the plaza and 6.2 s from the island. Nobody can come past him on the bridge."
+  },
+  {
+   "id": 16,
+   "severity": "minor",
+   "what": "The one at his heels could take the only card for a fall although he can never fall.",
+   "answer": "Fixed. On a road that falls away the draw leaves out the one at his heels; the other zones draw as before."
+  },
+  {
+   "id": 17,
+   "severity": "minor",
+   "what": "The pose of sitting was not in the animator yet.",
+   "answer": "Fixed. SR_Runner.controller is built with it, and Unity checks the state when it builds the scenes."
+  },
+  {
+   "id": 18,
+   "severity": "minor",
+   "what": "Some tests promise more in their summary than they check.",
+   "answer": "Fixed. The tests check what they say, or say that they only print it."
+  },
+  {
+   "id": 19,
+   "severity": "minor",
+   "what": "The notes and a test disagree about the one at his heels at level 32.",
+   "answer": "Answered: the notes were older. He comes from level 33 on, because below that the fall is too close behind Tavi; it stands in WA_HANDOFF.md 3.19 as a deviation."
+  }
+ ]
+}

@@ -9,7 +9,7 @@ The rules are those of SURFACE_AND_CREW.md 2.3, a little stricter:
   4. no three neighbours of a row or a column follow a real keyboard or the alphabet, read from either side;
   5. no three or more neighbours of a row or a column read as a word: the lists of the design, the system's English dictionary
      (/usr/share/dict/words, every word of three letters and more), every Vietnamese syllable of three letters and more without its accents, and
-     our list of rude or odd strings, which also holds for diagonals;
+     our list of rude or odd strings, which also holds for diagonals; from zone 4 on also across the border to the plazas;
   6. no O within 6.6 m of a key with the picture of the ring.
 """
 import random
@@ -81,11 +81,12 @@ class Words:
 RING_LOOKS_LIKE = "O"                                           # the picture of the ring must not have this letter near it, or it reads as a letter itself
 
 
-def deal(keys, lines, words, seed, fixed=()):
+def deal(keys, lines, words, seed, fixed=(), beside=()):
     """Letters for the keys of one area.
 
     keys: [(m, u)] of the ordinary keys in file order. lines: [(kind, [key numbers], closed?)], neighbours in reading order. fixed: [(m, u, letter)] of the
-    areas on both sides, and of the ring keys. Returns a list of letters. Each block of 26 is solved by itself; a block without an answer throws the block before it away.
+    areas on both sides, and of the ring keys. beside: letters of keys of those areas that also stand in the lines; their numbers follow those of keys.
+    Returns a list of letters. Each block of 26 is solved by itself; a block without an answer throws the block before it away.
     """
     n = len(keys)
     close = [[] for _ in range(n)]
@@ -97,8 +98,9 @@ def deal(keys, lines, words, seed, fixed=()):
     seats = [[] for _ in range(n)]                              # (line, place) of every key
     for q, (_, members, _) in enumerate(lines):
         for p, i in enumerate(members):
-            seats[i].append((q, p))
-    letter = [None] * n
+            if i < n:
+                seats[i].append((q, p))
+    letter = [None] * n + list(beside)
     rng = random.Random(f"speed-runner letters {seed}")
 
     def fits(i, c):
@@ -166,4 +168,4 @@ def deal(keys, lines, words, seed, fixed=()):
         b = max(0, b - 1)                                       # another draw of the block before it
         for i in blocks[b]:
             letter[i] = None
-    return letter
+    return letter[:n]

@@ -2,11 +2,12 @@
 
     python3 -B sr_check_keys.py [folder with keys-*.json]        default: Assets/Game/Data/Keys
 
-Counts, places and pictures come from UNITY_PLAN.md 6, letters from SURFACE_AND_CREW.md 2.3, the system's dictionary and the lists of sr_letters.py.
-Exit code 0 only with "problems 0".
+Counts, places and pictures come from UNITY_PLAN.md 6, for zones 4 to 9 from zones-4-9/README.md 3 and 4 and the parts of the area files, letters from
+SURFACE_AND_CREW.md 2.3, the system's dictionary and the lists of sr_letters.py. Exit code 0 only with "problems 0".
 """
 import math
 import sys
+from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 
@@ -15,12 +16,19 @@ import sr_common as C  # noqa: E402
 import sr_letters as L  # noqa: E402
 
 KINDS = {"hall": {0: None, 1: None, 6: 64, 7: 48}, "zone1": {}, "plaza": {4: 1, 5: 1}, "zone2": {}, "zone3": {3: 9}}
-TOTAL = {"hall": 364, "zone1": 296, "plaza": 78, "zone2": 675, "zone3": 791}
+TOTAL = {"hall": 364, "zone1": 296, "plaza": 78, "zone2": 675, "zone3": 791, "zone4": 225, "zone5": 550, "zone6": 640, "zone7": 342, "zone8": 380, "zone9": 1677, "crown": 90}
 PICTURES = {  # how many keys show which cell
     "hall": {26: 5}, "zone1": {27: 5, 26: 4 + 4 + 3 + 4 + 5, 31: 5, -1: 5 + 4 + 4 + 3 + 4 + 5}, "plaza": {26: 12, 33: 1, 32: 1},
-    "zone2": {37: 0, 36: 5}, "zone3": {34: 9},
+    "zone2": {37: 0, 36: 5}, "zone3": {34: 9}, "zone4": {29: 32, 30: 18}, "zone9": {29: 20, 30: 20}, "crown": {27: 8},
 }
 NAMES = ("m", "u", "halfM", "halfU", "kind", "bend", "glyph", "turn", "tiltM", "tiltU", "lift")
+WIDTHS = {  # zones 4 to 9 and Crown: (letter, width of the part): widths of the keys of a row from left to right. Minus: a hole
+    ("A", 6): [2, 2, 2], ("B", 6): [3, 3], ("A", 10): [2, 2, 2, 2, 2], ("B", 10): [3, 2, 2, 3], ("A", 12): [2, 2, 2, 2, 2, 2], ("B", 12): [3, 2, 2, 2, 3],
+    ("P", 5): [2, 3], ("Q", 5): [3, 2], ("p", 5): [-2, 3], ("q", 5): [3, -2], ("L", 12): [2, 2, 2, 2, 2, 2], ("-", 12): [],
+    ("A", 16): [2] * 8, ("B", 16): [3, 2, 2, 2, 2, 2, 3],
+}
+SEAM, LANE_SEAM, MOST_SHIFT = 0.24, 0.40, 0.85
+ROUNDED = 1.6e-4                                                # an edge is the sum of two numbers with four decimals
 
 
 class K:
@@ -93,6 +101,100 @@ def chains(kind, keys, following):
     return out
 
 
+def road_middle(area, m):
+    """u of the smooth centre line at m."""
+    if "bends" not in area:
+        return 0.0
+    at, value = area["bends"]["m"], area["bends"]["value"]
+    i = min(max(bisect_right(at, m), 1), len(at) - 1)
+    share = min(max((m - at[i - 1]) / (at[i] - at[i - 1]), 0.0), 1.0)
+    return value[i - 1] * (1 - share) + value[i] * share
+
+
+def row_at(area, m):
+    """(part, letter, widths of its keys, u of its left side, m of its near side) of the row at m, None before and behind the zone."""
+    for part in area["parts"]:
+        if part["m"][0] <= m < part["m"][1]:
+            i = int((m - part["m"][0]) // 2)
+            letter, near = part["rows"][i], part["m"][0] + 2 * i
+            if (letter, part["width"]) == ("L", 25):                             # as in zone 3: 2 + 3 and 3 + 2 take turns, from row to row and from lane to lane
+                widths = [w for lane in range(5) for w in ((3, 2) if (i + lane) % 2 else (2, 3))]
+            else:
+                widths = WIDTHS[letter, part["width"]]
+            return part, letter, widths, road_middle(area, near + 1) + part["width"] / 2, near
+    return None
+
+
+def ground(area, m, u):
+    """Is there ground at this place?"""
+    row = row_at(area, m)
+    if row is None or not 0 <= row[3] - u <= row[0]["width"]:
+        return False
+    left = row[3]
+    for w in row[2]:
+        if w < 0 and left + w < u < left:
+            return False
+        left -= abs(w)
+    return True
+
+
+def check_parts(name, keys, area):
+    """Zones 4 to 9: every cap on its row and inside its deck, with the seams it should have, and none over a hole or on a row without keys."""
+    bad, at, shift, before, holes = [], 0, 0.0, None, 0
+    for m0 in range(0, area["length"], 2):
+        part, letter, widths, left, _ = row_at(area, m0 + 1)
+        first, lane = left, part["width"] / part["lanes"] if letter == "L" else None
+        shift, before = max(shift, abs(left - part["width"] / 2 - before) if before is not None else 0.0), left - part["width"] / 2
+        for w in widths:
+            u1, u0 = left, left - abs(w)
+            left = u0
+            if w < 0:
+                holes += 1
+                continue
+            if at == len(keys):
+                return [f"{name}: the keys end before m {m0}"]
+            k, inset = keys[at], []
+            at += 1
+            for u in (u0, u1):                                                   # nothing at the edge of the deck, half a seam elsewhere
+                across = first - u
+                on_lane = lane and abs(across / lane - round(across / lane)) < 1e-6
+                inset.append(0.0 if min(abs(across), abs(across - part["width"])) < 1e-6 else LANE_SEAM / 2 if on_lane else SEAM / 2)
+            for m in (m0 - 0.5, m0 + 2.5):                                       # a side with no ground at all behind it has grown
+                inset.append(SEAM / 2 if any(ground(area, m, u0 + (i + 0.5) / 50 * w) for i in range(50)) else 0.0)
+            want = (u0 + inset[0], u1 - inset[1], m0 + inset[2], m0 + 2 - inset[3])
+            got = (k.u - k.halfU, k.u + k.halfU, k.m - k.halfM, k.m + k.halfM)
+            if max(abs(a - b) for a, b in zip(got, want)) > ROUNDED or k.kind != (1 if w == 3 else 0):
+                bad.append(f"{name} key {k.i}, kind {k.kind}: lies at {[round(q, 3) for q in got]}, row {letter} at m {m0} wants {[round(q, 3) for q in want]}")
+    if at != len(keys):
+        bad.append(f"{name}: {len(keys) - at} keys too many")
+    if shift > MOST_SHIFT:
+        bad.append(f"{name}: a row stands {shift:.3f} m beside the one before it")
+    for k in keys:                                                               # the same question without the plan of the row: what lies under the corners of the cap?
+        spots = [(k.m + a * (k.halfM - 0.001), k.u + b * (k.halfU - 0.001)) for a in (1, -1) for b in (1, 0, -1)]
+        if row_at(area, k.m)[1] == "-" or not all(ground(area, m, u) for m, u in spots):
+            bad.append(f"{name} key {k.i}: over a hole, beside the deck or on a row without keys")
+    least = {"row": 99.0, "lane": 99.0, "along": 99.0}
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            if b.m - a.m > 2.5:
+                break
+            along, across = (b.m - b.halfM) - (a.m + a.halfM), max(a.u - a.halfU - b.u - b.halfU, b.u - b.halfU - a.u - a.halfU)
+            if across < 0:                                                       # one behind the other
+                least["along"] = min(least["along"], along)
+            elif along < 0:                                                      # side by side
+                part, letter, _, left, _ = row_at(area, a.m)
+                lane = part["width"] / part["lanes"] if letter == "L" else None
+                line = (left - (a.u - a.halfU - across / 2)) / lane if lane else 0.5
+                what = "lane" if abs(line - round(line)) < 0.01 else "row"
+                least[what] = min(least[what], across)
+    for what, want in (("row", SEAM), ("lane", LANE_SEAM), ("along", SEAM)):
+        if least[what] < want - 2 * ROUNDED:
+            bad.append(f"{name}: only {least[what]:.3f} m between two caps ({what}), wanted {want}")
+    print(f"       {area['length'] // 2} rows, seams {least['row']:.3f} m, along the road {least['along']:.3f} m" + (f", between lanes {least['lane']:.3f} m" if least["lane"] < 99 else "")
+          + f", {holes} keys left out for holes, largest shift of a row {shift:.3f} m")
+    return bad
+
+
 def check_area(name, data, area, words):
     bad = []
     n = data["count"]
@@ -101,17 +203,17 @@ def check_area(name, data, area, words):
     keys = [K(data, i) for i in range(n)]
     centre = (area["deck"]["centre"][1], -area["deck"]["centre"][0]) if name == "hall" else (0, 0)
     # counts
-    kinds, glyphs = Counter(k.kind for k in keys), Counter(k.glyph for k in keys)
-    for kind, want in KINDS[name].items():
+    kinds, glyphs, pictures = Counter(k.kind for k in keys), Counter(k.glyph for k in keys), PICTURES.get(name, {})      # zones 5 to 8 show letters only
+    for kind, want in KINDS.get(name, {}).items():
         if want is not None and kinds[kind] != want:
             bad.append(f"{name}: {kinds[kind]} keys of kind {kind}, wanted {want}")
-    for cell, want in PICTURES[name].items():
+    for cell, want in pictures.items():
         if cell == 37:
             want = sum(1 for k in keys if any(abs(k.m - b["line"]) < 0.01 for b in area["boxes"]))
         if glyphs[cell] != want:
             bad.append(f"{name}: {glyphs[cell]} keys with cell {cell}, wanted {want}")
-    if set(glyphs) - set(range(26)) - set(PICTURES[name]):
-        bad.append(f"{name}: unexpected pictures {set(glyphs) - set(range(26)) - set(PICTURES[name])}")
+    if set(glyphs) - set(range(26)) - set(pictures):
+        bad.append(f"{name}: unexpected pictures {set(glyphs) - set(range(26)) - set(pictures)}")
     for k in keys:
         if k.kind in (2, 3, 4, 5) and k.letter:
             bad.append(f"{name} key {k.i}: a letter on a signal key of kind {k.kind}")
@@ -150,6 +252,8 @@ def check_area(name, data, area, words):
         first = keys[246 + 1]
         if abs(first.m - 27.4013) > 2e-4 or abs(first.u + 2.0094) > 2e-4 or keys[246].u != 0 or keys[-6].u < 0:
             bad.append("hall: loop key 1 or the order of the alcoves")
+    elif "parts" in area:
+        bad += check_parts(name, keys, area)
     else:
         w, le = area["width"] / 2, area["length"]
         start = 0.0 if name != "zone2" else area["threshold"] + 0.12
@@ -169,6 +273,15 @@ def check_area(name, data, area, words):
         lane = [k for k in keys for e in (k.u - k.halfU, k.u + k.halfU) if any(abs(e - q) < 0.199 for q in (-7.5, -2.5, 2.5, 7.5))]
         if lane:
             bad.append(f"zone3: {len(lane)} caps reach into a lane seam of 0.40 m")
+    if name == "crown" and any((k.glyph == 27) != (k.m < 2) for k in keys):       # the amber row lies on the line, and nowhere else
+        bad.append("crown: the amber row does not lie on the finish line")
+    if "wind" in area:                                                           # an arrow lies in the first or the last 2 m of a fan column and points where that column pushes
+        w = area["wind"]
+        for k in keys:
+            column, inside = divmod(k.m - w["from"], w["every"])
+            ends = 0 <= column < len(w["push"]) and (inside < 2 or w["length"] - 2 < inside < w["length"])
+            if k.glyph != (29 if w["push"][int(column)] > 0 else 30) if ends else not k.letter:
+                bad.append(f"{name} key {k.i} at m {k.m}: picture {k.glyph}")
     # order in the file: rows with rising m, inside a row from left to right
     straight = [k for k in keys if k.bend == 0 and k.kind != 5]
     for a, b in zip(straight, straight[1:]):
@@ -202,16 +315,39 @@ def check_area(name, data, area, words):
     return bad
 
 
-def across(files, areas):
+def border_words(files, a, b, border, words):
+    """Forbidden strings in the lines that run over the border of two areas. b begins at m border of a."""
+    keys = []
+    for name, shift in ((a, 0.0), (b, border)):
+        for k in (K(files[name], i) for i in range(files[name]["count"])):
+            k.m, k.i = k.m + shift, (name, k.i)
+            if abs(k.m - border) < 2 * L.LONGEST + 2:
+                keys.append(k)
+    return [f"border {a} to {b}: '{w}' in the {kind} {t}" for kind, t in reading_lines(keys) for part in t.split() for w in words.faults(part, kind)]
+
+
+def across(files, areas, words):
     """The borders: a zone and the hall or plaza beside it, as they lie in the world."""
     bad = []
     place = lambda name, shift: [(k.m + shift, k.u, k.letter) for k in (K(files[name], i) for i in range(files[name]["count"])) if k.letter]
-    pairs = [("hall", 0.0, "zone1", areas["zone1"]["originZ"])] + [(z, 0.0, "plaza", areas[z]["length"]) for z in ("zone1", "zone2", "zone3")] + [("plaza", 0.0, z, 24.0) for z in ("zone2", "zone3")]
+    zones = [f"zone{k}" for k in range(1, 10)]
+    pairs = [("hall", 0.0, "zone1", areas["zone1"]["originZ"])] + [(z, 0.0, "plaza", areas[z]["length"]) for z in zones[:-1]] + [("plaza", 0.0, z, 24.0) for z in zones[1:]]
+    pairs.append(("zone9", 0.0, "crown", areas["zone9"]["length"]))
     for a, sa, b, sb in pairs:
+        if "parts" in areas[a] or "parts" in areas[b]:                           # the files of zones 1 to 3 are older than this rule
+            bad += border_words(files, a, b, sb, words)
         least = min((math.hypot(p[0] - q[0], p[1] - q[1]) for p in place(a, sa) for q in place(b, sb) if p[2] == q[2]), default=99)
         print(f"border {a} to {b}: same letter at least {least:.2f} m apart")
         if least < L.NEAR:
             bad.append(f"border {a} to {b}: the same letter within {least:.2f} m")
+    # the lanes on the ramp of zone 9 are those of zone 3, row for row; a shelter bar stands for two keys there
+    rows = [{}, {}]
+    for row, name in zip(rows, ("zone3", "zone9")):
+        for k in (K(files[name], i) for i in range(files[name]["count"])):
+            if 2 < k.m < 98:
+                row.setdefault(int(k.m // 2), []).append((k.u, k.halfU, k.kind))
+    if len(rows[0]) != 48 or any(rows[0][r] != rows[1][r] for r in rows[0] if all(kind != 3 for _, _, kind in rows[0][r])):
+        bad.append("zone9: the lanes of its ramp differ from those of zone 3")
     return bad
 
 
@@ -224,7 +360,7 @@ def check(folder):
         files[name] = C.read_json(Path(folder) / f"keys-{name}.json")
         areas[name] = C.read_json(C.AREAS / f"{name}.json")
         bad += check_area(name, files[name], areas[name], words)
-    return bad + across(files, areas)
+    return bad + across(files, areas, words)
 
 
 if __name__ == "__main__":

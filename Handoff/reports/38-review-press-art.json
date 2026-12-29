@@ -1,0 +1,83 @@
+{
+ "summary": "Independent read-only review of SR-42, second part (models, shaders, view, scene, sounds, texts and PlayMode tests of zone 5) by a reviewer that did not make them. Verdict: ready after the fixes, no blocker, three major findings and seven minor ones. All are answered below. The reviewer ran neither Unity nor Blender; it read, compared with the copy from before the order and looked at the saved pictures.",
+ "files": [
+  "ArtSource/blender/sr_press_props.py",
+  "ArtSource/blender/sr_backdrop_layout.py",
+  "ArtSource/blender/sr_sounds.py",
+  "Assets/Game/Scripts/Editor/PressPlan.cs",
+  "Assets/Game/Scripts/Editor/PressMeshes.cs",
+  "Assets/Game/Scripts/Editor/WorldScenery.cs",
+  "Assets/Game/Scripts/Editor/WorldColliders.cs",
+  "Assets/Game/Scripts/Editor/ZoneStills.cs",
+  "Assets/Game/Scripts/Gameplay/LampFaces.cs",
+  "Assets/Game/Scripts/Gameplay/PressView.cs",
+  "Assets/Game/Shaders/SRLamp.shader",
+  "Assets/Game/Shaders/SRPress.shader",
+  "Assets/Game/Shaders/SRUrp.hlsl",
+  "Assets/Game/Tests/PlayMode/PressWorldTests.cs",
+  "Assets/Game/Tests/PlayMode/RunMemoryTests.cs",
+  "Assets/Game/Tests/PlayMode/WorldMemoryTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "The lamps of pairs 2 to 6 stand 0.8 m before the pair, inside the rib of the rest: the outer half of each face is hidden, and the ring is never seen whole.",
+   "answer": "Fixed. They stand 1.9 m before the pair now, in front of the rib, which reaches 1.4 m back. New pictures were taken."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "The light shafts under the skylights look away from the runner and are drawn from the front only, so no player ever sees one.",
+   "answer": "Fixed. They face the runner like the lamps."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "While the shutter is down Tavi still counts as standing on plaza 4, so the first cycle, which is there to teach the danger, has no sound, no caption, no vibration and no burst of snow.",
+   "answer": "Fixed. From the gate on, the place before the shutter counts as a place before m 0 of the hall. PressWorldTests.HeHearsThePairBeforeHim now plays at the shutter too."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "When the player turns the camera round by hand while he waits, the head ahead of him stands between him and the camera and does not give way.",
+   "answer": "Fixed. What lies between the camera and Tavi gives way in both directions. New test NoHeadHidesHimFromACameraThatLooksBack."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "The shutter has coral and white stripes; the design says an aqua bar. The notes of the model say that it sinks into the floor, but it goes up.",
+   "answer": "Fixed. The bar is aqua with white stripes, and both notes are right."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "The test of the sounds claims that each comes once in a cycle and that a landing answers in the hand, but checks neither.",
+   "answer": "Fixed. The test counts the light pulses after each sound: one for each landing and none for the others."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "No memory test covers zone 5.",
+   "answer": "Fixed. RunMemoryTests plays zone 5 at level 16, and WorldMemoryTests has a case that waits in the first rest while the pairs work."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "Two of the evidence pictures show places which the game does not allow: past the closed shutter, and inside a closed head.",
+   "answer": "Fixed. Both pictures start farther back and were taken again."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "The values of the heads and lamps are written in every picture in every area, and the box of the shade of the hall is cleared only in OnDestroy, which Unity does not call on an object that was never active.",
+   "answer": "Left as it is for now, and right: each picture writes three small sets of numbers and creates nothing, as WindView does. It is looked at again with the frame time of the whole game in SR-47. The game has one scene, and each start of it sets the box again."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "The check of the town no longer asks for trees at plaza 5.",
+   "answer": "Fixed. Plaza 5 must show four trees like the other places; the town passes without a change."
+  }
+ ]
+}

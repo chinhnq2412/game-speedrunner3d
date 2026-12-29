@@ -91,12 +91,13 @@ namespace SpeedRunner.Tests.PlayMode
         /// <param name="pixels">The picture, the lowest row first.</param>
         /// <param name="eye">Its camera.</param>
         /// <param name="middle">World point of the middle of the key top.</param>
+        /// <param name="along">Direction of the road on the key, of length 1. It climbs on the ramp; across the road every key is level.</param>
         /// <param name="turn">Turn of the letter in degrees, counter-clockwise from above.</param>
         /// <param name="top">Colour of the key.</param>
         /// <param name="letter">Colour of the letters.</param>
         /// <param name="named">Cell that the key file names.</param>
         /// <returns>What was read.</returns>
-        public LetterMatch Read(Color32[] pixels, in PictureEye eye, Vector3 middle, float turn, Color32 top, Color32 letter, int named)
+        public LetterMatch Read(Color32[] pixels, in PictureEye eye, Vector3 middle, Vector3 along, float turn, Color32 top, Color32 letter, int named)
         {
             var match = new LetterMatch { Inside = true, Own = -1f, Best = -1f, BestCell = -1 };
             float cos = (float)Math.Cos(turn * Math.PI / 180.0);
@@ -105,12 +106,12 @@ namespace SpeedRunner.Tests.PlayMode
             var seen = new float[Points * Points];
             for (int shift = 0; shift < (2 * StepsX + 1) * (2 * StepsZ + 1); shift++)
             {
-                Vector3 from = middle + new Vector3((shift % (2 * StepsX + 1) - StepsX) * ShiftX, 0f, (shift / (2 * StepsX + 1) - StepsZ) * ShiftZ);
+                Vector3 from = middle + (shift % (2 * StepsX + 1) - StepsX) * ShiftX * Vector3.right + (shift / (2 * StepsX + 1) - StepsZ) * ShiftZ * along;
                 for (int i = 0; i < seen.Length; i++)
                 {
                     float x = Place(i % Points);
                     float z = Place(i / Points);
-                    if (!eye.TryProject(from + new Vector3(x * cos - z * sin, 0f, x * sin + z * cos), out Vector2 pixel))
+                    if (!eye.TryProject(from + (x * cos - z * sin) * Vector3.right + (x * sin + z * cos) * along, out Vector2 pixel))
                     {
                         return new LetterMatch { BestCell = -1 };
                     }

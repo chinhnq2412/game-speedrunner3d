@@ -28,12 +28,13 @@ Material:
     - _Fill: 0.24
     - _Flow: 1.2
     - _Opacity: 1
+    - _Phase: 0
     - _Progress: 0
     - _Shape: 1
     m_Colors:
     - _Body: {r: 1, g: 0.30980393, b: 0.2901961, a: 1}
     - _Edge: {r: 0.13333334, g: 0.101960786, b: 0.33333334, a: 1}
-    - _Lift: {r: -2, g: -1, b: 0, a: 0}
+    - _Lift: {r: 3, g: 2, b: 0, a: 0}
     - _Size: {r: 3, g: 0.42, b: 26, a: 0}
     - _Tooth: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

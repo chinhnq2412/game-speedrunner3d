@@ -286,8 +286,31 @@ namespace SpeedRunner.Tests.Floor
             SnowSource source = Source(SnowTuning.DefaultSet);
             Assert.That(source.Every(SnowSpray.SpinRing), Is.EqualTo(0.25f));
             Assert.That(source.Every(SnowSpray.Tyre), Is.EqualTo(0.1f));
+            Assert.That(source.Every(SnowSpray.Ball), Is.EqualTo(0.03f));
             source.Spray(SnowSpray.Tyre, Foot, Vector3.zero);
             Assert.That(source.Kick.Count, Is.EqualTo(1));
+            source.Spray(SnowSpray.Ball, Foot, new Vector3(0f, 0f, -20f));
+            Assert.That(source.Kick.Count, Is.EqualTo(2));
+            Assert.That(CountOf(source.Kick, SnowRank.Danger), Is.EqualTo(2));
+        }
+
+        /// <summary>
+        /// A snowball bursts into powder and lumps, whole also over its own ring, which is over in this moment. With "Less motion" two puffs lie
+        /// there. A tail and three bursts leave Tavi's feet their places.
+        /// </summary>
+        [Test]
+        public void ASnowballBursts()
+        {
+            SnowSource source = Source(SnowTuning.DefaultSet);
+            source.Shatter(Foot);
+            Assert.That(Count(source.Kick, SnowForm.Puff), Is.EqualTo(18));
+            Assert.That(Count(source.Kick, SnowForm.Clod), Is.EqualTo(12));
+            Assert.That(CountOf(source.Kick, SnowRank.Danger), Is.EqualTo(30));
+            source.LessMotion = true;
+            source.Kick.Clear();
+            source.Shatter(Foot);
+            Assert.That(source.Kick.Count, Is.EqualTo(2));
+            Assert.That(source.Kick.At(0).Velocity.magnitude, Is.Zero);
         }
 
         /// <summary>Inside a mark Tavi's step shows only its rim pops and the crew nothing; near it snow is at most 40% opaque.</summary>

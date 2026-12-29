@@ -18,7 +18,12 @@ namespace SpeedRunner.Floor
         private const float HallBand = 8f;
         private const int HallColumns = 5;
 
+        // What is left at the end of a slope is added to its last piece when it is shorter than this.
         private const float ShortestChunk = 2f;
+        private const float LongestChunk = ChunkLength + ShortestChunk;
+
+        // A road wider than this has two to three times the keys of the narrow ones.
+        private const float WideRoad = 20f;
 
         private readonly KeyMeshBuilder _builder;
         private readonly List<Chunk> _chunks = new List<Chunk>();
@@ -61,9 +66,11 @@ namespace SpeedRunner.Floor
             /// <param name="toZ">World Z where it ends.</param>
             /// <param name="fromX">World X of its left side. For a cell of the hall only: a piece of road is as wide as the road.</param>
             /// <param name="toX">World X of its right side.</param>
-            public Chunk(AreaId area, float fromM, float fromZ, float toZ, float fromX = float.MinValue, float toX = float.MaxValue)
+            /// <param name="yard">True where the fine detail ends as early as in the yard of zone 2.</param>
+            public Chunk(AreaId area, float fromM, float fromZ, float toZ, float fromX = float.MinValue, float toX = float.MaxValue, bool yard = false)
             {
                 Area = area;
+                Yard = yard;
                 FromX = fromX;
                 ToX = toX;
                 FromM = fromM;
@@ -89,6 +96,9 @@ namespace SpeedRunner.Floor
             /// <summary>World Z of its end.</summary>
             public float ToZ { get; }
 
+            /// <summary>True where the fine detail ends early, <see cref="KeyLod.CloseInYard"/>.</summary>
+            public bool Yard { get; }
+
             /// <summary>Entries of its keys in the key file of the area.</summary>
             public List<int> Keys { get; } = new List<int>();
 
@@ -100,7 +110,7 @@ namespace SpeedRunner.Floor
             {
                 if (Area != AreaId.Hall)
                 {
-                    return KeyLod.Level(FromZ - z, ToZ - z, Area == AreaId.Zone2);
+                    return KeyLod.Level(FromZ - z, ToZ - z, Yard);
                 }
 
                 float aside = Math.Max(0f, Math.Max(FromX - x, x - ToX));
@@ -125,6 +135,7 @@ namespace SpeedRunner.Floor
             foreach (int index in chunk.Keys)
             {
                 KeyMeshBuilder.Place key = PlaceOf(chunk.Area, index);
+                int first = mesh.Vertices.Count;
                 _builder.AddCap(mesh, key, plain, chunk.FromM);
                 if (!plain)
                 {
@@ -134,13 +145,18 @@ namespace SpeedRunner.Floor
                 {
                     _builder.AddFlatSeam(mesh, key, chunk.FromM);
                 }
+
+                if (AreaParts.Fades(key.Area, key.Keys.m[index]))
+                {
+                    _builder.AddTray(mesh, key, first, plain, chunk.FromM);
+                }
             }
 
             return mesh;
         }
 
         /// <summary>Builds the far strip of a group, chunk after chunk along the road.</summary>
-        /// <param name="group">0 to 3.</param>
+        /// <param name="group">0 to 9, see <see cref="KeyMap.GroupOf(AreaId)"/>.</param>
         /// <param name="starts">Receives for every chunk of the whole road the first index of what lies beyond its start in this strip.</param>
         /// <returns>The mesh in world space.</returns>
         public MeshLists<KeyVertex> BuildStrip(int group, List<int> starts)
@@ -165,7 +181,7 @@ namespace SpeedRunner.Floor
 
         private KeyMeshBuilder.Place PlaceOf(AreaId area, int index)
         {
-            return new KeyMeshBuilder.Place(Map.Space.Data(area), Map.KeysOf(area), index, KeyMap.SlotOf(Map.KeyOf(area, index)), Map.LookOf(area, index));
+            return new KeyMeshBuilder.Place(Map.Space.Data(area), Map.KeysOf(area), index, KeyMap.SlotOf(Map.KeyOf(area, index)), Map.LookOf(area, index), Map.BeltsOf(area));
         }
 
         // The hall is cut into cells, the rows in the order of the road. The outer cells take what lies beyond them, as the alcoves do.
@@ -211,7 +227,7 @@ namespace SpeedRunner.Floor
             {
                 space.ToWorld(area, borders[i], 0f, out _, out _, out float from);
                 space.ToWorld(area, borders[i + 1], 0f, out _, out _, out float to);
-                _chunks.Add(new Chunk(area, borders[i], from, to));
+                _chunks.Add(new Chunk(area, borders[i], from, to, yard: IsYard(area, space.Data(area), borders[i])));
             }
 
             KeyData keys = Map.KeysOf(area);
@@ -227,16 +243,30 @@ namespace SpeedRunner.Floor
             }
         }
 
-        // Every 5 m; on the ramp the first and the last piece end where the slope does, because a chunk is flat in itself.
+        // The yard of zone 2, and the ramp of zone 9 until its road gets narrow.
+        private static bool IsYard(AreaId area, AreaData data, float m)
+        {
+            return area == AreaId.Zone2 || (area == AreaId.Zone9 && AreaParts.RowAt(data, m).Part.width > WideRoad);
+        }
+
+        // Every 5 m; a piece ends where the slope of the road changes, because a chunk is flat in itself. The level metres in front of the
+        // ramp of zone 3 are one piece.
         private static List<float> Borders(AreaData data, float length)
         {
             var borders = new List<float> { 0f };
             float start = 0f;
-            if (AreaSpace.HasRamp(data))
+            foreach (float fold in AreaSpace.Folds(data))
             {
-                start = data.ramp.from;
-                AddSteps(borders, start, data.ramp.to);
-                start = data.ramp.to;
+                if (start > 0f || fold > LongestChunk)
+                {
+                    AddSteps(borders, start, fold);
+                }
+                else
+                {
+                    borders.Add(fold);
+                }
+
+                start = fold;
             }
 
             AddSteps(borders, start, length);
@@ -245,11 +275,6 @@ namespace SpeedRunner.Floor
 
         private static void AddSteps(List<float> borders, float from, float to)
         {
-            if (from > borders[borders.Count - 1])
-            {
-                borders.Add(from);
-            }
-
             for (float m = from + ChunkLength; m < to - ShortestChunk; m += ChunkLength)
             {
                 borders.Add(m);

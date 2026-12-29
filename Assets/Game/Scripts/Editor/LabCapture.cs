@@ -16,7 +16,7 @@ using UnityEngine.Rendering;
 namespace SpeedRunner.EditorTools
 {
     /// <summary>
-    /// Takes the pictures of the first gate (UNITY_PLAN.md section 9.4) from the scene FloorLab: the four floors with the player
+    /// Takes the pictures of the first gate (UNITY_PLAN.md section 9.4) from the scene FloorLab: the ten floors with the player
     /// camera and with the camera of concept 26, a letter from close by, a pressed key from 50 to 400 ms, the gap between two islands,
     /// a ring with threatened keys, frames in a row, and the snow at 6, 12 and 24 m/s with both snow sets. The session is moved step by
     /// step outside Play Mode, so the same picture comes out every time.
@@ -48,6 +48,9 @@ namespace SpeedRunner.EditorTools
         private static readonly Vector2[] PictureCrew = { new Vector2(3.1f, 7.9f), new Vector2(-3.4f, 4.4f) };
         private static readonly Vector2[] RunCrew = { new Vector2(2.7f, 4.8f), new Vector2(-2.6f, 2.4f) };
 
+        // On a deck of 6 m, both pictures.
+        private static readonly Vector2[] NarrowCrew = { new Vector2(1.9f, 7.9f), new Vector2(-1.9f, 4.4f) };
+
         /// <summary>Takes all pictures. Needs a graphics device. Editor main thread only.</summary>
         public static void GateA()
         {
@@ -76,6 +79,7 @@ namespace SpeedRunner.EditorTools
             try
             {
                 lab.Load();
+                ZoneStills.Take(lab, Path.Combine(Path.GetDirectoryName(folder), "zones"));
                 Floors(lab, folder, points);
                 Details(lab, folder);
                 Gap(lab, folder);
@@ -111,13 +115,16 @@ namespace SpeedRunner.EditorTools
         {
             (AreaId Area, string Name, float M, float Seconds)[] floors =
             {
-                (AreaId.Hall, "hall", -13f, 1.6f), (AreaId.Zone1, "zone1", 1.5f, 1.2f), (AreaId.Zone2, "zone2", 9f, 2.4f), (AreaId.Zone3, "zone3", 9f, 2.4f)
+                (AreaId.Hall, "hall", -13f, 1.6f), (AreaId.Zone1, "zone1", 1.5f, 1.2f), (AreaId.Zone2, "zone2", 9f, 2.4f), (AreaId.Zone3, "zone3", 9f, 2.4f),
+                (AreaId.Zone4, "zone4", 1.5f, 1.8f), (AreaId.Zone5, "zone5", 1.5f, 2.4f), (AreaId.Zone6, "zone6", 11f, 1.8f), (AreaId.Zone7, "zone7", 1.5f, 2.4f),
+                (AreaId.Zone8, "zone8", 1.5f, 1.8f), (AreaId.Zone9, "zone9", 9f, 2.4f)
             };
             bool first = true;
             foreach ((AreaId area, string name, float m, float seconds) in floors)
             {
                 int level = area == AreaId.Hall ? 4 : area == AreaId.Zone1 ? 8 : FloorLab.MiddleLevel;
-                Run(lab, area, m, 0f, level, seconds, RunCrew);
+                bool narrow = area == AreaId.Zone4 || area == AreaId.Zone7 || area == AreaId.Zone8;
+                Run(lab, area, m, 0f, level, seconds, narrow ? NarrowCrew : RunCrew);
                 if (first)
                 {
                     // The first picture after a start may show shaders that are not ready.
@@ -128,7 +135,7 @@ namespace SpeedRunner.EditorTools
                 Note(lab, "player-" + name, Shoot(lab.View, Path.Combine(folder, "player-" + name + ".png")));
                 Points(lab, "player-" + name, area, points);
 
-                Run(lab, area, m, 0f, level, seconds, PictureCrew);
+                Run(lab, area, m, 0f, level, seconds, narrow ? NarrowCrew : PictureCrew);
                 PictureCamera(lab, area);
                 Note(lab, "picture-" + name, Shoot(lab.View, Path.Combine(folder, "picture-" + name + ".png")));
                 Points(lab, "picture-" + name, area, points);
@@ -261,7 +268,15 @@ namespace SpeedRunner.EditorTools
             }
         }
 
-        private static void Run(FloorLab lab, AreaId area, float m, float u, int level, float seconds, params Vector2[] crew)
+        /// <summary>Runs for some time and then on to a moment after a footfall of Tavi in which the snow of the step is well seen.</summary>
+        /// <param name="lab">The lab.</param>
+        /// <param name="area">Where the runners start.</param>
+        /// <param name="m">Tavi's place along the area.</param>
+        /// <param name="u">Tavi's place across.</param>
+        /// <param name="level">Level of all runners.</param>
+        /// <param name="seconds">How long they run at least.</param>
+        /// <param name="crew">Places of the others from Tavi.</param>
+        internal static void Run(FloorLab lab, AreaId area, float m, float u, int level, float seconds, params Vector2[] crew)
         {
             Run(lab, area, m, u, level, seconds, KickAfter, crew);
         }
@@ -292,7 +307,12 @@ namespace SpeedRunner.EditorTools
             Look(lab, feet + slope * PictureEye, feet + slope * PictureTarget, PictureFieldOfView);
         }
 
-        private static void Look(FloorLab lab, Vector3 eye, Vector3 target, float fieldOfView)
+        /// <summary>Puts the camera somewhere else. The snow turns its cards to it.</summary>
+        /// <param name="lab">The lab.</param>
+        /// <param name="eye">World point of the camera.</param>
+        /// <param name="target">World point in the middle of the picture.</param>
+        /// <param name="fieldOfView">Vertical angle in degrees.</param>
+        internal static void Look(FloorLab lab, Vector3 eye, Vector3 target, float fieldOfView)
         {
             Transform view = lab.View.transform;
             view.position = eye;
@@ -334,7 +354,11 @@ namespace SpeedRunner.EditorTools
             }
         }
 
-        private static void Note(FloorLab lab, string name, string path)
+        /// <summary>Writes one line about a picture into the log.</summary>
+        /// <param name="lab">The lab.</param>
+        /// <param name="name">Name of the picture.</param>
+        /// <param name="path">Its file.</param>
+        internal static void Note(FloorLab lab, string name, string path)
         {
             RunnerState tavi = lab.Tavi;
             Debug.Log("[SpeedRunner] picture " + name + ": area " + tavi.Area + ", m " + tavi.M.ToString("0.00", CultureInfo.InvariantCulture) + ", speed " +
@@ -342,7 +366,12 @@ namespace SpeedRunner.EditorTools
                       ", pieces " + lab.Snow.ShownPieces + ", key triangles " + lab.Floor.ShownTriangles + ", " + Path.GetFileName(path));
         }
 
-        private static string Shoot(Camera camera, string path, Action<Color32[]> read = null)
+        /// <summary>Takes a picture as the phone draws it.</summary>
+        /// <param name="camera">The camera.</param>
+        /// <param name="path">File, or null for none.</param>
+        /// <param name="read">Gets the pixels; may be null.</param>
+        /// <returns>The path.</returns>
+        internal static string Shoot(Camera camera, string path, Action<Color32[]> read = null)
         {
             // URP takes the number of samples from the target, not from the pipeline asset.
             var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };

@@ -49,6 +49,27 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(camera.Yaw, Is.EqualTo(0f).Within(0.5f));
         }
 
+        /// <summary>In a gust Tavi leans against the wind and the camera keeps its heading; in calm air it follows him.</summary>
+        [Test]
+        public void KeepsItsHeadingInAGust()
+        {
+            RunnerState leans = Running(8f);
+            leans.Velocity = new V3(5f, 0f, 9f);
+            var camera = new CameraRules();
+            Settle(camera, Running(10f), default, 1f);
+            Settle(camera, leans, new CameraCues { CarriedAside = true }, 1.2f);
+            Assert.That(camera.Yaw, Is.EqualTo(0f).Within(0.01f));
+
+            // It takes the turn it was in along into no gust, and out of none.
+            Settle(camera, leans, default, 0.2f);
+            float yaw = camera.Yaw;
+            Assert.That(yaw, Is.GreaterThan(1f));
+            Settle(camera, leans, new CameraCues { CarriedAside = true }, 1.2f);
+            Assert.That(camera.Yaw, Is.EqualTo(yaw).Within(0.01f));
+            Settle(camera, leans, default, 2f);
+            Assert.That(camera.Yaw, Is.EqualTo(29.05f).Within(0.1f));
+        }
+
         /// <summary>The pitch stays between 10 and 35 degrees however far the finger goes.</summary>
         [Test]
         public void PitchHasLimits()
@@ -70,6 +91,16 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(pose.Up, Is.EqualTo(4.2f).Within(0.05f));
             Assert.That(pose.At.X, Is.EqualTo(-0.375f).Within(0.03f));
             Assert.That(pose.FieldOfView, Is.EqualTo(52f));
+        }
+
+        /// <summary>With a danger behind him the camera takes the same step back, but it stays behind him and does not lean to a middle.</summary>
+        [Test]
+        public void StepsBackForADangerFromBehind()
+        {
+            CameraPose pose = Settle(new CameraRules(), Running(6f), new CameraCues { FromBehind = true, PlazaMiddleU = 1.25f }, 1.2f);
+            Assert.That(pose.Back, Is.EqualTo(8.5f).Within(0.11f));
+            Assert.That(pose.Up, Is.EqualTo(4.2f).Within(0.05f));
+            Assert.That(pose.At.X, Is.EqualTo(0f).Within(1e-3f));
         }
 
         /// <summary>While Klonk hops close by, a slow runner is seen from the place of a fast one, and a knock-out keeps it.</summary>
@@ -183,6 +214,35 @@ namespace SpeedRunner.Tests.Domain
                     Assert.That(camera.Tick(At(-1f, mode, AreaId.Zone1), cues, Tick).At.Y, Is.EqualTo(4f + up).Within(0.001f), mode.ToString());
                 }
             }
+        }
+
+        /// <summary>Who falls off a deck above the clouds does not come back: the camera stays up there, also while the panel opens.</summary>
+        [Test]
+        public void StaysAboveADeckOverTheClouds()
+        {
+            CameraRules camera = OnTheFloor(43f, out float up);
+            foreach (RunnerMode mode in new[] { RunnerMode.Fallen, RunnerMode.KnockedOut })
+            {
+                for (int i = 0; i < 60; i++)
+                {
+                    Assert.That(camera.Tick(At(43f - (0.1f * i), mode, AreaId.Zone4), default, Tick).At.Y, Is.EqualTo(43f + up).Within(0.001f), mode + " " + i);
+                }
+            }
+        }
+
+        /// <summary>A finger still turns the picture while the wind blows, and it stays where the finger has left it until the gust is over.</summary>
+        [Test]
+        public void AFingerTurnsItInAGustToo()
+        {
+            var camera = new CameraRules();
+            var gust = new CameraCues { CarriedAside = true };
+            Settle(camera, Running(10f), gust, 0.5f);
+            camera.Drag(100f, 0f, 1f);
+            Assert.That(camera.Yaw, Is.EqualTo(15f).Within(0.01f));
+            Settle(camera, Running(10f), gust, 1.2f);
+            Assert.That(camera.Yaw, Is.EqualTo(15f).Within(0.01f));
+            Settle(camera, Running(10f), default, 1.5f);
+            Assert.That(camera.Yaw, Is.EqualTo(0f).Within(0.01f));
         }
 
         /// <summary>A slope at top speed: the camera keeps up with it, 7 m/s in zone 3, and it goes down a slope as fast as Tavi does.</summary>

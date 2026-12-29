@@ -20,11 +20,14 @@ namespace SpeedRunner.UI
         private const float GainTop = 168f;
         private const float PairTop = 378f;
         private const float CrewTop = 566f;
-        private const float EndLines = 88f;
+        private const float EndLines = 88f, EndRoom = 96f;
         private const float MedalLeft = 30f;
         private const float MedalDown = 25f;
         private const float FailHeight = 600f;
         private const float BodyLine = 54f;
+
+        // Room for larger letters: a single line on its plate, the tip above the buttons, and one of the two lines about the crew.
+        private const float LineRoom = 66f, TipRoom = 112f, CrewLineRoom = 48f;
         private const float CountFrom = 0.28f;
 
         /// <summary>Size of the Medal in the panel, and of the one that flies to it.</summary>
@@ -109,7 +112,7 @@ namespace SpeedRunner.UI
             medal.gameObject.AddComponent<KitPop>().Configure(0.6f, UiTokens.PopSeconds);
             _prize = HudFactory.Label(Ui, "Prize", gain, new UiRect(224f, 34f, 600f, 76f), UiTokens.Value, UiTokens.AmberDeep);
             _total = HudFactory.Label(Ui, "Total", gain, new UiRect(224f, 110f, 600f, 46f), UiTokens.Label, UiTokens.Ink);
-            _end = HudFactory.Paragraph(Ui, "End", banked, new UiRect(Inner, PairTop - 12f, InnerWidth, EndLines), UiTokens.Label, UiTokens.Ink);
+            _end = HudFactory.Paragraph(Ui, "End", banked, new UiRect(Inner, PairTop - 16f, InnerWidth, EndRoom), UiTokens.Label, UiTokens.Ink);
             _pair = Well("NextPair", new UiRect(Inner, PairTop, InnerWidth, 168f));
             RectTransform pair = _pair;
             pair.SetParent(banked, false);
@@ -184,15 +187,15 @@ namespace SpeedRunner.UI
             WriteTotal(IsOpen || Ui.LessMotion ? 1f : 0f);
             int missing = _model.NextPairMissing;
             string line = missing > 0 ? Ui.Text.Format(TextIds.NextPair, Ui.Amount(missing))
-                : Ui.Text.Get(missing == 0 ? TextIds.NextPairReady : TextIds.GearLater);
-            HudFactory.Fit(_pairLine, line, UiTokens.Body, 636f);
+                : Ui.Text.Get(missing == 0 ? TextIds.NextPairReady : TextIds.GearAll);
+            HudFactory.Fit(_pairLine, line, UiTokens.Body, 636f, LineRoom);
             _bar.gameObject.SetActive(missing >= 0);
             HudFactory.Put(_pairLine.rectTransform, new UiRect(186f, missing >= 0 ? 34f : 57f, 640f, 54f));
 
             // At the closed fence two lines say why the prize of this zone is not paid; what is below moves down for them.
             _end.gameObject.SetActive(_model.AtFence);
             float down = _model.AtFence ? EndLines : 0f;
-            _end.text = Ui.Text.Get(TextIds.WayEnds);
+            HudFactory.Wrap(_end, Ui.Text.Get(TextIds.WayEnds), UiTokens.Label, InnerWidth, EndRoom);
             HudFactory.Put(_pair, new UiRect(Inner, PairTop + down, InnerWidth, 168f));
             return CrewTop + down;
         }
@@ -214,7 +217,7 @@ namespace SpeedRunner.UI
             if (value != _totalShown)
             {
                 _totalShown = value;
-                _total.text = Ui.Text.Format(TextIds.MedalTotal, Ui.Amount(Mathf.Max(0, value)));
+                HudFactory.Fit(_total, Ui.Text.Format(TextIds.MedalTotal, Ui.Amount(Mathf.Max(0, value))), UiTokens.Label, 600f, LineRoom);
 
                 // The bar to the next pair grows with the number: the prize arrives a picture after the panel.
                 int missing = _model.NextPairMissing;
@@ -227,9 +230,9 @@ namespace SpeedRunner.UI
         {
             int cause = Mathf.Clamp((int)_model.Cause, 0, TextIds.FailTitle.Length - 1);
             HudFactory.Fit(_failTitle, Ui.Text.Get(TextIds.FailTitle[cause]), UiTokens.Title, 700f);
-            HudFactory.Fit(_keep, Ui.Text.Get(TextIds.KeepSparks), UiTokens.Body, 736f);
-            _tip.text = Ui.Text.Get(TextIds.FailTip[cause]);
-            float tip = Mathf.Max(BodyLine, _tip.preferredHeight);
+            HudFactory.Fit(_keep, Ui.Text.Get(TextIds.KeepSparks), UiTokens.Body, 736f, LineRoom);
+            string advice = _model.Cause == HitCause.Fall ? TextIds.FallTip[Mathf.Clamp(_model.Zone, 1, TextIds.FallTip.Length) - 1] : TextIds.FailTip[cause];
+            float tip = Mathf.Max(BodyLine, HudFactory.Wrap(_tip, Ui.Text.Get(advice), UiTokens.Body, 736f, TipRoom));
             HudFactory.Put(_tip.rectTransform, new UiRect(90f, 79f, 736f, tip));
             float well = 92f + tip;
             HudFactory.Put(_failWell, new UiRect(Inner, 164f, InnerWidth, well));
@@ -248,7 +251,7 @@ namespace SpeedRunner.UI
             if (ran)
             {
                 HudFactory.Put(_crewRow, new UiRect(Inner, top, InnerWidth, CrewRowHeight));
-                HudFactory.Fit(_ranWith, Ui.Text.Format(TextIds.RanWith, names), UiTokens.Label, InnerWidth - 60f);
+                HudFactory.Fit(_ranWith, Ui.Text.Format(TextIds.RanWith, names), UiTokens.Label, InnerWidth - 60f, first ? CrewLineRoom : LineRoom);
                 HudFactory.Put(_ranWith.rectTransform, new UiRect(30f, first ? 6f : 27f, InnerWidth - 60f, 42f));
             }
 
@@ -257,7 +260,7 @@ namespace SpeedRunner.UI
             {
                 string line = _model.First == -1 ? Ui.Text.Get(TextIds.FirstYou)
                     : Ui.Text.Format(TextIds.FirstCrew, Ui.Text.Get(TextIds.CrewName[_model.First]));
-                HudFactory.Fit(_first, line, UiTokens.Label, InnerWidth - 60f);
+                HudFactory.Fit(_first, line, UiTokens.Label, InnerWidth - 60f, CrewLineRoom);
                 HudFactory.Put(_first.rectTransform, new UiRect(30f, 48f, InnerWidth - 60f, 42f));
             }
 

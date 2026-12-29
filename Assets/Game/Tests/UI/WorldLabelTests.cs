@@ -354,6 +354,23 @@ namespace SpeedRunner.Tests.UI
             }
         }
 
+        /// <summary>The falling key, the roller and the snowball stay as light as the other signs of a danger.</summary>
+        /// <param name="icon">The icon.</param>
+        [TestCase(UiIcon.DangerFade)]
+        [TestCase(UiIcon.Roller)]
+        [TestCase(UiIcon.Snowball)]
+        public void SignsOfDangersAreLight(UiIcon icon)
+        {
+            var mesh = new ShapeMesh();
+            IconSet.Draw(mesh, icon, 20f, 20f, 40f, UiTokens.Ink);
+            Assert.That(mesh.IndexCount / 3, Is.InRange(30, 300));
+            for (int i = 0; i < mesh.VertexCount; i++)
+            {
+                Assert.That(mesh.VertexAt(i).X, Is.InRange(-1f, 41f), "x of point " + i);
+                Assert.That(mesh.VertexAt(i).Y, Is.InRange(-1f, 41f), "y of point " + i);
+            }
+        }
+
         private static void Run(SparkMeter meter, float seconds)
         {
             for (float t = 0f; t < seconds; t += 1f / 60f)

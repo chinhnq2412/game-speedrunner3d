@@ -22,6 +22,12 @@ namespace SpeedRunner.Floor
         private const float EdgeRange = 2.55f;
         private const float ShoulderWidth = 0.14f;
         private const float ShoulderDrop = 0.07f;
+
+        // Farthest point of a key from its middle along the road that its vertices can name, metres; SRKeyCap.shader knows it too.
+        private const float TipRange = 1.27f;
+
+        // The same across the road for the flat seams, whose normal names it: half a wide key and its seam.
+        private const float SideRange = 1.62f;
         private const float DegreesToRadians = (float)(Math.PI / 180.0);
 
         // Snow at the edge of a cap: here it lies up to so many metres over the shoulder, there it has sunk and the dark side shows.
@@ -34,14 +40,23 @@ namespace SpeedRunner.Floor
         // The ring of snow: steps in a metre close by and farther away, and how far neighbours overlap so that no pixel shows through.
         private const int SeamFine = 4, SeamPlain = 2;
         private const float SeamOverlap = 0.004f;
+
+        // On a winding road: no point of the ring lies closer than this to the bare end of a row; the crest wanders up to 4.5 cm.
+        private const float EdgeFree = 0.06f;
         private const float SeamMiddle = 0.42f;
         private const float StripHeight = -0.02f;
         private const float LeastFace = 1e-6f;
 
+        // The frames of the hatches between belts lie flat on the keys: no snow stands up through them. Half a frame with a hand's breadth
+        // around it, metres across from the middle of the road to the hatch as in CrewDirector.HatchU, and the height of the snow there.
+        private const float HatchHalf = 0.95f, HatchU = 4.9f, BelowPlates = -0.02f;
+
+        private static readonly ushort SeamPart = Pack.Half(SeamSnow), FlatSeamPart = Pack.Half(FarPart + SeamSnow);
         private static readonly KeySides[] Sides = { KeySides.Far, KeySides.Right, KeySides.Near, KeySides.Left };
 
         private readonly List<SeamPoint> _ring = new List<SeamPoint>();
         private readonly List<int> _faces = new List<int>();
+        private readonly List<float> _across = new List<float>();
         private readonly Dictionary<string, KeycapTemplate> _templates = new Dictionary<string, KeycapTemplate>();
         private readonly PaletteData _palette;
         private readonly float _corner;
@@ -50,6 +65,7 @@ namespace SpeedRunner.Floor
         private readonly Color32 _amber;
         private readonly Color32 _aqua;
         private readonly Color32 _snow;
+        private readonly KeyTray _tray;
 
         /// <summary>Creates a builder.</summary>
         /// <param name="caps">Checked cap shapes.</param>
@@ -80,6 +96,7 @@ namespace SpeedRunner.Floor
             _amber = palette.Colour("amber");
             _aqua = palette.Colour("aqua");
             _snow = palette.Colour("snow");
+            _tray = new KeyTray(palette);
         }
 
         /// <summary>Where a key stands inside its area.</summary>
@@ -97,19 +114,32 @@ namespace SpeedRunner.Floor
             /// <summary>Its look at rest.</summary>
             public readonly KeyLook Look;
 
+            /// <summary>The belts of the area, or null where nothing travels.</summary>
+            public readonly KeyBelts Belts;
+
             /// <summary>Names a key.</summary>
             /// <param name="area">File of the area.</param>
             /// <param name="keys">Key file of the area.</param>
             /// <param name="index">Entry in the key file.</param>
             /// <param name="slot">Place in the state texture of the group.</param>
             /// <param name="look">Its look at rest.</param>
-            public Place(AreaData area, KeyData keys, int index, int slot, in KeyLook look)
+            /// <param name="belts">The belts of the area, or null.</param>
+            public Place(AreaData area, KeyData keys, int index, int slot, in KeyLook look, KeyBelts belts)
             {
+                Belts = belts;
                 Area = area;
                 Keys = keys;
                 Index = index;
                 Slot = slot;
                 Look = look;
+            }
+
+            /// <summary>Gives the point whose snow lies at a point of this key: on a belt all rows have that of the first one.</summary>
+            /// <param name="m">Metres along the road.</param>
+            /// <returns>Metres along the road.</returns>
+            internal float Along(float m)
+            {
+                return Belts == null ? m : Belts.Along(Index, m);
             }
         }
 
@@ -155,8 +185,11 @@ namespace SpeedRunner.Floor
 
             int before = into.TriangleCount;
             KeySides bare = KeyEdges.Of(key.Area, key.Keys, k);
-            Color32 shade = Hex.Parse(_palette.Group(key.Area.palette).snowShade);
+            Color32 shade = Hex.Parse(GroupOf(key).snowShade);
             int pointsAcross = fine ? 3 : 2;
+            int perMetre = fine ? SeamFine : SeamPlain;
+            RowBorder far = RowBorder.Of(key.Area, key.Keys.m[k], true, 1f / perMetre);
+            RowBorder near = RowBorder.Of(key.Area, key.Keys.m[k], false, 1f / perMetre);
             _ring.Clear();
             _faces.Clear();
 
@@ -164,10 +197,19 @@ namespace SpeedRunner.Floor
             for (int side = 0; side < 4; side++)
             {
                 bool across = side % 2 == 0;
-                int steps = StepsOf(key.Keys, k, across) * (fine ? SeamFine : SeamPlain);
+
+                // The right side ends at the near border; the left side stops before the far one.
+                RowBorder border = side == 0 ? far : near;
+                if (across && border.IsShifted)
+                {
+                    AddShiftedSide(key, bare, shade, side, fine, border);
+                    continue;
+                }
+
+                int steps = StepsOf(key.Keys, k, across) * perMetre;
                 for (int i = side == 0 ? 0 : 1; i <= steps - (side == 3 ? 1 : 0); i++)
                 {
-                    AddSeamPoints(key, bare, shade, side, i / (float)steps, fine);
+                    AddSeamPoints(key, bare, shade, side, i / (float)steps, fine, border);
                 }
             }
 
@@ -217,7 +259,7 @@ namespace SpeedRunner.Floor
                 return 0;
             }
 
-            PaletteGroup group = _palette.Group(key.Area.palette);
+            PaletteGroup group = GroupOf(key);
             Color32 far = Hex.Parse(group.farStrip);
             Color32 colour = Hex.Mix(Hex.Parse(group.snowShade), _snow, 0.62f);
             colour.a = far.b;
@@ -235,6 +277,39 @@ namespace SpeedRunner.Floor
             return 2;
         }
 
+        /// <summary>
+        /// Adds what carries a key where the road falls away, and gives all points of the key from a place in the mesh the way to its middle:
+        /// along the road in the normal, across it in the legend coordinates, which only the cap uses otherwise. A flat seam has a colour there
+        /// and its way in the normal, which always looks up.
+        /// </summary>
+        /// <param name="into">Mesh of the chunk.</param>
+        /// <param name="key">A key of a section that fades. Its cap and its snow are in the mesh already.</param>
+        /// <param name="first">Number of the first vertex of its cap.</param>
+        /// <param name="plain">True for the middle detail.</param>
+        /// <param name="originM">Place along the road where the space of the chunk starts.</param>
+        public void AddTray(MeshLists<KeyVertex> into, in Place key, int first, bool plain, float originM)
+        {
+            int tray = into.Vertices.Count;
+            _tray.Add(into, key, _seamOut, plain, originM);
+            float middle = key.Keys.m[key.Index] - originM;
+            for (int i = first; i < into.Vertices.Count; i++)
+            {
+                KeyVertex vertex = into.Vertices[i];
+                float across = vertex.Position.x + key.Keys.u[key.Index];
+                vertex.NormalW = Pack.Normal((vertex.Position.z - middle) / TipRange);
+                if (vertex.Part == FlatSeamPart)
+                {
+                    vertex.NormalX = Pack.Normal(across / SideRange);
+                }
+                else if (vertex.Part == SeamPart || i >= tray)
+                {
+                    vertex.LocalX = Pack.Half(across);
+                }
+
+                into.Vertices[i] = vertex;
+            }
+        }
+
         /// <summary>Adds the flat stand-in of a cap and its seams for the far strip, two triangles in world space.</summary>
         /// <param name="into">Mesh of the strip.</param>
         /// <param name="key">The key.</param>
@@ -246,7 +321,7 @@ namespace SpeedRunner.Floor
             int k = key.Index;
             bool round = keys.kind[k] == KeyKind.Bank;
             Paint paint = PaintOf(key);
-            Color32 colour = round || paint.Look.Paint == CapPaint.TakeOff ? paint.Top : Hex.Parse(_palette.Group(key.Area.palette).farStrip);
+            Color32 colour = round || paint.Look.Paint == CapPaint.TakeOff ? paint.Top : Hex.Parse(GroupOf(key).farStrip);
             colour.a = 0;
             int first = into.Vertices.Count;
             int corners = round ? BankSides : 4;
@@ -274,7 +349,7 @@ namespace SpeedRunner.Floor
             }
         }
 
-        private static KeyVertex Vertex(Vector3 at, Vector3 normal, Color32 colour, float localX, float localZ, int slot, int part)
+        internal static KeyVertex Vertex(Vector3 at, Vector3 normal, Color32 colour, float localX, float localZ, int slot, int part)
         {
             return new KeyVertex
             {
@@ -325,9 +400,15 @@ namespace SpeedRunner.Floor
             return _templates[id];
         }
 
+        // Colours of the area, or of the part of a zone in which the key lies.
+        private PaletteGroup GroupOf(in Place key)
+        {
+            return _palette.Group(AreaParts.PaletteAt(key.Area, key.Keys.m[key.Index]));
+        }
+
         private Paint PaintOf(in Place key)
         {
-            PaletteGroup group = _palette.Group(key.Area.palette);
+            PaletteGroup group = GroupOf(key);
             KeyLook look = key.Look;
             bool amberTop = look.Paint == CapPaint.Bank || look.Paint == CapPaint.TakeOff;
             return new Paint
@@ -351,12 +432,38 @@ namespace SpeedRunner.Floor
             colour.a = (byte)Math.Round(Math.Min(1f, EdgeDistance(at, keys, k) / EdgeRange) * 255f);
             Bend(key, ref at, ref normal);
             Vector3 legend = Turned(at, keys.turn[k] * DegreesToRadians);
-            float tiltM = keys.tiltM[k] * DegreesToRadians;
-            float tiltU = keys.tiltU[k] * DegreesToRadians;
-            at.y += keys.lift[k] + (at.z * tiltM) - (at.x * tiltU);
+            int like = key.Belts?.LikeOf(k) ?? k;
+            float tiltM = keys.tiltM[like] * DegreesToRadians;
+            float tiltU = keys.tiltU[like] * DegreesToRadians;
+            at.y += keys.lift[like] + (at.z * tiltM) - (at.x * tiltU);
             normal = new Vector3(normal.x + (normal.y * tiltU), normal.y, normal.z - (normal.y * tiltM));
             at += new Vector3(-keys.u[k], 0f, keys.m[k] - originM);
             return Vertex(at, normal, colour, legend.x, legend.z, key.Slot, shape.part[i] + (plain ? FarPart : 0));
+        }
+
+        // The far or the near side of a cap whose neighbours there stand shifted.
+        private void AddShiftedSide(in Place key, KeySides bare, Color32 shade, int side, bool fine, in RowBorder border)
+        {
+            float way = side == 0 ? 1f : -1f;
+            float half = key.Keys.halfU[key.Index];
+            float left = -half - ((bare & KeySides.Left) != 0 ? 0f : _seamOut) - key.Keys.u[key.Index];
+            float right = half + ((bare & KeySides.Right) != 0 ? 0f : _seamOut) - key.Keys.u[key.Index];
+            float from = side == 0 ? left : right;
+            float first = left + ((bare & KeySides.Left) != 0 ? EdgeFree : 0f);
+            float last = right - ((bare & KeySides.Right) != 0 ? EdgeFree : 0f);
+            _across.Clear();
+            border.AddPoints(side == 0 ? first : last, side == 0 ? last : first, _across);
+            if (side == 0)
+            {
+                AddSeamPoints(key, bare, shade, side, 0f, fine, border);
+            }
+
+            foreach (float x in _across)
+            {
+                AddSeamPoints(key, bare, shade, side, (x - from) * way / (right - left), fine, border);
+            }
+
+            AddSeamPoints(key, bare, shade, side, 1f, fine, border);
         }
 
         // Rows meet at whole metres. The loop and the rim of the hall meet on 192 points around the circle.
@@ -371,8 +478,9 @@ namespace SpeedRunner.Floor
         }
 
         // The points across the snow at one place of the ring, from the cap to the middle of the seam. share: 0 to 1 along a side,
-        // clockwise. At the edge of a deck there is no seam: the ring ends at the outline of the cap.
-        private void AddSeamPoints(in Place key, KeySides bare, Color32 shade, int side, float share, bool fine)
+        // clockwise. At the edge of a deck there is no seam: the ring ends at the outline of the cap. border: the one on which the side lies
+        // or ends.
+        private void AddSeamPoints(in Place key, KeySides bare, Color32 shade, int side, float share, bool fine, in RowBorder border)
         {
             bool across = side % 2 == 0;
             int k = key.Index;
@@ -394,7 +502,7 @@ namespace SpeedRunner.Floor
 
             bool open = outHere <= 0f || (share <= 0f && outBefore <= 0f) || (share >= 1f && outAfter <= 0f);
             Vector3 foot = OnRoad(key, side, cap);
-            float noise = SnowShape.Layers(foot.x / CreepScale, foot.z / CreepScale, 23);
+            float noise = SnowShape.Layers(foot.x / CreepScale, key.Along(foot.z) / CreepScale, 23);
             float creep = CreepMost * SnowShape.Step(0.46f, 0.74f, noise);
             float gap = GapMost * SnowShape.Step(0.40f, 0.27f, noise);
             float inside = InnerLeast + creep;
@@ -407,18 +515,45 @@ namespace SpeedRunner.Floor
 
             // The middle of a seam is the same place for both neighbours, and so are its height, its light and its way.
             Vector3 lattice = OnRoad(key, side, middle);
-            float ridge = open ? SnowShape.SeamLine : SnowShape.Ridge(lattice.x, lattice.z);
-            Vector3 outer = open ? lattice : OnRoad(key, side, middle + new Vector2(0f, SeamOverlap)) + SnowShape.Wander(lattice.x, lattice.z);
+            bool shifted = border.IsShifted && (across || share >= 1f);
+            float along = key.Along(lattice.z);
+            Vector3 crest = shifted ? border.Crest(lattice.x, lattice.z) : SnowShape.Wander(lattice.x, along);
+            if (shifted && open && (across ? outHere : outAfter) > 0f && border.GoesOnAt(lattice.x))
+            {
+                // The next row goes on beside the end of this one, so the snow does not run down to an edge here. The corner has no seam
+                // beside it and may only move away from the cap, or the snow would fold over.
+                open = false;
+                crest.x = lattice.x > -key.Keys.u[k] ? Math.Max(0f, crest.x) : Math.Min(0f, crest.x);
+                crest.z = side == 0 ? Math.Max(0f, crest.z) : Math.Min(0f, crest.z);
+            }
+
+            float most = UnderHatch(key.Area, lattice) ? BelowPlates : float.MaxValue;
+            float ridge = Math.Min(most, open ? SnowShape.SeamLine : shifted ? crest.y : SnowShape.Ridge(lattice.x, along));
+            Vector3 outer = open ? lattice : OnRoad(key, side, middle + new Vector2(0f, SeamOverlap)) + crest;
             outer.y = ridge;
 
             if (fine)
             {
                 Vector3 between = OnRoad(key, side, cap + ((middle - cap) * SeamMiddle));
-                between.y = SnowShape.Lerp(edge, ridge, 0.62f) + (open ? 0f : SnowShape.Crumble(between.x, between.z));
+                between.y = Math.Min(most, SnowShape.Lerp(edge, ridge, 0.62f) + (open ? 0f : SnowShape.Crumble(between.x, key.Along(between.z))));
                 AddSeamPoint(between, Vector3.zero, false, Hex.Mix(shade, _snow, 0.66f + ((between.y - SnowShape.SeamLine) * 3f)), 128, between);
             }
 
-            AddSeamPoint(outer, open ? Vector3.up : SnowShape.RidgeNormal(lattice.x, lattice.z), true, Hex.Mix(shade, _snow, 0.62f + ((ridge - SnowShape.SeamLine) * 3f)), 0, lattice);
+            AddSeamPoint(outer, open ? Vector3.up : SnowShape.RidgeNormal(lattice.x, along), true, Hex.Mix(shade, _snow, 0.62f + ((ridge - SnowShape.SeamLine) * 3f)), 0, lattice);
+        }
+
+        private static bool UnderHatch(AreaData area, Vector3 at)
+        {
+            float[] hatches = area.belts?.blocks == null ? null : area.crew?.entryM;
+            for (int i = 0; hatches != null && i < hatches.Length; i++)
+            {
+                if (Math.Abs(at.z - hatches[i]) < HatchHalf && Math.Abs(Math.Abs(at.x) - HatchU) < HatchHalf)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void AddSeamPoint(Vector3 at, Vector3 normal, bool hasNormal, Color32 colour, byte near, Vector3 lattice)

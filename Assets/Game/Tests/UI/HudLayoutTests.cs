@@ -85,8 +85,133 @@ namespace SpeedRunner.Tests.UI
         {
             HudLayout layout = wide ? Wide() : Narrow();
             Assert.That(Inside(layout.Safe, layout.SidePanel(960f, 984f)), Is.True, "result");
-            Assert.That(Inside(layout.Safe, layout.CentrePanel(900f, 780f)), Is.True, "pause");
-            Assert.That(Inside(layout.Safe, layout.CentrePanel(1728f, 612f)), Is.True, "settings");
+            Assert.That(Inside(layout.Safe, layout.CentrePanel(900f, 792f)), Is.True, "pause");
+            Assert.That(Inside(layout.Safe, layout.CentrePanel(1728f, 912f)), Is.True, "settings");
+        }
+
+        /// <summary>
+        /// Section 8: with Large the controls have 120% of their size and the jump button moves outwards. The numbers are those that ThumbTests
+        /// holds the fingers to: a jump button that is drawn beside its touch place fails in one of the two.
+        /// </summary>
+        /// <param name="jumpLeft">Jump side Left.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LargeControlsHaveTheirPlaces(bool jumpLeft)
+        {
+            var layout = new HudLayout(2064f, bottom: 60f, large: true, jumpLeft: jumpLeft);
+            AssertRound("stick", layout.Stick, jumpLeft ? 1800f : 264f, 772f, 365f);
+            AssertRound("jump", layout.Jump, jumpLeft ? 178f : 1886f, 792f, 283f);
+            AssertRound("ring", layout.Ring, jumpLeft ? 436f : 1628f, 883f, 202f);
+            AssertRound("pause", layout.PauseTouch, 1966f, 86f, 168f);
+            AssertRound("the drawing of pause", layout.Pause, 1966f, 86f, 124f);
+            var normal = new HudLayout(2064f, bottom: 60f, jumpLeft: jumpLeft);
+            AssertRound("normal stick", normal.Stick, jumpLeft ? 1800f : 264f, 772f, 304f);
+            AssertRound("normal jump", normal.Jump, jumpLeft ? 230f : 1834f, 792f, 236f);
+            AssertRound("normal pause", normal.PauseTouch, 1966f, 86f, 144f);
+        }
+
+        /// <summary>Jump side Left mirrors what the thumbs touch and leaves everything else where it is; the text sizes do not count here.</summary>
+        /// <param name="wide">True for 2400 x 1080.</param>
+        /// <param name="large">Button size Large.</param>
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        public void JumpSideLeftMirrorsTheThumbs(bool wide, bool large)
+        {
+            HudLayout right = Of(wide, large, false), left = Of(wide, large, true);
+            float axis = right.Safe.X + right.Safe.Right;
+            UiRect[] before = { right.Stick, right.Jump, right.Ring }, after = { left.Stick, left.Jump, left.Ring };
+            for (int i = 0; i < before.Length; i++)
+            {
+                AssertRect("part " + i, after[i], axis - before[i].Right, before[i].Y, before[i].W, before[i].H);
+            }
+
+            AssertRect("speedo", left.Speedo, right.Speedo.X, right.Speedo.Y, right.Speedo.W, right.Speedo.H);
+            AssertRect("medals", left.Medals, right.Medals.X, right.Medals.Y, right.Medals.W, right.Medals.H);
+            AssertRect("pause", left.PauseTouch, right.PauseTouch.X, right.PauseTouch.Y, right.PauseTouch.W, right.PauseTouch.H);
+        }
+
+        /// <summary>Also with other settings no control covers another part of the HUD, and all stay inside the safe area.</summary>
+        /// <param name="wide">True for 2400 x 1080.</param>
+        /// <param name="large">Button size Large.</param>
+        /// <param name="jumpLeft">Jump side Left.</param>
+        [TestCase(true, true, false)]
+        [TestCase(true, false, true)]
+        [TestCase(true, true, true)]
+        [TestCase(false, true, false)]
+        [TestCase(false, false, true)]
+        [TestCase(false, true, true)]
+        public void NoSettingPutsOnePartOnAnother(bool wide, bool large, bool jumpLeft)
+        {
+            HudLayout layout = Of(wide, large, jumpLeft);
+            UiRect[] parts =
+            {
+                layout.Speedo, layout.TopPlate, layout.Medals, layout.PauseTouch, layout.Multiplier, layout.SparkCount, layout.Stick, layout.Jump, layout.Ring
+            };
+            for (int i = 0; i < parts.Length; i++)
+            {
+                Assert.That(Inside(layout.Safe, parts[i]), Is.True, "part " + i + " at " + parts[i]);
+                for (int k = i + 1; k < parts.Length; k++)
+                {
+                    // Two circles may stand nearer than their squares.
+                    bool round = i >= parts.Length - 3;
+                    Assert.That(round ? Touch(parts[i], parts[k]) : parts[i].Overlaps(parts[k]), Is.False, i + " and " + k);
+                }
+            }
+
+            Assert.That(layout.RingNote.Overlaps(layout.Jump) || layout.RingNote.Overlaps(layout.Ring), Is.False, "the reason of the locked ring");
+        }
+
+        /// <summary>The picture for a sound stands beside the plate at the top, equally far on both sides, and covers neither the dial nor Pause.</summary>
+        /// <param name="wide">True for 2400 x 1080.</param>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CaptionsStandBesideThePlate(bool wide)
+        {
+            HudLayout layout = wide ? Wide() : Narrow();
+            UiRect left = layout.Caption(-1), right = layout.Caption(1);
+            Assert.That(left.Right, Is.LessThanOrEqualTo(layout.TopPlate.X));
+            Assert.That(right.X, Is.GreaterThanOrEqualTo(layout.TopPlate.Right));
+            Assert.That(layout.TopPlate.CentreX - left.CentreX, Is.EqualTo(right.CentreX - layout.TopPlate.CentreX).Within(0.01f));
+            Assert.That(right.Overlaps(layout.PauseTouch), Is.False, "the Medals show in the hall only, Pause everywhere");
+
+            // At 16:9 the picture stands over the empty corner of the Speedo's box; the dial itself is a circle around 252, 252.
+            float x = left.X - layout.Speedo.X - 252f, y = layout.Speedo.Y + 252f - left.Bottom;
+            Assert.That(x * x + y * y, Is.GreaterThan(252f * 252f), "the dial");
+        }
+
+        /// <summary>
+        /// The marker of a danger behind Tavi is 240 x 84 at the bottom centre, 24 above the safe area. It is the one part of the HUD inside the
+        /// corridor, and also at the top of its beat it touches no control, no line, no slot and no panel, whatever the settings.
+        /// </summary>
+        /// <param name="width">Width of the canvas: 20:9, 16:9, and a phone with a cut-out.</param>
+        /// <param name="side">Unsafe pixels at the left and at the right.</param>
+        /// <param name="foot">Unsafe pixels at the bottom.</param>
+        [TestCase(2400f, 168f, 60f)]
+        [TestCase(1920f, 0f, 0f)]
+        [TestCase(2348f, 166.6f, 56.4f)]
+        public void TheMarkerBehindTaviStandsFree(float width, float side, float foot)
+        {
+            for (int setting = 0; setting < 4; setting++)
+            {
+                var layout = new HudLayout(width, side, side, bottom: foot, large: setting % 2 > 0, jumpLeft: setting > 1);
+                UiRect marker = layout.Chase;
+                AssertRect("marker", marker, 0.5f * width - 120f, HudLayout.Height - foot - 108f, 240f, 84f);
+                UiRect beat = UiRect.Around(marker.CentreX, marker.CentreY, 1.06f * marker.W, 1.06f * marker.H + 2f * UiTokens.Drop);
+                Assert.That(Inside(layout.Safe, beat), Is.True, "in the safe area");
+                Assert.That(Inside(layout.Corridor, beat), Is.True, "between the thumbs");
+                UiRect[] parts =
+                {
+                    layout.Stick.Grow(UiTokens.Stroke), layout.Jump, layout.Ring, layout.PauseTouch, layout.Speedo, layout.TopPlate, layout.Medals,
+                    layout.Safety, layout.SparkCount, layout.Toast, layout.Caption(-1), layout.Caption(1), layout.CoachLeft, layout.CoachLeftHigh,
+                    layout.CoachLeftMenu, layout.CoachRight, layout.CoachRightLow, layout.RingNote, layout.Gear, layout.Menu.Grid
+                };
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    Assert.That(beat.Overlaps(parts[i]), Is.False, "setting " + setting + ", part " + i + " at " + parts[i]);
+                }
+            }
         }
 
         /// <summary>The safe area of the device becomes the insets; one that makes no sense is ignored.</summary>
@@ -112,7 +237,7 @@ namespace SpeedRunner.Tests.UI
                 { UiTokens.Ink, UiTokens.Aqua }, { UiTokens.Cream, UiTokens.Indigo }, { UiTokens.CoralDeep, UiTokens.Cream },
                 { UiTokens.AmberDeep, UiTokens.Cream }, { UiTokens.AmberDeep, UiTokens.CreamInset },
                 { UiTokens.AquaDeep, UiTokens.CreamInset }, { UiTokens.LockInk, UiTokens.CreamInset }, { UiTokens.LockInk, UiTokens.White },
-                { UiTokens.LockInk, UiTokens.Lock }, { UiTokens.Ink, UiTokens.White }
+                { UiTokens.LockInk, UiTokens.Lock }, { UiTokens.Ink, UiTokens.White }, { UiTokens.Ink, UiTokens.Coral }
             };
             for (int i = 0; i < pairs.GetLength(0); i++)
             {
@@ -130,6 +255,26 @@ namespace SpeedRunner.Tests.UI
         internal static HudLayout Narrow()
         {
             return HudLayout.FromScreen(1920, 1080, 0f, 0f, 1920f, 1080f);
+        }
+
+        private static HudLayout Of(bool wide, bool large, bool jumpLeft)
+        {
+            return wide ? HudLayout.FromScreen(2400, 1080, 168f, 60f, 2232f, 1080f, large, jumpLeft)
+                : HudLayout.FromScreen(1920, 1080, 0f, 0f, 1920f, 1080f, large, jumpLeft);
+        }
+
+        private static bool Touch(in UiRect one, in UiRect other)
+        {
+            float x = one.CentreX - other.CentreX, y = one.CentreY - other.CentreY, reach = 0.5f * (one.W + other.W);
+            return x * x + y * y < reach * reach;
+        }
+
+        private static void AssertRound(string name, in UiRect rect, float x, float y, float size)
+        {
+            Assert.That(rect.CentreX, Is.EqualTo(x).Within(1f), name + " centre x");
+            Assert.That(rect.CentreY, Is.EqualTo(y).Within(1f), name + " centre y");
+            Assert.That(rect.W, Is.EqualTo(size).Within(1f), name + " size");
+            Assert.That(rect.H, Is.EqualTo(size).Within(1f), name + " height");
         }
 
         private static bool Inside(in UiRect outer, in UiRect inner)

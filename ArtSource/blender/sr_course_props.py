@@ -3,7 +3,7 @@
     blender -b --factory-startup -t 5 --python sr_course_props.py -- --out <staging folder> [--install] [preview [name of a picture ...]]
 
 Arch (one body for Gate 1, the Go gate and the cleared arch) with its signs, Bank column, Medal, undersides of the islands and the plaza, road rail, fence
-with goal posts, closed fence of U1, warn tab. Tyre, shelter and launcher follow in U2.
+with goal posts, closed fence of U1, warn tab. The props of zone 3 are in sr_hill_props.py.
 Shapes, measures and colours are those of the design scripts (world.py: gate, medal, bolt, rail, warn_tab; s_way.py: island bodies, bank_column;
 s_yard.py: fence), typed again for few triangles; what the area files say wins over them. Space, materials by file name and all helpers: see
 sr_hall_props.py.
@@ -61,6 +61,7 @@ def gate():
 
 
 NUMBER_X, NAME_X = 0.6 - OPENING / 2, 0.75
+NAME_WIDE = 6.8                                                 # between the badge with the number and the end of the board
 
 
 def picture(m, cell, size, at, colour):
@@ -74,16 +75,19 @@ def picture(m, cell, size, at, colour):
     m.data = (0.0, 0.0)
 
 
-SIGNS = {"1": "WARM-UP WAY", "2": "KLONK'S YARD", "3": "TUMBLE HILL"}
+SIGNS = {"1": "WARM-UP WAY", "2": "KLONK'S YARD", "3": "TUMBLE HILL", "4": "GUST ALLEY", "5": "PRESS HALL", "6": "BELT TOWN", "7": "FADE BRIDGE",
+         "8": "SWING YARD", "9": "GRAND SPARKWAY"}
 
 
 def sign_gate(number):
     """Number and name as two objects, so the interface can put a name with Vietnamese accents in the place of ours."""
     a, b = H.Prop(), H.Prop()
     H.letters(a, number, 0.78, (NUMBER_X, MIDDLE, 0.862), "ink")
-    width = H.letters(b, SIGNS[number], 0.62, (NAME_X, MIDDLE, 0.728), "white")
-    if width > 8.4:
-        raise ValueError(f"the name {SIGNS[number]} is {width:.1f} m wide: it leaves the board")
+    high = 0.62
+    high *= min(1.0, NAME_WIDE / H.letters(H.Prop(), SIGNS[number], high, (0, 0, 0), "white"))
+    H.letters(b, SIGNS[number], high, (NAME_X, MIDDLE, 0.728), "white")
+    if high < 0.5:
+        raise ValueError(f"the name {SIGNS[number]} is too long: its letters would be {high:.2f} m high")
     return [a.object(f"sign-gate-{number}-number"), b.object(f"sign-gate-{number}-name")]
 
 

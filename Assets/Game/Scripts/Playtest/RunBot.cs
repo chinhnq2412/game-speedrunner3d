@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using GameFactory.Core;
@@ -15,7 +16,8 @@ namespace SpeedRunner.Playtest
     /// <summary>
     /// The automatic player of UNITY_PLAN.md section 9.3. It takes the place of the fingers in the input hub, presses the same buttons as
     /// the interface, and plays the whole build once: train, fall on purpose, be knocked out, bank four times, buy a pair of
-    /// sneakers, pass all four boxes of the yard and bank behind it, save and load. It never moves the runner itself. It writes down what it saw.
+    /// sneakers, pass all four boxes of the yard, climb Tumble Hill between the tyres, pass Gust Alley and bank behind it, save and load. It
+    /// never moves the runner itself. It writes down what it saw.
     /// </summary>
     /// <remarks>
     /// One object, kept over the reload of the scene. The script needs the game clock only: with Time.captureFramerate = 60 it plays as
@@ -29,15 +31,20 @@ namespace SpeedRunner.Playtest
 
         private const int RowEvery = 30, PressEvery = 6;
         private const float LoadLimit = 60f, StandstillLimit = 60f;
-        private const float RunLimit = 90f;
         private const float WalkLimit = 12f;
         private const float PanelLimit = 3f;
         private const float RingRadius = 3f;
+
+        // The last run goes through nine zones with every wait on the way, about four minutes.
+        private const float RunLimit = 320f;
 
         // A result has slid in and counted up its medals 0.9 s after it opens.
         private const float PanelAtRest = 1f;
         private const int Pair = 2;
         private const int Banks = 4;
+
+        // Eleven rows come towards a runner of level 8 on his way up; a quicker one meets fewer.
+        private const int FewestRows = 6;
 
         private readonly ScriptedInputSource _input = new ScriptedInputSource();
         private RunSession _session;
@@ -47,6 +54,7 @@ namespace SpeedRunner.Playtest
         private RunEvents _seen;
         private bool _landed;
         private int _landedIn;
+        private readonly HashSet<int> _rowsPassed = new HashSet<int>();
         private float _closestLanding = float.MaxValue;
         private float _before;
         private float _steppedAt;
@@ -216,28 +224,90 @@ namespace SpeedRunner.Playtest
             _pilot.Goal = null;
         }
 
-        // Stops in the boxes B, C and D until the ring has locked, runs out through each mouth, and banks before the shut gate of plaza 2.
+        private bool PressIs(int pair, PressStep step)
+        {
+            return PressClock.PhaseOf(_session.Course.Data(AreaId.Zone5).press, _session.Danger.PressTime, pair).Step == step;
+        }
+
+        // Stops in the boxes B, C and D until the ring has locked and runs out through each mouth, goes on up Tumble Hill between the tyres,
+        // passes Gust Alley, Press Hall, Belt Town, Fade Bridge and Swing Yard, and banks before the shut gate behind the last zone.
         private IEnumerator LastRun()
         {
+            // The last zone of all needs a higher level than he has by then: the plaza before it is the end of this run.
+            int zone = Mathf.Min(_session.Course.LastZone, Road.ZoneCount - 1);
+            AreaId end = Road.Behind(zone);
             BoxData[] boxes = _session.Course.Data(AreaId.Zone2).boxes;
+            ShelterData shelter = _session.Course.Data(AreaId.Zone3).shelters[1];
             int before = _session.Progress.Current.medals;
             _closestLanding = float.MaxValue;
             _landedIn = 0;
-            Plan(0, false, YardPlan.StopAndPass);
+            _rowsPassed.Clear();
+            Plan(0, true, YardPlan.StopAndPass);
+            _pilot.BanksFrom = end;
             yield return Run("last run",
                 When("yard-stop", () => WaitsIn(boxes[1])),
                 When("yard-spring", () => In(AreaId.Zone2) && _session.Tavi.M > boxes[1].fence && _session.Klonk.Stage == KlonkStage.SpringBack && LandsWithin(0.6f)),
                 When("yard-box-c", () => WaitsIn(boxes[2])),
                 When("yard-box-d", () => WaitsIn(boxes[3])),
                 When("yard-arch", () => In(AreaId.Zone2) && _session.Tavi.M > boxes[3].fence + 1f),
-                When("plaza2-shut-gate", () => In(AreaId.Plaza2) && _session.Tavi.M >= 3f),
-                When("plaza2-bank", () => In(AreaId.Plaza2) && _session.Rules.Dwell01 > 0.5f));
+                When("plaza2-choice", () => In(AreaId.Plaza2) && _session.Tavi.M >= 3f),
+                When("hill-foot", () => In(AreaId.Zone3) && _session.Tavi.M >= 3f),
+                When("hill-tyre", TyreBeside),
+                When("hill-shelter", () => In(AreaId.Zone3) && _session.Tavi.M >= shelter.m - 10f),
+                When("hill-crest", () => In(AreaId.Zone3) && _session.Tavi.M >= 130f),
+                When("plaza3-choice", () => In(AreaId.Plaza3) && _session.Tavi.M >= 3f),
+                When("alley-start", () => In(AreaId.Zone4) && _session.Tavi.M >= 1f),
+                When("alley-gust", () => In(AreaId.Zone4) && _session.Tavi.M > 34f && _session.Danger.Wind.Blows && _session.Danger.Wind.EndsIn < 0.8f),
+                When("alley-calm", () => In(AreaId.Zone4) && _session.Tavi.M > 60f && !_session.Danger.Wind.Blows && _session.Danger.Wind.NextIn < 1.3f),
+                When("alley-end", () => In(AreaId.Zone4) && _session.Tavi.M >= 170f),
+                When("hall-shutter", () => _session.Danger.Presses && PressIs(0, PressStep.Shake) && _session.Danger.PressTime < 3.0),
+                When("hall-warns", () => In(AreaId.Zone5) && _session.Tavi.M > 24f && _session.Tavi.M < 36f && PressIs(1, PressStep.Shake)),
+                When("hall-down", () => In(AreaId.Zone5) && _session.Tavi.M > 24f && _session.Tavi.M < 36f && PressIs(1, PressStep.Down)),
+                When("hall-under", () => In(AreaId.Zone5) && _session.Tavi.M > 45f),
+                When("hall-end", () => In(AreaId.Zone5) && _session.Tavi.M >= 190f),
+                When("town-start", () => In(AreaId.Zone6) && _session.Tavi.M >= 1f),
+                When("town-hop", () => In(AreaId.Zone6) && _session.Tavi.M > 62f && _session.Tavi.Mode == RunnerMode.Air),
+                When("town-belts", () => In(AreaId.Zone6) && _session.Tavi.M > 84f),
+                When("town-end", () => In(AreaId.Zone6) && _session.Tavi.M >= 212f),
+                When("bridge-start", () => In(AreaId.Zone7) && _session.Tavi.M >= 13f),
+                When("bridge-bend", () => In(AreaId.Zone7) && _session.Tavi.M >= 58f),
+                When("bridge-island", () => In(AreaId.Zone7) && _session.Tavi.M >= 134f),
+                When("bridge-hole", () => In(AreaId.Zone7) && _session.Tavi.M >= 206f),
+                When("swing-start", () => In(AreaId.Zone8) && _session.Tavi.M >= 2f),
+                When("swing-rest", () => In(AreaId.Zone8) && _session.Tavi.M >= 42f),
+                When("swing-through", () => In(AreaId.Zone8) && _session.Tavi.M >= 60f),
+                When("swing-end", () => In(AreaId.Zone8) && _session.Tavi.M >= 204f),
+                When("last-shut-gate", () => In(end) && _session.Tavi.M >= 3f),
+                When("last-bank", () => In(end) && _session.Rules.Dwell01 > 0.5f));
             Check("Klonk landed in the boxes B, C and D", (_landedIn & 0b1110) == 0b1110, "boxes " + Convert.ToString(_landedIn, 2));
             Check("outside the ring at every landing", _closestLanding > RingRadius && Timeline.knockOuts == 1, Number(_closestLanding) + " m from the nearest boot");
+            Check("rows of tyres rolled past Tavi", _rowsPassed.Count >= FewestRows, _rowsPassed.Count + " rows");
             int won = _session.Progress.Current.medals - before;
-            Check("plaza 2 pays the prize of zone 2", In(AreaId.Plaza2) && won == GearTable.Prize(2) && _session.Result.Banked && !_session.Result.AtFence, won + " Medals in " + _session.Tavi.Area);
+            Check("the last plaza pays the prize of zone " + zone, In(end) && won == GearTable.Prize(zone) && _session.Result.Banked && !_session.Result.AtFence, won + " Medals in " + _session.Tavi.Area);
             yield return Wait(PanelAtRest);
-            Mark("plaza2-panel");
+            Mark("last-panel");
+        }
+
+        // A tyre comes down the lane beside him, a few metres ahead, as in picture 08.
+        private bool TyreBeside()
+        {
+            RunnerState tavi = _session.Tavi;
+            if (!In(AreaId.Zone3) || tavi.M < 15f)
+            {
+                return false;
+            }
+
+            foreach (TyreBody tyre in _session.Tyres.Bodies)
+            {
+                float ahead = tyre.M - tavi.M;
+                float beside = Mathf.Abs(tyre.U - tavi.U);
+                if (tyre.Stage == TyreStage.Rolling && ahead > 6f && ahead < 10f && beside > 3f && beside < 7f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private IEnumerator Reload()
@@ -280,13 +350,16 @@ namespace SpeedRunner.Playtest
                 yield return null;
             }
 
-            _pilot = new RunPilot(_session.Course);
+            _pilot = new RunPilot(_session.Course, _session.Clocks, () => _session.Motion.Level);
             _input.Program = this;
             _input.Drop();
             _hub.SetOverride(_input);
             _session.Stepped += OnStepped;
             _steppedAt = Time.realtimeSinceStartup;
             _panels = _session.Panels;
+
+            // The game opens with the title screen, on which no step runs.
+            yield return Press(ScreenFinger.Run, () => _session.Phase != RunPhase.Home);
         }
 
         private void Detach()
@@ -398,6 +471,22 @@ namespace SpeedRunner.Playtest
             }
 
             _landed = lands;
+            if (In(AreaId.Zone3))
+            {
+                foreach (TyreBody tyre in _session.Tyres.Bodies)
+                {
+                    if (tyre.Stage == TyreStage.Rolling && tyre.M < _session.Tavi.M)
+                    {
+                        _rowsPassed.Add(tyre.Row);
+                    }
+                }
+            }
+
+            if ((events & RunEvents.ZoneEntered) != 0)
+            {
+                TrainFor(_session.Rules.NextZone);
+            }
+
             if (events != RunEvents.None)
             {
                 bool hit = (events & RunEvents.KnockedOut) != 0;
@@ -410,6 +499,17 @@ namespace SpeedRunner.Playtest
             if (_session.Step % RowEvery == 0)
             {
                 AddRow();
+            }
+        }
+
+        // By the later zones a player has trained for many runs. This one plays a single run through all of them, so it gets the level that
+        // the zone is made for as it enters it, when its own is below the floor of the zone.
+        private void TrainFor(int zone)
+        {
+            if (_session.Progress.Current.level < SpeedLadder.FloorLevel(zone))
+            {
+                ((ProgressService)_session.Progress).SetLevel(SpeedLadder.RecommendedLevel(zone));
+                Note("trained for zone " + zone, null);
             }
         }
 
@@ -499,7 +599,7 @@ namespace SpeedRunner.Playtest
         private bool LandsWithin(float seconds)
         {
             DangerView danger = _session.Danger;
-            return danger.RingLocked && danger.Marks != null && danger.Marks.Count > 0 && danger.Marks[0].TimeLeft < seconds;
+            return danger.RingLocked && danger.Marks != null && danger.Marks.Count > 0 && danger.Marks[0].TimeLeft < seconds * DangerClock.PaceOf(danger);
         }
 
         // Where the pilot waits in a box, and the boot is on its way to him.

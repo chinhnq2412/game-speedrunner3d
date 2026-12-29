@@ -1,3 +1,4 @@
+using GameFactory.GameKit.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,7 @@ namespace SpeedRunner.UI
         private readonly RectTransform _factor;
         private readonly RectTransform _factorIcon;
         private readonly Text _factorText;
+        private readonly KitPop _pop;
         private double _sparks = -1.0;
         private double _needed = -1.0;
         private float _multiplier = -1f;
@@ -29,11 +31,16 @@ namespace SpeedRunner.UI
             _ui = ui;
             _count = Chip("SparkCount", parent, ui.Layout.SparkCount, out _countIcon, out _countText);
             _factor = Chip("Multiplier", parent, ui.Layout.Multiplier, out _factorIcon, out _factorText);
+            _pop = _factor.gameObject.AddComponent<KitPop>();
+            _pop.Configure(0.7f, UiTokens.PopSeconds);
+            _pop.enabled = false;
             _count.gameObject.SetActive(false);
             _factor.gameObject.SetActive(false);
         }
 
         public bool CountVisible => _count.gameObject.activeSelf;
+
+        public bool FactorVisible => _factor.gameObject.activeSelf;
 
         public void Place()
         {
@@ -73,6 +80,13 @@ namespace SpeedRunner.UI
 
             if (_factor.gameObject.activeSelf && multiplier != _multiplier)
             {
+                // A new pair or trail shows at once in what it gives.
+                if (_multiplier > 0f && !_ui.LessMotion)
+                {
+                    _pop.enabled = false;
+                    _pop.enabled = true;
+                }
+
                 _multiplier = multiplier;
                 HudFactory.CentreRow(_factorIcon, 36f, 36f, 8f, _factorText,
                     _ui.Text.Format(TextIds.Multiplier, NumberText.Decimal(multiplier, 2, _ui.Vietnamese)), UiTokens.Label,

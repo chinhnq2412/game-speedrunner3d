@@ -135,10 +135,12 @@ namespace SpeedRunner.UI
         /// <param name="y">End.</param>
         public void Curve(float fromX, float fromY, float ax, float ay, float bx, float by, float x, float y)
         {
-            const int Steps = 8;
-            for (int i = 1; i <= Steps; i++)
+            // A piece of 6 pixels is as good as round. Large curves keep 8 pieces.
+            float length = Length(ax - fromX, ay - fromY) + Length(bx - ax, by - ay) + Length(x - bx, y - by);
+            int steps = Math.Max(3, Math.Min(8, (int)Math.Ceiling(length / 6f)));
+            for (int i = 1; i <= steps; i++)
             {
-                float t = i / (float)Steps;
+                float t = i / (float)steps;
                 float u = 1f - t;
                 float w0 = u * u * u;
                 float w1 = 3f * u * u * t;
@@ -391,6 +393,27 @@ namespace SpeedRunner.UI
             Quad(first, first + 1, first + 2, first + 3);
         }
 
+        /// <summary>Fills a rectangle whose colour changes from top to bottom.</summary>
+        /// <param name="x">Left edge.</param>
+        /// <param name="y">Top edge.</param>
+        /// <param name="w">Width.</param>
+        /// <param name="h">Height.</param>
+        /// <param name="top">Colour at the upper edge.</param>
+        /// <param name="bottom">Colour at the lower edge.</param>
+        public void BlendDown(float x, float y, float w, float h, uint top, uint bottom)
+        {
+            float x0 = _originX + x * _scaleX;
+            float y0 = _originY + y * _scaleY;
+            float x1 = x0 + w * _scaleX;
+            float y1 = y0 + h * _scaleY;
+            int first = _vertices.Count;
+            Add(x0, y0, top);
+            Add(x1, y0, top);
+            Add(x1, y1, bottom);
+            Add(x0, y1, bottom);
+            Quad(first, first + 1, first + 2, first + 3);
+        }
+
         private void BoxOutline(float x, float y, float w, float h, float radius)
         {
             float r = Math.Max(0f, Math.Min(radius, 0.5f * Math.Min(w, h)));
@@ -410,10 +433,20 @@ namespace SpeedRunner.UI
             Arc(x + r, y + h - r, r, r, 90f, 180f);
         }
 
+        // Length in canvas pixels of a way on the drawing board.
+        private float Length(float x, float y)
+        {
+            float px = x * _scaleX;
+            float py = y * _scaleY;
+            return (float)Math.Sqrt((px * px) + (py * py));
+        }
+
         private static int Segments(float radius)
         {
             int count = (int)Math.Ceiling(4f * Math.Sqrt(Math.Max(1f, radius)));
-            return Math.Max(12, Math.Min(96, count));
+
+            // The joints of a thin line are discs of a pixel or two, and there are many of them: six sides are round enough.
+            return Math.Max(radius < 2.5f ? 6 : 12, Math.Min(96, count));
         }
 
         private static bool Smooth(float ax, float ay, float bx, float by)

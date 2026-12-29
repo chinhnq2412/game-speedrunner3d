@@ -161,6 +161,32 @@ namespace SpeedRunner.Tests.UI
         }
 
         /// <summary>
+        /// Behind a Go gate the plaza goes on for some metres, and before the shutter of the Press Hall he waits there: the plate names the zone
+        /// that comes, not the one that he has cleared.
+        /// </summary>
+        [Test]
+        public void BehindAGateThePlateNamesTheNextZone()
+        {
+            Build("en");
+            HudModel model = OnPlaza();
+            model.Area = AreaId.Plaza4;
+            model.NextZone = 5;
+            model.OnPlatform = false;
+            _ui.Show(model);
+            Transform plate = _ui.transform.Find("Screen/Hud/GoalPlate");
+            string name = plate.Find("Name").GetComponent<Text>().text;
+            string line = plate.Find("Hint").GetComponent<Text>().text;
+            model.Phase = RunPhase.Zone;
+            model.Area = AreaId.Zone4;
+            _ui.Show(model);
+            Assert.That(plate.Find("Name").GetComponent<Text>().text, Is.Not.EqualTo(name), "zone 4 has another name");
+            model.Area = AreaId.Zone5;
+            _ui.Show(model);
+            Assert.That(plate.Find("Name").GetComponent<Text>().text, Is.EqualTo(name));
+            Assert.That(plate.Find("Hint").GetComponent<Text>().text, Is.EqualTo(line));
+        }
+
+        /// <summary>
         /// What the interface costs in each picture, in triangles: text, icons and plates are meshes as well. V15 counts them with the
         /// world; here they are counted alone, without a scene.
         /// </summary>

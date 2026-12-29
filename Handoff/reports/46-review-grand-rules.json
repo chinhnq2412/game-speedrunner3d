@@ -1,0 +1,50 @@
+{
+ "summary": "Independent read-only review of SR-46, second part (rules, chase, finish line, battery and co-players of zone 9) by a reviewer that did not make them. It read the frozen draft and ran nothing. Verdict: no blocker; rules, battery, chase, determinism and memory read correct; three major findings and two minor ones, all about co-players and their tests. Answers below.",
+ "files": [
+  "Assets/Game/Scripts/Domain/CrewDirector.Grand.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Belts.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Grand.cs",
+  "Assets/Game/Scripts/Domain/Battery.cs",
+  "Assets/Game/Scripts/Domain/Beacons.cs",
+  "Assets/Game/Scripts/Domain/ChaseClock.cs",
+  "Assets/Game/Scripts/Domain/DangerClocks.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Domain/CourseMap.cs",
+  "Assets/Game/Tests/Domain/CrewGrandTests.cs",
+  "Assets/Game/Tests/Domain/CrewLaneTrial.cs",
+  "Assets/Game/Tests/Domain/CrewSameGrandTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "The mistake of a co-player behind Tavi goes over to a newcomer before him, although the design draws everything before the run and changes nothing because of where he is.",
+   "answer": "Fixed. Mistakes stay with the co-player that drew them; a newcomer has none. Seen in 48 of 100 runs with a head start and in 11 of 50 on foot."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "A co-player whom Tavi has passed may come out of a hatch ahead of him again in the same zone.",
+   "answer": "Fixed. Nobody whom Tavi has passed comes in ahead of him any more; he is alone on the deck for 0.1 s at most, 4.5 s after a return. Behind the cut of a free return the crew lines up anew as in zone 7: named as a deviation in WA_HANDOFF.md."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "Company brought to his beacon after a free return runs off at once instead of waiting for him.",
+   "answer": "Fixed. They wait for him at the beacon. New test with 17 cases, proved with the old fault put back in."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "A co-player swept off the bridge of zone 8 may come back in zone 9, which it has not reached, because its bars are filled at the gate.",
+   "answer": "Fixed. Bars count only in a zone with beacons. New test with 32 cases, proved in the same way."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Some tests say more than they check: time on the hill in his way, returns to the later beacons, hits excused by any card, the limit for memory.",
+   "answer": "Fixed. Time on the hill has a limit of 2.5 s, returns to all five beacons are pinned, a hit is excused only by the card for that danger, and memory is counted by the byte: 0.21 bytes a step, where one small object would be 16."
+  }
+ ]
+}

@@ -29,6 +29,7 @@ namespace SpeedRunner.Domain
         private string _spawn = "S0";
         private int _visitSide = -1;
         private bool _ready;
+        private int _startZone;
         private float _joinIn;
         private float _clock;
 
@@ -95,6 +96,108 @@ namespace SpeedRunner.Domain
             Publish();
         }
 
+        /// <inheritdoc/>
+        public void BeginRunAt(int zone, int runNumber, in RunnerState tavi)
+        {
+            if (zone < 2 || zone > _course.LastZone)
+            {
+                throw new ArgumentOutOfRangeException(nameof(zone), zone, "a head start begins at zone 2 to " + _course.LastZone);
+            }
+
+            _spawn = "S0";
+            _run = Math.Max(1, runNumber);
+            _mode = _progress().crew;
+            _visitSide = -_visitSide;
+            _tavi = tavi;
+            _taviMode = tavi.Mode;
+            _taviLevel = _progress().level;
+            Empty();
+            _begun = true;
+            _startZone = zone;
+            _leaves = SpeedLadder.TopSpeed(_taviLevel) >= KeepsUp;
+            _ranWith.Clear();
+            _race.Reset();
+            _zone = zone - 1;
+            AreaId area = NextZone(_zone);
+            if (_mode > 0)
+            {
+                LineUpBehindGate(zone, area);
+            }
+
+            OpenZone(zone, area);
+            Publish();
+        }
+
+        // The first ones warm up in front of Tavi, the others wait behind the gate until StartBehindGate lets them through. On the hill a
+        // tyre may take only somebody down whom Tavi sees, and in the alley the wind, so the one with that card is among the first, as in
+        // FillNextApron.
+        private void LineUpBehindGate(int zone, AreaId area)
+        {
+            FirstVisitData first = _course.Data(AreaId.Zone1).crew.firstVisit;
+            _draw = _deck.Draw(Math.Max(_run, first.visits + 1));
+            PickPeople(first);
+            int clumsy = -1;
+            for (int id = 0; id < CrewRoster.Count; id++)
+            {
+                CrewRunner runner = _runners[id];
+                if (runner.TakesPart)
+                {
+                    Prepare(runner, zone);
+                    bool falls = (BeginsOnHill(area) || area == AreaId.Zone4 || BeginsWithBelts(area) || BeginsToFall(area) || BeginsWithSwings(area)) && _deck.FailsAtGate(_run, zone, id);
+                    clumsy = falls && (clumsy < 0 || runner.Member.offset > _runners[clumsy].Member.offset) ? id : clumsy;
+                }
+
+                // Nobody is there yet: whoever stands farther along the road is taken first, and the last run must not decide that.
+                int order = Array.IndexOf(_draw.Starters, id);
+                runner.Motion.Place(_course.ToWorld(AreaId.Hall, order < 0 ? -CrewRoster.Count - id : -order, 0f), 0f);
+            }
+
+            if (HasShutter(area))
+            {
+                LineUpAtShutter(zone, area);
+                return;
+            }
+
+            if (clumsy >= 0)
+            {
+                _starters.Remove(clumsy);
+                _starters.Insert(0, clumsy);
+            }
+
+            // In the alley one runs beside Tavi, and over the belts two run before him: he sees the mistake of that one too.
+            int second = (area == AreaId.Zone4 || SetsOffEarly(area) || BeginsWithSwings(area)) && clumsy >= 0 ? _starters.FindIndex(1, id => _deck.FailsAtGate(_run, zone, id)) : -1;
+            if (second > 1)
+            {
+                int other = _starters[second];
+                _starters.RemoveAt(second);
+                _starters.Insert(1, other);
+            }
+
+            int placed = 0;
+            if (BeginsWithBelts(area) && _starters.Count > 0)
+            {
+                LineUpOnBelts(area);
+                placed = 1;
+            }
+            else if (SetsOffEarly(area) && _starters.Count > 0)
+            {
+                placed = LineUpOnHill(area);
+            }
+
+            for (int i = placed; i < Math.Max(ApronPlaces(), placed + (SetsOffEarly(area) && !BeginsWithBelts(area) ? 1 : 0)) && i < _starters.Count; i++)
+            {
+                CrewRunner runner = _runners[_starters[i]];
+                V3 spot = ApronSpot(i);
+                Put(runner, spot, 0f, CrewPlace.Apron, PlacementReason.HallOpening);
+                runner.Brain.Send(CrewTask.WarmUp, spot, 0f, false);
+            }
+
+            if (BeginsToFall(area))
+            {
+                LineUpHeel(CourseMap.PlazaBehind(zone - 1));
+            }
+        }
+
         // The last two of the line-up start behind Tavi. Behind a quick one nobody ever sees them again, and the road ahead of him gets
         // empty. So they stay at the gate, and as soon as it is out of the picture they are in reserve and come in ahead of him.
         private void KeepSomeForLater()
@@ -137,14 +240,19 @@ namespace SpeedRunner.Domain
             _mode = mode;
         }
 
-        private void Fill()
+        // Nobody is anywhere, and nothing of the last run counts any more.
+        private void Empty()
         {
             _begun = false;
             _ended = false;
+            _startZone = 1;
             _zone = 0;
             _ready = _spawn == "S1";
             _joinIn = 0f;
             _emoteOf = -1;
+
+            // The turns of thinking begin anew too: the same number then gives the same run, however long the last one was.
+            _step = 0;
             _starters.Clear();
             ForgetRoad();
             foreach (CrewRunner runner in _runners)
@@ -154,7 +262,11 @@ namespace SpeedRunner.Domain
                 runner.Place = CrewPlace.Away;
                 runner.TakesPart = _mode == 2;
             }
+        }
 
+        private void Fill()
+        {
+            Empty();
             if (_mode == 0)
             {
                 return;

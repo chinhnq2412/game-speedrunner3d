@@ -1,7 +1,10 @@
 using System;
+using System.Linq;
 using GameFactory.GameKit.EditorTools;
 using SpeedRunner.Contracts;
 using SpeedRunner.Domain;
+using SpeedRunner.Gameplay;
+using SpeedRunner.Keys;
 using UnityEngine;
 
 namespace SpeedRunner.EditorTools
@@ -21,6 +24,9 @@ namespace SpeedRunner.EditorTools
         /// <summary>Height of a rail and of the fences of a plaza in metres.</summary>
         public const float RailHeight = 1.1f;
 
+        // Nothing sees over the houses of Belt Town: the lowest one is 7.2 m high.
+        private const float HouseHigh = 7f;
+
         /// <summary>From this height on a wall keeps the camera out.</summary>
         public const float TallFrom = 1.2f;
 
@@ -37,10 +43,14 @@ namespace SpeedRunner.EditorTools
         private const float PropHeight = 2.6f;
         private const float SlitToClose = 1.6f;
 
+        // The corner beside a narrow deck: its radius, the length of its front, and how far that leans back, in degrees.
+        private const float EntranceCorner = 2f, EntranceFront = 1.8f, EntranceLean = 20f;
+
         // The built-in cylinder has 20 sides. This much larger, its sides lie as far inside the circle as its corners lie outside: 0.15 m at the deck.
         private const float RoundOut = 1.0062f;
 
         private readonly CourseMap _course;
+        private readonly RoadSlope _road;
         private readonly int _wallLayer;
         private Transform _ground;
         private Transform _walls;
@@ -50,6 +60,7 @@ namespace SpeedRunner.EditorTools
         public WorldColliders(CourseMap course)
         {
             _course = course;
+            _road = new RoadSlope(course);
             _wallLayer = KitProjectSettings.RequireLayer(KitProjectSettings.CameraBlockerLayer);
         }
 
@@ -75,12 +86,35 @@ namespace SpeedRunner.EditorTools
                     }
 
                     break;
-                case AreaId.Plaza1:
-                case AreaId.Plaza2:
+                case AreaId plaza when Road.IsPlaza(plaza):
                     Plaza(area, _course.Data(area));
                     break;
                 case AreaId.Zone2:
                     Yard(area, _course.Data(area));
+                    break;
+                case AreaId.Zone5:
+                    Street(area, _course.Data(area), PressPlan.WallOut, PressView.Ceiling);
+                    break;
+                case AreaId.Zone6:
+                    Street(area, _course.Data(area), BeltPlan.ShopOut, HouseHigh);
+                    break;
+                case AreaId.Zone7:
+                    Bridge(area, _course.Data(area));
+                    break;
+                case AreaId.Zone3:
+                    Hill(area, _course.Data(area));
+                    break;
+                case AreaId.Zone4:
+                    Alley(new AlleyPlan(_course, area));
+                    break;
+                case AreaId.Zone8:
+                    Swings(area, _course.Data(area));
+                    break;
+                case AreaId.Zone9:
+                    Grand(area, _course.Data(area));
+                    break;
+                case AreaId.Crown:
+                    Crown(area, _course.Data(area));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(area), area, "this build has no colliders for it");
@@ -157,6 +191,175 @@ namespace SpeedRunner.EditorTools
             {
                 Across("shut gate", gate.X - 0.5f * plaza.go.opening, gate.X + 0.5f * plaza.go.opening, gate.Z, 0.5f * post, _course.Data(AreaId.Zone2).fence.height);
             }
+            else if (_course.Data((AreaId)((int)area + 1)).parts?.Length > 0)
+            {
+                Entrance(to.Z, 0.5f * _course.Data((AreaId)((int)area + 1)).parts[0].width, 0.5f * plaza.width);
+            }
+        }
+
+        // The round corners on both sides of a deck that is narrower than the plaza before it, as in PartWalls.AddEntrance; Audit compares
+        // the two. Behind them the wall goes on to the side of the plaza.
+        private void Entrance(float endZ, float deck, float half)
+        {
+            if (deck >= half)
+            {
+                return;
+            }
+
+            Quaternion lean = Quaternion.Euler(0f, EntranceLean, 0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float corner = deck + EntranceCorner;
+                Vector3 way = lean * new Vector3(EntranceFront, 0f, 0f);
+                Post("entrance", side * corner, endZ, EntranceCorner, RailHeight);
+                Post("entrance", side * (corner + way.x), endZ + way.z, EntranceCorner, RailHeight);
+                BoxCollider front = Wall("entrance front", side * (corner + (0.5f * way.x)), endZ + (0.5f * way.z), 0.5f * EntranceFront, EntranceCorner, RailHeight);
+                front.transform.rotation = Quaternion.Euler(0f, side * EntranceLean, 0f);
+            }
+        }
+
+        // Nothing stands beside an open part: the wind pushes a runner off the deck there.
+        private void Alley(AlleyPlan plan)
+        {
+            V3 from = _course.ToWorld(AreaId.Zone4, 0f, 0f);
+            V3 to = _course.ToWorld(AreaId.Zone4, _course.LengthOf(AreaId.Zone4), 0f);
+            Slab("deck", from, to, 2f * plan.Half);
+            foreach ((float start, float end) in plan.Closed)
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Along("low wall", side * (plan.Half + (0.5f * RailThickness)), from.Z + start, from.Z + end, 0.5f * RailThickness, RailHeight);
+                }
+            }
+        }
+
+        // Decks of two widths. Low walls stand beside the closed parts, and across the corners where a rest is wider than the deck before and
+        // behind it. The bolsters are not colliders: SwingClock knows whom they meet, and SwingView lets them give way to the camera.
+        private void Swings(AreaId area, AreaData yard)
+        {
+            float open = yard.parts.Min(part => part.width);
+            foreach (PartData part in yard.parts)
+            {
+                if (part.open)
+                {
+                    Slab("deck", _course.ToWorld(area, part.m[0], 0f), _course.ToWorld(area, part.m[1], 0f), part.width);
+                }
+                else
+                {
+                    Rest(area, part, open, open);
+                }
+            }
+        }
+
+        // One box for each row in the air, as its keys lie, and the island. A row that has fallen keeps its box: the ground of the game is
+        // CourseMap, and the camera never comes that low.
+        private void Bridge(AreaId area, AreaData bridge)
+        {
+            Rows(area, bridge, part => part.open);
+            for (int i = 1; i < bridge.parts.Length - 1; i++)
+            {
+                if (!bridge.parts[i].open)
+                {
+                    Rest(area, bridge.parts[i], bridge.parts[i - 1].width, bridge.parts[i + 1].width);
+                }
+            }
+        }
+
+        private void Rows(AreaId area, AreaData road, Predicate<PartData> these)
+        {
+            foreach (PartRow row in AreaParts.RowsOf(road).Where(row => these(row.Part)))
+            {
+                float middle = 0.5f * (row.Left + row.Right);
+                Slab("row", _course.ToWorld(area, row.Near, middle), _course.ToWorld(area, row.Far, middle), row.Left - row.Right);
+            }
+        }
+
+        // A road of parts that climbs and bends. Where it goes straight on, one slab reaches from a change of the slope to the next; where it
+        // bends, and where it hangs in the air, each row has its own, as its keys lie. The low walls beside the closed parts follow the smooth
+        // middle, as in PartWalls. Heads, belts and bolsters are not colliders: the clocks know whom they meet.
+        private void Grand(AreaId area, AreaData road)
+        {
+            bool Bends(PartData part) => Array.Exists(road.bends.m, m => m > part.m[0] && m < part.m[1]);
+            Rows(area, road, part => part.open || Bends(part));
+            for (int i = 0; i < road.parts.Length; i++)
+            {
+                PartData part = road.parts[i];
+                if (part.open)
+                {
+                    continue;
+                }
+
+                float half = 0.5f * part.width;
+                float[] cuts = road.bends.m.Concat(road.climb.m).Concat(new[] { road.ramp.from, road.ramp.to, part.m[0], part.m[1] })
+                    .Where(m => m >= part.m[0] && m <= part.m[1]).Distinct().OrderBy(m => m).ToArray();
+                for (int k = 0; k + 1 < cuts.Length; k++)
+                {
+                    float near = _course.CentreU(area, cuts[k]);
+                    float far = _course.CentreU(area, cuts[k + 1]);
+                    if (!Bends(part))
+                    {
+                        Slab("deck", _course.ToWorld(area, cuts[k], near), _course.ToWorld(area, cuts[k + 1], far), part.width);
+                    }
+
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float beside = side * (half + (0.5f * RailThickness));
+                        Between("low wall", _course.ToWorld(area, cuts[k], near + beside), _course.ToWorld(area, cuts[k + 1], far + beside));
+                    }
+                }
+
+                float before = 0.5f * (i > 0 ? road.parts[i - 1].width : _course.Data(area - 1).width);
+                float after = 0.5f * (i + 1 < road.parts.Length ? road.parts[i + 1].width : _course.Data(area + 1).width);
+                Ends("low wall", _course.ToWorld(area, part.m[0], 0f).Z - (0.5f * RailThickness), before, half);
+                Ends("low wall", _course.ToWorld(area, part.m[1], 0f).Z + (0.5f * RailThickness), after, half);
+            }
+        }
+
+        // The steps of the Crown stand across the whole deck like a wall, as low as they are.
+        private void Crown(AreaId area, AreaData crown)
+        {
+            float half = 0.5f * crown.width;
+            V3 from = _course.ToWorld(area, 0f, 0f);
+            V3 to = _course.ToWorld(area, _course.LengthOf(area), 0f);
+            Slab("deck", from, to, crown.width);
+            Sides(from.Z, to.Z, half);
+            _course.TryWidth(area - 1, _course.LengthOf(area - 1), out _, out float before);
+            Ends("front", from.Z - (0.5f * RailThickness), before, half);
+            Across("steps", -half, half, _course.ToWorld(area, crown.steps.m, 0f).Z + (0.5f * RailThickness), 0.5f * RailThickness, crown.steps.count * crown.steps.rise);
+        }
+
+        // A closed part between two decks in the air: low walls beside it, and across the corners where it is wider than the deck before or
+        // behind it.
+        private void Rest(AreaId area, PartData part, float before, float after)
+        {
+            float half = 0.5f * part.width;
+            V3 from = _course.ToWorld(area, part.m[0], 0f);
+            V3 to = _course.ToWorld(area, part.m[1], 0f);
+            Slab("rest", from, to, part.width);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Along("low wall", side * (half + (0.5f * RailThickness)), from.Z, to.Z, 0.5f * RailThickness, RailHeight);
+                Across("low wall", side > 0 ? 0.5f * before : -half, side > 0 ? half : -0.5f * before, from.Z - (0.5f * RailThickness), 0.5f * RailThickness, RailHeight);
+                Across("low wall", side > 0 ? 0.5f * after : -half, side > 0 ? half : -0.5f * after, to.Z + (0.5f * RailThickness), 0.5f * RailThickness, RailHeight);
+            }
+        }
+
+        // Walls on both sides and nothing else: heads that are down and the shutter are not colliders, because PressClock.PushAside stops
+        // everybody at them, and the camera runs under the heads.
+        // A zone between two walls: those of Press Hall or the houses of Belt Town. The camera stays between them when a finger turns it to the side.
+        private void Street(AreaId area, AreaData zone, float wallOut, float high)
+        {
+            float half = 0.5f * zone.width;
+            V3 from = _course.ToWorld(area, 0f, 0f);
+            V3 to = _course.ToWorld(area, _course.LengthOf(area), 0f);
+            Slab("deck", from, to, zone.width);
+            Sides(from.Z, to.Z, half);
+            Ends("front", from.Z - 0.5f * RailThickness, half);
+            Ends("back", to.Z + 0.5f * RailThickness, half);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Along("wall", side * (half + wallOut + (0.5f * RailThickness)), from.Z, to.Z, 0.5f * RailThickness, high);
+            }
         }
 
         private void Yard(AreaId area, AreaData yard)
@@ -167,14 +370,10 @@ namespace SpeedRunner.EditorTools
             Slab("deck", from, to, yard.width);
             Sides(from.Z, to.Z, half);
 
-            // The yard is wider than the plazas at its two ends.
-            float narrow = 0.5f * _course.Data(AreaId.Plaza1).width;
-            Across("front", -half, -narrow, from.Z - 0.5f * RailThickness, 0.5f * RailThickness, RailHeight);
-            Across("front", narrow, half, from.Z - 0.5f * RailThickness, 0.5f * RailThickness, RailHeight);
+            Ends("front", from.Z - 0.5f * RailThickness, half);
             if (yard.closedAt <= 0f)
             {
-                Across("back", -half, -narrow, to.Z + 0.5f * RailThickness, 0.5f * RailThickness, RailHeight);
-                Across("back", narrow, half, to.Z + 0.5f * RailThickness, 0.5f * RailThickness, RailHeight);
+                Ends("back", to.Z + 0.5f * RailThickness, half);
             }
 
             float thick = 0.5f * yard.fence.thickness;
@@ -193,6 +392,53 @@ namespace SpeedRunner.EditorTools
             {
                 Across("closed fence", -half, half, from.Z + yard.closedAt, thick, yard.fence.height);
             }
+        }
+
+        // The shelters have low walls only. Their roofs need none: up the hill the camera is higher above the ramp than any of them, or sees
+        // the runner through the open end, and a roof that hides him fades out (TyreView).
+        private void Hill(AreaId area, AreaData hill)
+        {
+            float half = 0.5f * hill.width;
+            V3 from = _course.ToWorld(area, 0f, 0f);
+            V3 to = _course.ToWorld(area, _course.LengthOf(area), 0f);
+            foreach ((float start, float end) in _road.Straight(from.Z, to.Z))
+            {
+                Slab("deck", new V3(0f, _road.At(start), start), new V3(0f, _road.At(end), end), hill.width);
+            }
+
+            Sides(from.Z, to.Z, half);
+            Ends("front", from.Z - 0.5f * RailThickness, half);
+            Ends("back", to.Z + 0.5f * RailThickness, half);
+            foreach (ShelterData shelter in hill.shelters)
+            {
+                V3 mouth = _course.ToWorld(area, shelter.m, HillShelter.LaneU(hill, shelter.lane));
+                float back = _course.ToWorld(area, shelter.m + HillShelter.Room, 0f).Z;
+                float end = _course.ToWorld(area, shelter.m + shelter.length, 0f).Z;
+                float side = 0.5f * hill.lanes.width;
+                for (int hand = -1; hand <= 1; hand += 2)
+                {
+                    // A post stands upright and a wall leans with the ramp. The wall alone would jut out before the mouth, where the
+                    // course and the model have nothing.
+                    float x = mouth.X + (hand * side);
+                    Wall("shelter post", x, mouth.Z + (0.5f * RailThickness), 0.5f * RailThickness, 0.5f * RailThickness, RailHeight);
+                    Along("shelter side", x, mouth.Z + (0.5f * RailThickness), end, 0.5f * RailThickness, RailHeight);
+                }
+
+                Along("shelter back", mouth.X, back, end, side + 0.5f * RailThickness, RailHeight);
+            }
+        }
+
+        // A zone is wider than the plazas at its two ends.
+        private void Ends(string title, float z, float half)
+        {
+            Ends(title, z, 0.5f * _course.Data(AreaId.Plaza1).width, half);
+        }
+
+        // Nothing when the road beside this one is as wide or wider.
+        private void Ends(string title, float z, float narrow, float half)
+        {
+            Across(title, -half, -narrow, z, 0.5f * RailThickness, RailHeight);
+            Across(title, narrow, half, z, 0.5f * RailThickness, RailHeight);
         }
 
         private static bool InAlcove(AreaData hall, float x, float z)
@@ -217,8 +463,30 @@ namespace SpeedRunner.EditorTools
         {
             for (int side = -1; side <= 1; side += 2)
             {
-                Wall("side rail", side * (half + 0.5f * RailThickness), 0.5f * (fromZ + toZ), 0.5f * RailThickness, 0.5f * (toZ - fromZ), RailHeight);
+                foreach ((float from, float to) in _road.Straight(fromZ, toZ))
+                {
+                    Along("side rail", side * (half + 0.5f * RailThickness), from, to, 0.5f * RailThickness, RailHeight);
+                }
             }
+        }
+
+        // A wall that runs along the road and climbs with it. It must not lie across the foot or the crest of the ramp.
+        private void Along(string title, float x, float fromZ, float toZ, float halfX, float height)
+        {
+            var way = new Vector3(0f, _road.At(toZ) - _road.At(fromZ), toZ - fromZ);
+            BoxCollider wall = Wall(title, x, 0.5f * (fromZ + toZ), halfX, 0.5f * way.magnitude, height);
+            if (way.y > 0f)
+            {
+                wall.transform.rotation = Quaternion.LookRotation(way);
+            }
+        }
+
+        // A wall from one point of the road to another, across a bend and up a climb.
+        private void Between(string title, V3 from, V3 to)
+        {
+            var way = new Vector3(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
+            BoxCollider wall = Wall(title, 0.5f * (from.X + to.X), 0.5f * (from.Z + to.Z), 0.5f * RailThickness, 0.5f * way.magnitude, RailHeight);
+            wall.transform.rotation = Quaternion.LookRotation(way);
         }
 
         private void Gate(string title, float x, float z, float opening, float post, float height)
@@ -286,7 +554,7 @@ namespace SpeedRunner.EditorTools
         {
             var box = new GameObject(title) { layer = LayerOf(height) }.AddComponent<BoxCollider>();
             box.transform.SetParent(_walls, false);
-            box.transform.position = new Vector3(x, 0f, z);
+            box.transform.position = new Vector3(x, _road.At(z), z);
             box.center = new Vector3(0f, 0.5f * height, 0f);
             box.size = new Vector3(2f * halfX, height, 2f * halfZ);
             Count++;
@@ -303,7 +571,7 @@ namespace SpeedRunner.EditorTools
         {
             var post = new GameObject(title) { layer = LayerOf(height) }.AddComponent<CapsuleCollider>();
             post.transform.SetParent(_walls, false);
-            post.transform.position = new Vector3(x, 0f, z);
+            post.transform.position = new Vector3(x, _road.At(z), z);
             post.radius = radius;
             post.height = height + 2f * radius;
             post.center = new Vector3(0f, 0.5f * height, 0f);

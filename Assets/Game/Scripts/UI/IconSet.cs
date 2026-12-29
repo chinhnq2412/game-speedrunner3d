@@ -1,6 +1,6 @@
 namespace SpeedRunner.UI
 {
-    /// <summary>The pictures of the interface. Medal, Spark, Hexagon and Arrow bring their own colours.</summary>
+    /// <summary>The pictures of the interface. Medal, Spark, Hexagon and Arrow bring their own colours, Klonk brings light eyes and teeth.</summary>
     public enum UiIcon
     {
         None,
@@ -25,6 +25,25 @@ namespace SpeedRunner.UI
         DangerGap,
         DangerRing,
         DangerTyre,
+        DangerWind,
+        DangerPress,
+        DangerBelt,
+        DangerFade,
+        DangerSwing,
+        DangerCrown,
+        Back,
+        Home,
+        Map,
+        Trail,
+        Bolt,
+        Drag,
+        Look,
+        Battery,
+        BatteryEmpty,
+        SoundWave,
+        Klonk,
+        Roller,
+        Snowball,
         EmoteWave,
         EmoteCheer,
         EmotePhew,
@@ -67,11 +86,29 @@ namespace SpeedRunner.UI
         }
 
         /// <summary>Returns the picture of the danger of a zone.</summary>
-        /// <param name="zone">1 to 3.</param>
+        /// <param name="zone">1 to 9.</param>
         /// <returns>The picture, or None for another number.</returns>
         public static UiIcon Danger(int zone)
         {
-            return zone >= 1 && zone <= 3 ? UiIcon.DangerGap + (zone - 1) : UiIcon.None;
+            return zone >= 1 && zone <= 9 ? UiIcon.DangerGap + (zone - 1) : UiIcon.None;
+        }
+
+        /// <summary>Draws the hexagon of a pin, a badge or a lamp.</summary>
+        /// <param name="mesh">Where to draw.</param>
+        /// <param name="cx">Middle from the left.</param>
+        /// <param name="cy">Middle from the top.</param>
+        /// <param name="size">Side of its square in pixels.</param>
+        /// <param name="fill">Colour inside.</param>
+        /// <param name="edge">Colour of the edge, opaque.</param>
+        /// <param name="width">Width of the edge in pixels.</param>
+        public static void DrawHexagon(ShapeMesh mesh, float cx, float cy, float size, uint fill, uint edge, float width)
+        {
+            float scale = size / Unit;
+            mesh.Frame(cx - 0.5f * size, cy - 0.5f * size, scale, scale);
+            Hexagon(mesh, 13f, 35f, 1f, 47f, 3f, 45f);
+            mesh.Fill(fill);
+            mesh.Stroke(width / scale, edge, true);
+            mesh.Frame(0f, 0f, 1f, 1f);
         }
 
         /// <summary>Draws a picture.</summary>
@@ -254,6 +291,236 @@ namespace SpeedRunner.UI
                 case UiIcon.DangerTyre:
                     m.ArcBand(24f, 24f, 16f, 10f, 0f, 360f, c);
                     m.Disc(24f, 24f, 4f, c);
+                    break;
+                case UiIcon.Back:
+                    Line(m, 27f, 8f, 11f, 24f, 27f, 40f);
+                    m.Stroke(8f, c);
+                    Line(m, 12f, 24f, 39f, 24f);
+                    m.Stroke(8f, c);
+                    break;
+                case UiIcon.Home:
+                    m.Begin();
+                    m.To(5f, 24f);
+                    m.To(24f, 6f);
+                    m.To(43f, 24f);
+                    m.To(43f, 43f);
+                    m.To(30f, 43f);
+                    m.To(30f, 31f);
+                    m.To(18f, 31f);
+                    m.To(18f, 43f);
+                    m.To(5f, 43f);
+                    m.Fill(c);
+                    break;
+                case UiIcon.Map:
+                    m.Begin();
+                    m.To(5f, 11f);
+                    m.To(17f, 6f);
+                    m.To(31f, 11f);
+                    m.To(43f, 6f);
+                    m.To(43f, 37f);
+                    m.To(31f, 42f);
+                    m.To(17f, 37f);
+                    m.To(5f, 42f);
+                    m.Stroke(5f, c, true);
+                    Line(m, 17f, 6f, 17f, 37f);
+                    m.Stroke(5f, c);
+                    Line(m, 31f, 11f, 31f, 42f);
+                    m.Stroke(5f, c);
+                    break;
+                case UiIcon.Trail:
+                    m.Disc(36f, 15f, 9f, c);
+                    Line(m, 4f, 15f, 21f, 15f);
+                    m.Stroke(6f, c);
+                    Line(m, 9f, 27f, 32f, 27f);
+                    m.Stroke(6f, c);
+                    Line(m, 4f, 39f, 19f, 39f);
+                    m.Stroke(6f, c);
+                    break;
+                case UiIcon.Bolt:
+                    m.Begin();
+                    m.To(29f, 3f);
+                    m.To(9f, 27f);
+                    m.To(21f, 27f);
+                    m.To(17f, 45f);
+                    m.To(38f, 19f);
+                    m.To(26f, 19f);
+                    m.Fill(c);
+                    break;
+                case UiIcon.Drag:
+                    // The stick under a thumb.
+                    m.ArcBand(24f, 24f, 19f, 4f, 0f, 360f, c);
+                    m.Disc(29f, 18f, 9f, c);
+                    break;
+                case UiIcon.Look:
+                    m.Disc(24f, 24f, 7f, c);
+                    Line(m, 13f, 14f, 4f, 24f, 13f, 34f);
+                    m.Stroke(6f, c);
+                    Line(m, 35f, 14f, 44f, 24f, 35f, 34f);
+                    m.Stroke(6f, c);
+                    break;
+                case UiIcon.Battery:
+                case UiIcon.BatteryEmpty:
+                    DrawBattery(m, c, icon == UiIcon.Battery);
+                    break;
+                case UiIcon.SoundWave:
+                    Line(m, 9f, 19f, 9f, 29f);
+                    m.Stroke(5f, c);
+                    Line(m, 18f, 12f, 18f, 36f);
+                    m.Stroke(5f, c);
+                    Line(m, 27f, 17f, 27f, 31f);
+                    m.Stroke(5f, c);
+                    Line(m, 36f, 21f, 36f, 27f);
+                    m.Stroke(5f, c);
+                    break;
+                case UiIcon.Klonk:
+                    DrawKlonk(m, c);
+                    break;
+                case UiIcon.Roller:
+                    // The end of a belt with its roller, and the way it throws a runner.
+                    m.ArcBand(16f, 31f, 10.5f, 6f, 0f, 360f, c);
+                    m.Disc(16f, 31f, 3.5f, c);
+                    Line(m, 18f, 20.5f, 45f, 20.5f);
+                    m.Stroke(5f, c);
+                    Line(m, 18f, 41.5f, 45f, 41.5f);
+                    m.Stroke(5f, c);
+                    Line(m, 39f, 7f, 15f, 7f);
+                    m.Stroke(5f, c);
+                    Line(m, 17f, 0.5f, 5f, 7f, 17f, 13.5f);
+                    m.Fill(c);
+                    break;
+                case UiIcon.Snowball:
+                    m.Disc(31f, 31f, 13f, c);
+                    Line(m, 4f, 14f, 14f, 21f);
+                    m.Stroke(5f, c);
+                    Line(m, 9f, 4f, 22f, 13f);
+                    m.Stroke(5f, c);
+                    Line(m, 3f, 28f, 11f, 33f);
+                    m.Stroke(5f, c);
+                    break;
+                default:
+                    DrawLaterDanger(m, icon, c);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Klonk's face as in sr_klonk.py: a bucket, wider at its rim, with its handle up, round eyes below brows that sink to the middle, and a
+        /// grille with four teeth. Eyes and teeth are light, whatever the colour of the rest.
+        /// </summary>
+        private static void DrawKlonk(ShapeMesh m, uint c)
+        {
+            m.Begin();
+            m.Arc(24f, 14f, 17f, 10.5f, 180f, 360f);
+            m.Stroke(3.5f, c);
+            m.Box(2f, 11.5f, 44f, 6f, 2.5f, c);
+            m.Begin();
+            m.To(4.5f, 16f);
+            m.To(43.5f, 16f);
+            m.To(39f, 46f);
+            m.To(9f, 46f);
+            m.Fill(c);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                m.Disc(24f + (side * 8.5f), 27.5f, 6.5f, UiTokens.Cream);
+                m.Disc(24f + (side * 7.3f), 28.5f, 2.6f, c);
+                Line(m, 24f + (side * 16f), 18.5f, 24f + (side * 2.5f), 24.5f);
+                m.Stroke(4.5f, c);
+            }
+
+            for (int tooth = 0; tooth < 4; tooth++)
+            {
+                m.Box(14.4f + (5f * tooth), 37.5f, 4.2f, 5f, 0.8f, UiTokens.Cream);
+            }
+        }
+
+        /// <summary>The Safety bar: a battery with one bar that is there or not.</summary>
+        private static void DrawBattery(ShapeMesh m, uint c, bool full)
+        {
+            m.Begin();
+            m.Arc(9f, 18f, 5f, 5f, 180f, 270f);
+            m.Arc(34f, 18f, 5f, 5f, 270f, 360f);
+            m.Arc(34f, 30f, 5f, 5f, 0f, 90f);
+            m.Arc(9f, 30f, 5f, 5f, 90f, 180f);
+            m.Stroke(4f, c, true);
+            m.Box(40f, 19f, 5f, 10f, 1f, c);
+            if (full)
+            {
+                m.Box(10f, 19f, 9f, 10f, 1f, UiTokens.Amber);
+            }
+        }
+
+        /// <summary>The dangers of the zones 4 to 9, which only the map names so far.</summary>
+        private static void DrawLaterDanger(ShapeMesh m, UiIcon icon, uint c)
+        {
+            switch (icon)
+            {
+                case UiIcon.DangerWind:
+                    m.Begin();
+                    m.To(4f, 14f);
+                    m.Arc(30f, 8f, 6f, 6f, 90f, -180f);
+                    m.Stroke(5f, c);
+                    m.Begin();
+                    m.To(4f, 24f);
+                    m.Arc(38f, 30f, 6f, 6f, -90f, 180f);
+                    m.Stroke(5f, c);
+                    m.Begin();
+                    m.To(4f, 34f);
+                    m.Arc(20f, 39f, 5f, 5f, -90f, 180f);
+                    m.Stroke(5f, c);
+                    break;
+                case UiIcon.DangerPress:
+                    m.Box(8f, 3f, 32f, 15f, 0f, c);
+                    m.Box(19f, 18f, 10f, 9f, 0f, c);
+                    Line(m, 5f, 43f, 43f, 43f);
+                    m.Stroke(6f, c);
+                    Line(m, 24f, 31f, 24f, 37f);
+                    m.Stroke(6f, c);
+                    break;
+                case UiIcon.DangerBelt:
+                    m.Begin();
+                    m.Arc(35f, 24f, 9f, 9f, -90f, 90f);
+                    m.Arc(13f, 24f, 9f, 9f, 90f, 270f);
+                    m.Stroke(5f, c, true);
+                    m.Disc(13f, 24f, 3f, c);
+                    m.Disc(35f, 24f, 3f, c);
+                    Line(m, 17f, 8f, 25f, 3f, 25f, 13f);
+                    m.Fill(c);
+                    Line(m, 31f, 40f, 23f, 45f, 23f, 35f);
+                    m.Fill(c);
+                    break;
+                case UiIcon.DangerFade:
+                    // A key that still lies, and the next one, which tips over the edge and falls.
+                    m.Box(1f, 8f, 15f, 12f, 3f, c);
+                    Tip(m, -12f, -12f, 12f, -12f, 12f, 12f, -12f, 12f);
+                    m.Stroke(4.5f, c, true);
+                    Tip(m, -12f, 8f, 12f, 8f, 12f, 12f, -12f, 12f);
+                    m.Fill(c);
+                    Tip(m, -6.5f, -7f, 6.5f, -7f, 6.5f, -3f, -6.5f, -3f);
+                    m.Fill(c);
+                    Tip(m, -2f, -4f, 2f, -4f, 2f, 5f, -2f, 5f);
+                    m.Fill(c);
+                    Line(m, 27f, 3f, 27f, 9f);
+                    m.Stroke(4f, c);
+                    Line(m, 39f, 5f, 39f, 13f);
+                    m.Stroke(4f, c);
+                    break;
+                case UiIcon.DangerSwing:
+                    Line(m, 8f, 5f, 40f, 5f);
+                    m.Stroke(5f, c);
+                    Line(m, 24f, 5f, 33f, 29f);
+                    m.Stroke(5f, c);
+                    m.Disc(35f, 34f, 10f, c);
+                    break;
+                case UiIcon.DangerCrown:
+                    m.Begin();
+                    m.To(7f, 38f);
+                    m.To(4f, 13f);
+                    m.To(16f, 23f);
+                    m.To(24f, 7f);
+                    m.To(32f, 23f);
+                    m.To(44f, 13f);
+                    m.To(41f, 38f);
+                    m.Fill(c);
                     break;
             }
         }
@@ -476,6 +743,22 @@ namespace SpeedRunner.UI
             m.To(right, bottom);
             m.To(left, bottom);
             m.To(tipLeft, middle);
+        }
+
+        // Four corners on the falling key, counted from its middle and turned with it by 24 degrees.
+        private static void Tip(ShapeMesh m, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3)
+        {
+            m.Begin();
+            Tip(m, x0, y0);
+            Tip(m, x1, y1);
+            Tip(m, x2, y2);
+            Tip(m, x3, y3);
+        }
+
+        private static void Tip(ShapeMesh m, float x, float y)
+        {
+            const float middle = 30f, cos = 0.9135f, sin = 0.4067f;
+            m.To(middle + (cos * x) - (sin * y), middle + (sin * x) + (cos * y));
         }
 
         private static void Line(ShapeMesh m, float x0, float y0, float x1, float y1)

@@ -8,6 +8,10 @@ namespace SpeedRunner.Floor
     {
         /// <summary>The builders write correct indices and set the bounds themselves, so the engine need not check.</summary>
         public const MeshUpdateFlags Trusted = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds;
+
+        /// <summary>Metres that a key goes down before it is gone, with a little for its tipping. SRKeyCap.shader moves it.</summary>
+        public const float Fall = 8f;
+
         private const int ShortLimit = 65535;
 
         private static readonly VertexAttributeDescriptor[] KeyLayout =
@@ -64,10 +68,15 @@ namespace SpeedRunner.Floor
         /// <param name="name">Name for the profiler.</param>
         /// <param name="lists">Vertices and triangles.</param>
         /// <param name="fixedRange">False for the strip, whose first triangle moves with the runner.</param>
+        /// <param name="travels">Metres by which the shader moves its keys along the road.</param>
+        /// <param name="falls">Metres by which it lets them down.</param>
         /// <returns>The mesh.</returns>
-        public static Mesh Keys(string name, MeshLists<KeyVertex> lists, bool fixedRange)
+        public static Mesh Keys(string name, MeshLists<KeyVertex> lists, bool fixedRange, float travels, float falls)
         {
-            Mesh mesh = Create(name, lists, KeyLayout, BoundsOf(lists.Vertices.Count, i => lists.Vertices[i].Position));
+            Bounds bounds = BoundsOf(lists.Vertices.Count, i => lists.Vertices[i].Position);
+            bounds.Expand(new Vector3(0f, 0f, 2f * travels));
+            bounds.min -= new Vector3(0f, falls, 0f);
+            Mesh mesh = Create(name, lists, KeyLayout, bounds);
             mesh.UploadMeshData(fixedRange);
             return mesh;
         }

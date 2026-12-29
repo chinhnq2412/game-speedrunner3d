@@ -1,0 +1,98 @@
+{
+ "summary": "Independent read-only reviews of SR-21 by two reviewers that did not write it: first the settings, the coach marks, Overdrive, the saves and the vibration; then the help options, the co-players, the lit path, the clear dangers and the town. No blocker; both said ready after fixes. The points below were repaired or are written down as open. The reviewers read files and results only; they could not run Unity.",
+ "files": [
+  "Assets/Game/Scripts/UI/SettingsPanel.cs",
+  "Assets/Game/Scripts/UI/UiButton.cs",
+  "Assets/Game/Scripts/UI/MenuNews.cs",
+  "Assets/Game/Scripts/UI/GameUi.cs",
+  "Assets/Game/Scripts/UI/OverdrivePanel.cs",
+  "Assets/Game/Scripts/UI/CoachMarks.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Domain/DangerClock.cs",
+  "Assets/Game/Scripts/Domain/KlonkClock.cs",
+  "Assets/Game/Scripts/Domain/TyreClock.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Scripts/Gameplay/PathGuide.cs",
+  "Assets/Game/Scripts/Gameplay/OverdriveSigns.cs",
+  "Assets/Game/Scripts/Keys/KeyPath.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "Overdrive. The second question stands where the first one stood. A finger that was put down on the first and lifted late answered the second one too.",
+   "answer": "Repaired: a tap counts only when the finger came down while this button could be pressed. OverdrivePanelTests.ASlowSecondTapDoesNotAnswer."
+  },
+  {
+   "id": 2,
+   "severity": "minor",
+   "what": "Reset. The dots at the shop buttons remembered what the old game had seen.",
+   "answer": "Repaired: MenuNews.Forget. SettingsTests.AResetForgetsWhatWasSeenAndSaysWhatIsTrue."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "Reset. When the saved file must not be written, the panel still said that the progress was erased.",
+   "answer": "Repaired: it says that nothing is saved. Same test."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "Overdrive. The notice that a tier is ready came without a sound.",
+   "answer": "Repaired: the cue of a new level is played until SR-22 brings one of its own."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Tests. Nobody asked whether a saved game from before SR-21 gets the usual settings, whether Light vibration keeps its rule, and whether Overdrive is refused outside the hall.",
+   "answer": "Repaired: ContractDefaultsTests.AnOldSaveGetsTheUsualSettings, HapticsTests.StepsNeverAnswerAndABankDoes, SaveTests.AnOverdriveIsWrittenOnceAndWhole."
+  },
+  {
+   "id": 6,
+   "severity": "major",
+   "what": "Calm dangers. Who switched it on in the hall and ran through the gate did not get it in that run, only after the next return to the hall.",
+   "answer": "Repaired: RunSession.TakeCalm asks at each gate, and only the dangers that still lie ahead change. HelpOptionTests.CalmDangersSwitchedOnInTheHallCountInThisRun."
+  },
+  {
+   "id": 7,
+   "severity": "major",
+   "what": "Safety bar. The tyres stood still from the hit until Tavi had control again, so the hill looked frozen while he dropped in.",
+   "answer": "Repaired: TyreClock.RollOn with the cut. SafetyBarTests.KlonkBeginsAnewAndTheTyresRollOn now asks for the exact time."
+  },
+  {
+   "id": 8,
+   "severity": "major",
+   "what": "Safety bar. A call that came in during the free return did not pause the game, and the run went on without anybody.",
+   "answer": "Repaired: the wish is kept, and the game is paused with the first step that Tavi could make. HelpOptionTests.ACallDuringTheReturnPausesTheRunAfterIt."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "RunRules.ResetRun left an open arrival behind.",
+   "answer": "Repaired."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "Tests. CalmRunTests promised more than it asked, and a zone in which nobody ran would have passed. CrewAnewTests allowed one level too many. No test asked whether any other model has the numbers that make a window of the town amber.",
+   "answer": "Repaired: the text says what the test can see, each zone needs more than 100 starters, and OverdriveSignsTests.NothingElseLooksLikeAWindow."
+  },
+  {
+   "id": 11,
+   "severity": "note",
+   "what": "With the usual pace the rules differ from SR-20 in one place on purpose: a co-player who is thrown behind a fence of the yard now lands in the snow at the side.",
+   "answer": "Kept: before, he stood in a place that no key belongs to."
+  },
+  {
+   "id": 12,
+   "severity": "note",
+   "what": "After a cut inside the hall the old lit path fades for 0.2 s at its old place.",
+   "answer": "Kept: it lies behind the camera."
+  }
+ ],
+ "notChecked": [
+  "Nothing of it was played by a person or on a phone.",
+  "One-line texts are measured in width only; their height was judged on the pictures."
+ ]
+}

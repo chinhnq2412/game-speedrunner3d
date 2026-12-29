@@ -10,7 +10,6 @@ namespace SpeedRunner.UI
     internal sealed class GateSign
     {
         private const float LineHeight = 58f;
-        private const float ChipHeight = 60f;
         private const float RowGap = 10f;
         private const float BadgeSize = 64f;
         private const float HallBadge = 52f;
@@ -21,11 +20,7 @@ namespace SpeedRunner.UI
         private readonly Fader _fader;
         private readonly RectTransform _danger;
         private readonly ShapeGraphic _dangerShape;
-        private readonly RectTransform _chip;
-        private readonly ShapeGraphic _chipPlate;
-        private readonly RectTransform _chipIcon;
-        private readonly ShapeGraphic _chipIconShape;
-        private readonly Text _chipText;
+        private readonly HintChip _chip;
         private readonly RectTransform _line;
         private readonly ShapeGraphic _linePlate;
         private readonly Text _you;
@@ -46,15 +41,7 @@ namespace SpeedRunner.UI
             _fader = new Fader(_root);
             _dangerShape = HudFactory.Shape("Danger", _root, new UiRect(0f, 0f, BadgeSize, BadgeSize), DrawDanger);
             _danger = _dangerShape.rectTransform;
-            _chip = HudFactory.Node("Hint", _root, default);
-            _chipPlate = HudFactory.Shape("Plate", _chip, default, (mesh, w, h) => HintArt.DrawChip(mesh, HintArt.Clamp(_hint), w, h));
-            _chipIconShape = HudFactory.Shape("Icon", _chip, default, (mesh, w, h) =>
-            {
-                int hint = HintArt.Clamp(_hint);
-                HintArt.Draw(mesh, hint, h, HintArt.OnChip(hint));
-            });
-            _chipIcon = _chipIconShape.rectTransform;
-            _chipText = HudFactory.Label(ui, "Text", _chip, default, UiTokens.Label, UiTokens.Ink);
+            _chip = new HintChip(ui, _root);
             _line = HudFactory.Node("SpeedLine", _root, default);
             _linePlate = HudFactory.Shape("Plate", _line, default,
                 (mesh, w, h) => mesh.Plate(0f, 0f, w, h, UiTokens.RadiusPlate, UiTokens.Cream));
@@ -91,11 +78,11 @@ namespace SpeedRunner.UI
             float top = 0f;
             float chipRow = 0f;
             _danger.gameObject.SetActive(!hall);
-            _chip.gameObject.SetActive(!hall);
+            _chip.Root.gameObject.SetActive(!hall);
             if (!hall)
             {
-                chipRow = WriteChip();
-                top = ChipHeight + RowGap;
+                chipRow = BadgeSize + 12f + _chip.Write(hint, 420f);
+                top = HintChip.Height + RowGap;
             }
 
             float line = WriteLine();
@@ -106,7 +93,7 @@ namespace SpeedRunner.UI
             {
                 float x = 0.5f * (width - chipRow);
                 HudFactory.Put(_danger, new UiRect(x, -2f, BadgeSize, BadgeSize));
-                HudFactory.Put(_chip, new UiRect(x + BadgeSize + 12f, 0f, chipRow - BadgeSize - 12f, ChipHeight));
+                HudFactory.Put(_chip.Root, new UiRect(x + BadgeSize + 12f, 0f, chipRow - BadgeSize - 12f, HintChip.Height));
                 _dangerShape.Redraw();
             }
 
@@ -122,20 +109,6 @@ namespace SpeedRunner.UI
             }
 
             _fader.Tick(shown, UiTokens.FadeSeconds, dt);
-        }
-
-        private float WriteChip()
-        {
-            int hint = HintArt.Clamp(_hint);
-            float icon = HintArt.WidthOf(hint);
-            float text = HudFactory.Fit(_chipText, _ui.Text.Get(TextIds.Hint[hint]), UiTokens.Label, 420f);
-            float width = 18f + icon + 10f + text + 20f;
-            HudFactory.Put(_chipPlate.rectTransform, new UiRect(0f, 0f, width, ChipHeight));
-            HudFactory.Put(_chipIcon, new UiRect(18f, 12f, icon, 36f));
-            HudFactory.Put(_chipText.rectTransform, new UiRect(28f + icon, 0f, text, ChipHeight));
-            _chipPlate.Redraw();
-            _chipIconShape.Redraw();
-            return BadgeSize + 12f + width;
         }
 
         private float WriteLine()

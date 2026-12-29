@@ -14,6 +14,9 @@ namespace SpeedRunner.Tests.Floor
     {
         private const float NearestSameLetter = 6.6f;
 
+        // The files have four decimals, and an edge is the sum of two numbers of them.
+        private const float Rounding = 0.0005f;
+
         // The rows of three keyboard layouts and the plain alphabet; a row of the floor may hold no three neighbours of them.
         private static readonly string[] KeyboardRows =
         {
@@ -35,6 +38,13 @@ namespace SpeedRunner.Tests.Floor
         [TestCase("plaza", 78)]
         [TestCase("zone2", 675)]
         [TestCase("zone3", 791)]
+        [TestCase("zone4", 225)]
+        [TestCase("zone5", 550)]
+        [TestCase("zone6", 640)]
+        [TestCase("zone7", 342)]
+        [TestCase("zone8", 380)]
+        [TestCase("zone9", 1677)]
+        [TestCase("crown", 90)]
         public void CountsMatchThePlan(string id, int count)
         {
             KeyData keys = AreaReader.Keys(id);
@@ -42,19 +52,89 @@ namespace SpeedRunner.Tests.Floor
             Assert.That(keys.m.Length, Is.EqualTo(count));
         }
 
-        /// <summary>The floor of this build ends with the second plaza, whose Go gate is shut: the whole yard, and no zone 3.</summary>
+        /// <summary>
+        /// In zones 4 to 9 and on the Crown every row of a part has the keys of its letter. They stand on the centre line at the middle of the row, inside the
+        /// deck and with their seams, and no row stands more than 0.85 m beside the one before it.
+        /// </summary>
+        /// <param name="id">Id of the area file.</param>
+        [TestCase("zone4")]
+        [TestCase("zone5")]
+        [TestCase("zone6")]
+        [TestCase("zone7")]
+        [TestCase("zone8")]
+        [TestCase("zone9")]
+        [TestCase("crown")]
+        public void RowsStandWhereThePartsSay(string id)
+        {
+            AreaData area = AreaReader.Area(id);
+            KeyData keys = AreaReader.Keys(id);
+            int next = 0;
+            float before = MiddleAt(area.bends, 1f);
+            foreach (PartData part in area.parts)
+            {
+                for (int row = 0; row < part.rows.Length; row++)
+                {
+                    float near = part.m[0] + (2f * row);
+                    float middle = MiddleAt(area.bends, near + 1f);
+                    string place = id + " row at m " + near;
+                    Assert.That(Math.Abs(middle - before), Is.LessThanOrEqualTo(0.85f), place);
+                    before = middle;
+                    float free = middle + (part.width / 2f) + Rounding;
+                    float seam = 0f;
+                    for (int left = KeysOf(part, part.rows[row]); left > 0; left--, next++)
+                    {
+                        Assert.That(keys.m[next] - keys.halfM[next], Is.GreaterThanOrEqualTo(near - Rounding), place);
+                        Assert.That(keys.m[next] + keys.halfM[next], Is.LessThanOrEqualTo(near + 2f + Rounding), place);
+                        Assert.That(keys.u[next] + keys.halfU[next], Is.LessThanOrEqualTo(free - seam), place + ", key " + next);
+                        free = keys.u[next] - keys.halfU[next] + Rounding;
+                        seam = 0.24f;
+                    }
+
+                    Assert.That(free, Is.GreaterThanOrEqualTo(middle - (part.width / 2f)), place);
+                }
+            }
+
+            Assert.That(next, Is.EqualTo(keys.count));
+        }
+
+        /// <summary>The floor goes to the Crown. In a build whose eighth Go gate is shut it ends with that plaza, and on the first road with the third.</summary>
         [Test]
-        public void TheFloorEndsBehindTheSecondPlaza()
+        public void TheFloorEndsBehindTheShutGate()
         {
             Assert.That(TestFloor.Map.CountOf(AreaId.Zone2), Is.EqualTo(675));
-            Assert.That(TestFloor.Map.CountOf(AreaId.Plaza2), Is.EqualTo(TestFloor.Map.CountOf(AreaId.Plaza1)).And.EqualTo(78));
-            Assert.That(TestFloor.Map.CountOf(AreaId.Zone3), Is.Zero);
-            Assert.That(TestFloor.Map.CountOf(AreaId.Plaza3), Is.Zero);
+            Assert.That(TestFloor.Map.CountOf(AreaId.Zone3), Is.EqualTo(791));
+            foreach (AreaId plaza in new[] { AreaId.Plaza1, AreaId.Plaza2, AreaId.Plaza3 })
+            {
+                Assert.That(TestFloor.Map.CountOf(plaza), Is.EqualTo(78), plaza.ToString());
+            }
+
+            // As the game loads it: all twelve files.
+            var game = new KeyMap(new AreaSpace(AreaReader.AllAreas()), TestFloor.WholeKeys());
+            Assert.That(game.CountOf(AreaId.Zone4), Is.EqualTo(225));
+            Assert.That(game.CountOf(AreaId.Plaza4), Is.EqualTo(78));
+            Assert.That(game.CountOf(AreaId.Zone5), Is.EqualTo(550));
+            Assert.That(game.CountOf(AreaId.Plaza5), Is.EqualTo(78));
+            Assert.That(game.CountOf(AreaId.Zone6), Is.EqualTo(640));
+            Assert.That(game.CountOf(AreaId.Plaza6), Is.EqualTo(78));
+            Assert.That(game.CountOf(AreaId.Zone7), Is.EqualTo(342));
+            Assert.That(game.CountOf(AreaId.Plaza7), Is.EqualTo(78));
+            Assert.That(game.CountOf(AreaId.Zone8), Is.EqualTo(380));
+            Assert.That(game.CountOf(AreaId.Plaza8), Is.EqualTo(78));
+            Assert.That(game.CountOf(AreaId.Zone9), Is.EqualTo(1677));
+            Assert.That(game.CountOf(AreaId.Crown), Is.EqualTo(90));
+            List<AreaData> areas = AreaReader.AllAreas();
+            areas.Find(area => area.id == "plaza").go.shutFrom = 8;
+            var shut = new KeyMap(new AreaSpace(areas), TestFloor.WholeKeys());
+            Assert.That(shut.CountOf(AreaId.Plaza8), Is.EqualTo(78));
+            for (AreaId behind = AreaId.Zone9; behind <= AreaId.Crown; behind++)
+            {
+                Assert.That(shut.CountOf(behind), Is.Zero, "no floor behind it: " + behind);
+            }
         }
 
         /// <summary>
-        /// On plaza 1 twelve aqua arrows and the aqua bar lead into the Go gate. On plaza 2 the gate is shut, and no key shows the way
-        /// into it: those keys are blank and may turn coral like any other. The Bank key is the same on both.
+        /// On plazas 1 and 2 twelve aqua arrows and the aqua bar lead into the Go gate. On plaza 3 the gate is shut, and no key shows the
+        /// way into it: those keys are blank and may turn coral like any other. The Bank key is the same on all.
         /// </summary>
         [Test]
         public void NoKeyLeadsIntoAShutGate()
@@ -64,7 +144,8 @@ namespace SpeedRunner.Tests.Floor
             for (int k = 0; k < map.CountOf(AreaId.Plaza1); k++)
             {
                 KeyLook open = map.LookOf(AreaId.Plaza1, k);
-                KeyLook shut = map.LookOf(AreaId.Plaza2, k);
+                KeyLook shut = map.LookOf(AreaId.Plaza3, k);
+                Assert.That(map.LookOf(AreaId.Plaza2, k), Is.EqualTo(open), "key " + k + " of plaza 2");
                 if (open.Ink != GlyphInk.Aqua)
                 {
                     Assert.That(shut, Is.EqualTo(open), "key " + k);
@@ -98,6 +179,13 @@ namespace SpeedRunner.Tests.Floor
         [TestCase("plaza")]
         [TestCase("zone2")]
         [TestCase("zone3")]
+        [TestCase("zone4")]
+        [TestCase("zone5")]
+        [TestCase("zone6")]
+        [TestCase("zone7")]
+        [TestCase("zone8")]
+        [TestCase("zone9")]
+        [TestCase("crown")]
         public void OrdinaryKeysCarryLettersAndSignalsDoNot(string id)
         {
             AreaData area = AreaReader.Area(id);
@@ -125,6 +213,54 @@ namespace SpeedRunner.Tests.Floor
             Assert.That(letters, Is.GreaterThan(keys.count * 3 / 4), "the floor has to read as a keyboard");
         }
 
+        /// <summary>White arrows lie on the first and on the last row of every fan column and nowhere else, and they point where that column pushes.</summary>
+        /// <param name="id">Id of the area file.</param>
+        /// <param name="count">Keys with an arrow.</param>
+        [TestCase("zone4", 50)]
+        [TestCase("zone9", 40)]
+        public void ArrowsShowWhereTheWindPushes(string id, int count)
+        {
+            const int left = 29;
+            const int right = 30;
+            var cells = AreaReader.ReadFile<LegendCellsData>("Art/legend-cells.json");
+            Assert.That(cells.name[left], Is.EqualTo("arrow_left"));
+            Assert.That(cells.name[right], Is.EqualTo("arrow_right"));
+            AreaData area = AreaReader.Area(id);
+            KeyData keys = AreaReader.Keys(id);
+            int arrows = 0;
+            for (int k = 0; k < keys.count; k++)
+            {
+                int column = (int)Math.Floor((keys.m[k] - area.wind.from) / area.wind.every);
+                float inside = keys.m[k] - area.wind.from - (column * area.wind.every);
+                bool ends = column >= 0 && column < area.wind.push.Length && (inside < 2f || (inside > area.wind.length - 2f && inside < area.wind.length));
+                if (!ends)
+                {
+                    Assert.That(IsLetter(keys, k), "key " + k + " at m " + keys.m[k]);
+                    continue;
+                }
+
+                arrows++;
+                Assert.That(keys.glyph[k], Is.EqualTo(area.wind.push[column] > 0 ? left : right), "key " + k + " at m " + keys.m[k]);
+                Assert.That(KeyLook.Of(area, keys, k).Ink, Is.EqualTo(GlyphInk.White), "key " + k);
+            }
+
+            Assert.That(arrows, Is.EqualTo(count));
+        }
+
+        /// <summary>The first row of the Crown is the finish line: eight amber keys from side to side, and no other key there is amber.</summary>
+        [Test]
+        public void TheFinishLineIsARowOfAmberKeys()
+        {
+            AreaData crown = AreaReader.Area("crown");
+            KeyData keys = AreaReader.Keys("crown");
+            for (int k = 0; k < keys.count; k++)
+            {
+                bool line = k < 8;
+                Assert.That(keys.m[k] < 2f, Is.EqualTo(line), "key " + k);
+                Assert.That(KeyLook.Of(crown, keys, k).Paint == CapPaint.TakeOff, Is.EqualTo(line), "key " + k);
+            }
+        }
+
         /// <summary>The same letter comes back only after 6.6 m, and every letter of the alphabet is used.</summary>
         /// <param name="id">Id of the area file.</param>
         [TestCase("hall")]
@@ -132,6 +268,13 @@ namespace SpeedRunner.Tests.Floor
         [TestCase("plaza")]
         [TestCase("zone2")]
         [TestCase("zone3")]
+        [TestCase("zone4")]
+        [TestCase("zone5")]
+        [TestCase("zone6")]
+        [TestCase("zone7")]
+        [TestCase("zone8")]
+        [TestCase("zone9")]
+        [TestCase("crown")]
         public void SameLettersKeepApart(string id)
         {
             KeyData keys = AreaReader.Keys(id);
@@ -164,6 +307,13 @@ namespace SpeedRunner.Tests.Floor
         [TestCase("plaza")]
         [TestCase("zone2")]
         [TestCase("zone3")]
+        [TestCase("zone4")]
+        [TestCase("zone5")]
+        [TestCase("zone6")]
+        [TestCase("zone7")]
+        [TestCase("zone8")]
+        [TestCase("zone9")]
+        [TestCase("crown")]
         public void RowsAreNoKeyboardAndNoWords(string id)
         {
             foreach (string row in Rows(AreaReader.Keys(id)))
@@ -186,7 +336,7 @@ namespace SpeedRunner.Tests.Floor
             }
         }
 
-        /// <summary>The four tops are the colours the owner chose, letter by letter.</summary>
+        /// <summary>The ten tops are the colours the owner chose, letter by letter.</summary>
         [Test]
         public void TopsAreTheOwnersColours()
         {
@@ -195,7 +345,26 @@ namespace SpeedRunner.Tests.Floor
             Assert.That(palette.Group("zone1").top, Is.EqualTo("#1A78C4"));
             Assert.That(palette.Group("zone2").top, Is.EqualTo("#14876B"));
             Assert.That(palette.Group("zone3").top, Is.EqualTo("#9A4FCB"));
+            Assert.That(palette.Group("zone4").top, Is.EqualTo("#0F7D89"));
+            Assert.That(palette.Group("zone5").top, Is.EqualTo("#8B6A5B"));
+            Assert.That(palette.Group("zone6").top, Is.EqualTo("#C23898"));
+            Assert.That(palette.Group("zone7").top, Is.EqualTo("#5C7390"));
+            Assert.That(palette.Group("zone8").top, Is.EqualTo("#617A15"));
+            Assert.That(palette.Group("zone9").top, Is.EqualTo("#725DD9"));
             Assert.That(AreaReader.Area("plaza").palette, Is.EqualTo("hall"));
+            Assert.That(Array.Find(AreaReader.Area("zone7").parts, part => part.width == 12f).palette, Is.EqualTo("hall"), "the island of zone 7");
+        }
+
+        /// <summary>The palette is refused when a zone has no key colours or no light, and the message names the zone.</summary>
+        [Test]
+        public void APaletteWithoutAZoneIsRefused()
+        {
+            Assert.DoesNotThrow(TestFloor.Palette.Check);
+            var palette = AreaReader.ReadFile<PaletteData>("Art/sr-palette.json");
+            palette.lights = Array.FindAll(palette.lights, light => light.id != "zone7");
+            Assert.That(Assert.Throws<FormatException>(palette.Check).Message, Does.Contain("zone7").And.Contain("lights"));
+            palette.groups = Array.FindAll(palette.groups, group => group.id != "zone4");
+            Assert.That(Assert.Throws<FormatException>(palette.Check).Message, Does.Contain("zone4").And.Contain("groups"));
         }
 
         /// <summary>The pictures stand in the atlas where the code expects them.</summary>
@@ -208,6 +377,46 @@ namespace SpeedRunner.Tests.Floor
             Assert.That(cells.name[25], Is.EqualTo("Z"));
             Assert.That(cells.name[KeyLook.FirstPicture], Is.EqualTo("chevron"));
             Assert.That(cells.name[KeyLook.Zigzag], Is.EqualTo("zigzag"));
+        }
+
+        // Number of keys of one row, by the letters of PartData.rows.
+        private static int KeysOf(PartData part, char letter)
+        {
+            switch (letter)
+            {
+                case 'A':
+                    return (int)(part.width / 2f);
+                case 'B':
+                    return (int)(part.width / 2f) - 1;
+                case 'P':
+                case 'Q':
+                    return 2;
+                case 'p':
+                case 'q':
+                    return 1;
+                case 'L':
+                    return 2 * part.lanes;
+                default:
+                    return 0;
+            }
+        }
+
+        // u of the centre line of a zone; a straight zone has none.
+        private static float MiddleAt(ProfileData line, float m)
+        {
+            if (line?.m == null || line.m.Length == 0)
+            {
+                return 0f;
+            }
+
+            int i = 1;
+            while (i < line.m.Length - 1 && m > line.m[i])
+            {
+                i++;
+            }
+
+            float share = Math.Min(1f, Math.Max(0f, (m - line.m[i - 1]) / (line.m[i] - line.m[i - 1])));
+            return line.value[i - 1] + ((line.value[i] - line.value[i - 1]) * share);
         }
 
         private static bool IsLetter(KeyData keys, int k)

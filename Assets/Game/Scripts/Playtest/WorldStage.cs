@@ -24,6 +24,8 @@ namespace SpeedRunner.Playtest
         /// <summary>Length of a step in seconds.</summary>
         public const float Dt = RunSession.Dt;
 
+        // Name of the tyres of zone 3 in the scene (WorldBuilder); the ramp of zone 9 has its own.
+        private const string HillTyres = "Tyres";
         private const float LoadSeconds = 60f;
         private const float InsideGate = 0.5f;
 
@@ -43,6 +45,7 @@ namespace SpeedRunner.Playtest
             Tavi = UnityEngine.Object.FindFirstObjectByType<TaviView>();
             Crew = UnityEngine.Object.FindFirstObjectByType<CrewView3D>();
             Klonk = UnityEngine.Object.FindFirstObjectByType<KlonkView>();
+            Tyres = Array.Find(UnityEngine.Object.FindObjectsByType<TyreView>(FindObjectsSortMode.None), tyres => tyres.name == HillTyres);
             PosePerPicture();
         }
 
@@ -76,6 +79,9 @@ namespace SpeedRunner.Playtest
         /// <summary>Klonk as he is drawn.</summary>
         public KlonkView Klonk { get; }
 
+        /// <summary>The tyres of Tumble Hill as they are drawn, with their bands and warn tabs.</summary>
+        public TyreView Tyres { get; }
+
         /// <summary>Speed level that is set again before every step; below 0 the level grows as in the game.</summary>
         public int HeldLevel { get; set; } = -1;
 
@@ -95,7 +101,7 @@ namespace SpeedRunner.Playtest
             }
         }
 
-        /// <summary>Loads the scene and waits until Tavi has control. Move the enumerator to its end, one item a frame.</summary>
+        /// <summary>Loads the scene and waits until the title screen is on. Move the enumerator to its end, one item a frame.</summary>
         /// <param name="saveFolder">Folder of the saved game; an empty one begins a new game.</param>
         /// <param name="ready">Gets the running session.</param>
         /// <returns>The coroutine.</returns>
@@ -143,9 +149,15 @@ namespace SpeedRunner.Playtest
         /// <summary>Takes the game over from the engine: from now on nothing moves but by this stage.</summary>
         /// <param name="services">The services of the loaded scene.</param>
         /// <param name="session">Its session.</param>
+        /// <param name="atHome">True to stay on the title screen; else the stage answers it with RUN, and Tavi stands in the hall.</param>
         /// <returns>The stage. Dispose of it to give the game back.</returns>
-        public static WorldStage TakeOver(ServiceRegistry services, RunSession session)
+        public static WorldStage TakeOver(ServiceRegistry services, RunSession session, bool atHome = false)
         {
+            if (!atHome)
+            {
+                session.Command(UiCommand.LeaveHome, 0);
+            }
+
             var stage = new WorldStage(services, session);
             session.Manual = true;
             stage._fingers.Program = stage;
@@ -247,6 +259,13 @@ namespace SpeedRunner.Playtest
             }
         }
 
+        /// <summary>Makes a pilot that sees the dangers of all zones and knows Tavi's level. Call Begin before a run.</summary>
+        /// <returns>A new pilot.</returns>
+        public RunPilot Pilot()
+        {
+            return new RunPilot(Session.Course, Session.Clocks, () => Session.Motion.Level);
+        }
+
         /// <summary>Lets a pilot play until something holds.</summary>
         /// <param name="pilot">The pilot.</param>
         /// <param name="holds">Asked after every step.</param>
@@ -280,6 +299,29 @@ namespace SpeedRunner.Playtest
         public void SetLevel(int level)
         {
             ((ProgressService)Session.Progress).SetLevel(level);
+        }
+
+        /// <summary>Pays Medals and clears zones as a bank does, without the way there. No button of the game can do that.</summary>
+        /// <param name="medals">The prize.</param>
+        /// <param name="lastClearedZone">1 to 9, or 0.</param>
+        public void Reward(int medals, int lastClearedZone)
+        {
+            var progress = (ProgressService)Session.Progress;
+            progress.StartRun(0);
+            progress.EndRun(medals, lastClearedZone, null, true, true);
+        }
+
+        /// <summary>Gives Tavi a trail, with the Medals for it and for those before it.</summary>
+        /// <param name="trail">1 to 6.</param>
+        public void WearTrail(int trail)
+        {
+            for (int next = Session.Progress.Current.trails + 1; next <= trail; next++)
+            {
+                Reward(GearTable.TrailPrice(next), 0);
+                Session.Progress.TryBuyTrail(next);
+            }
+
+            Session.Progress.WearTrail(trail);
         }
 
         /// <summary>Makes fixed steps.</summary>
@@ -341,7 +383,7 @@ namespace SpeedRunner.Playtest
         /// Brings Tavi to a place of this build the short way: from the hall through every gate line on the way, each in one step, so
         /// that the rules, the crew and the light have been told as in a run. He stands there at rest, looking along the road.
         /// </summary>
-        /// <param name="area">Hall, Zone1, Plaza1, Zone2 or Plaza2.</param>
+        /// <param name="area">The hall or an area of the road up to the plaza whose gate is shut.</param>
         /// <param name="m">Along the road.</param>
         /// <param name="u">Across, plus on the left.</param>
         /// <param name="yaw">Heading in degrees.</param>

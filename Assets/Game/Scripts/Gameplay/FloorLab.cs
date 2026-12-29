@@ -93,8 +93,8 @@ namespace SpeedRunner.Gameplay
         public int LastKey => _runners[0].Key;
 
         /// <summary>Sets all references. For the builder of the scene.</summary>
-        /// <param name="areaFiles">The five area files.</param>
-        /// <param name="keyFiles">The five key files.</param>
+        /// <param name="areaFiles">The eleven area files.</param>
+        /// <param name="keyFiles">The eleven key files.</param>
         /// <param name="art">Materials and colours.</param>
         /// <param name="tuning">Numbers of the snow.</param>
         public void SetData(TextAsset[] areaFiles, TextAsset[] keyFiles, FloorArt art, SnowTuning tuning)
@@ -179,7 +179,7 @@ namespace SpeedRunner.Gameplay
                 runner.Motion.Stepped += () => OnStep(runner);
                 runner.Motion.TookOff += () => _snow.Burst(SnowBurst.TakeOff, runner.Motion.State.Feet, runner.Motion.State.Velocity, runner.Rank);
                 runner.Motion.Landed += full => _snow.Burst(full ? SnowBurst.Land : SnowBurst.LandShort, runner.Motion.State.Feet, runner.Motion.State.Velocity, runner.Rank);
-                runner.Motion.Place(_course.ToWorld(area, m + from.y, u - from.x), 0f);
+                runner.Motion.Place(_course.ToWorld(area, m + from.y, u - from.x + BendAt(area, m + from.y)), 0f);
                 _runners[i] = runner;
             }
 
@@ -188,13 +188,14 @@ namespace SpeedRunner.Gameplay
             _view.Snap(Tavi);
         }
 
-        /// <summary>Moves runners and keys by one fixed step. The runners go straight ahead and jump over gaps.</summary>
+        /// <summary>Moves runners and keys by one fixed step. The runners go straight ahead, follow the bends and jump over gaps.</summary>
         public void Advance()
         {
             foreach (Runner runner in _runners)
             {
                 RunnerState state = runner.Motion.State;
-                float side = Mathf.Clamp(1.5f * (runner.Lane - state.Feet.X), -0.4f, 0.4f);
+                float lane = runner.Lane - BendAt(state.Area, state.M);
+                float side = Mathf.Clamp(1.5f * (lane - state.Feet.X), -0.4f, 0.4f);
                 var input = new RunnerInput { MoveX = side, MoveZ = Mathf.Sqrt(1f - side * side) };
                 bool gap = !_course.TryGround(state.Feet.X, state.Feet.Z + 2f * state.Velocity.Z * Dt, out _);
                 input.JumpPressed = state.Grounded && gap;
@@ -230,21 +231,16 @@ namespace SpeedRunner.Gameplay
             _snow.Present(pose.At, dt);
         }
 
+        // How far the middle of the road lies beside a straight line. Zones 1 to 3 have no bends; the islands of zone 1 only lie to and fro.
+        private float BendAt(AreaId area, float m)
+        {
+            return Road.IsZone(area) && Road.NumberOf(area) > 3 ? _course.CentreU(area, m) : 0f;
+        }
+
         private static string IdOf(AreaId area)
         {
-            switch (area)
-            {
-                case AreaId.Hall:
-                    return "hall";
-                case AreaId.Zone1:
-                case AreaId.Plaza1:
-                    return "zone1";
-                case AreaId.Zone2:
-                case AreaId.Plaza2:
-                    return "zone2";
-                default:
-                    return "zone3";
-            }
+            // A plaza has the light of the zone before it.
+            return area == AreaId.Hall ? "hall" : "zone" + Road.NumberOf(area);
         }
 
         private void OnStep(Runner runner)
@@ -380,7 +376,7 @@ namespace SpeedRunner.Gameplay
 
             if (next)
             {
-                _area = _area == AreaId.Hall ? AreaId.Zone1 : _area == AreaId.Zone1 ? AreaId.Zone2 : _area == AreaId.Zone2 ? AreaId.Zone3 : AreaId.Hall;
+                _area = Road.NumberOf(_area) < _course.LastZone ? Road.Zone(Road.NumberOf(_area) + 1) : AreaId.Hall;
             }
 
             if (next || level != _level)
@@ -408,7 +404,7 @@ namespace SpeedRunner.Gameplay
             public int ScarfShapeIndex;
             public RunnerRank Rank;
             public Vector3 Foot;
-            public float Lane;
+            public float Lane; // World X on a straight road.
             public int Steps;
             public int Since;
             public int Key;

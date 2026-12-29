@@ -15,13 +15,21 @@ namespace SpeedRunner.Domain
         /// <summary>Progress along the road for each metre run (1 = straight), how far past the white line of a box it waits, and its height in metres.</summary>
         public float line, waitPastLine, height;
 
-        /// <summary>Seconds of a steady day, zones 1 to 3: before a gap, after a ring has locked, before a leg.</summary>
+        /// <summary>
+        /// Seconds of a steady day, one number for each zone: before a gap, after a ring has locked, before a leg. Of zones 4 to 9 only
+        /// zone 9 has a pause, before the tyre rows of its first beat; <see cref="letOnePass"/> and <see cref="startsAfter"/> say the rest.
+        /// </summary>
         public float[] pause;
 
-        /// <summary>Mistake cards among ten, zones 1 to 3.</summary>
+        /// <summary>
+        /// Zones 4, 5 and 8, where a danger opens and closes: the chance to let one opening pass, and the seconds from an opening to its start.
+        /// </summary>
+        public float letOnePass, startsAfter;
+
+        /// <summary>Mistake cards among ten, one number for each zone.</summary>
         public int[] mistakes;
 
-        /// <summary>What a mistake card does, zones 1 to 3. Zone 1: lip, edge, early. Zone 2: stare, close. Zone 3: stay, late, early.</summary>
+        /// <summary>What a mistake card does, one name of <see cref="Slip"/> for each zone; capitals do not count.</summary>
         public string[] slips;
 
         /// <summary>Habits: short hop where it is enough; waits for Tavi far ahead; banks when in doubt; likes the other lane; cheers every level.</summary>
@@ -39,7 +47,10 @@ namespace SpeedRunner.Domain
         public float pause, lockWait, letOnePass;
     }
 
-    /// <summary>Where the mistakes of a zone may happen, as numbers of its gaps, boxes or legs. Never the first one.</summary>
+    /// <summary>
+    /// Where the mistakes of a zone may happen, as numbers of its gaps, boxes, legs, columns, pairs, blocks, groups or beats; in zone 7 as
+    /// metres. Never at the first one.
+    /// </summary>
     [Serializable]
     public sealed class CrewZoneData
     {

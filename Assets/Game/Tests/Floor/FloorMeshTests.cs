@@ -13,6 +13,9 @@ namespace SpeedRunner.Tests.Floor
     public sealed class FloorMeshTests
     {
         private const float CameraBehind = 9f;
+
+        // Part of the light trays in a key mesh.
+        private const int TrayPart = 5;
         private const int MostInFirstPicture = 32000, MostInTheHall = 46000, MostOnTheRoad = 42000;
 
         /// <summary>Every shape has its number of triangles: 20 more than the plan for a cap, because three points made its round corners look cut off.</summary>
@@ -132,6 +135,54 @@ namespace SpeedRunner.Tests.Floor
             }
 
             Assert.That(shared, Is.GreaterThan(1000), "places " + total);
+        }
+
+        /// <summary>
+        /// The picture of a belt slides by a row and then goes on from the row behind it: point for point both have to be the same, or the snow
+        /// round every key jumps several times a second. The first and the last row lie under a comb.
+        /// </summary>
+        /// <param name="level">Detail of the mesh.</param>
+        [TestCase(KeyLod.Close)]
+        [TestCase(KeyLod.Near)]
+        [TestCase(KeyLod.Middle)]
+        public void AllRowsOfABeltLookAlike(int level)
+        {
+            FloorPlan plan = TestFloor.WholePlan;
+            KeyBelts belts = TestFloor.WholeMap.BeltsOf(AreaId.Zone6);
+            var points = new Dictionary<int, List<KeyVertex>>();
+            foreach (FloorPlan.Chunk chunk in plan.Chunks)
+            {
+                foreach (KeyVertex vertex in chunk.Area == AreaId.Zone6 ? plan.Build(chunk, level).Vertices : new List<KeyVertex>())
+                {
+                    KeyVertex v = vertex;
+                    v.Position += new Vector3(0f, 0f, chunk.FromM);
+                    int slot = (int)Mathf.HalfToFloat(v.Slot);
+                    if (!points.TryGetValue(slot, out List<KeyVertex> own))
+                    {
+                        points[slot] = own = new List<KeyVertex>();
+                    }
+
+                    own.Add(v);
+                }
+            }
+
+            int row = belts.Lanes * 2;
+            for (int block = 0; block < belts.Blocks; block++)
+            {
+                int first = KeyMap.SlotOf(TestFloor.WholeMap.KeyOf(AreaId.Zone6, belts.FirstOf(block, out int rows)));
+                for (int k = first + row; k < first + ((rows - 2) * row); k++)
+                {
+                    List<KeyVertex> here = points[k];
+                    List<KeyVertex> next = points[k + row];
+                    Assert.That(next.Count, Is.EqualTo(here.Count));
+                    for (int i = 0; i < here.Count; i++)
+                    {
+                        Vector3 way = next[i].Position - here[i].Position - new Vector3(0f, 0f, KeyBelts.Pitch);
+                        Assert.That(way.magnitude, Is.LessThan(1e-3f), "block " + block + ", key " + k + ", point " + i);
+                        Assert.That(next[i].Colour, Is.EqualTo(here[i].Colour), "block " + block + ", key " + k + ", point " + i);
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -258,14 +309,14 @@ namespace SpeedRunner.Tests.Floor
             }
 
             var ground = new GroundMeshBuilder(TestFloor.Map.Space, TestFloor.Palette);
-            List<float> borders = ground.Borders();
+            List<Vector2> pieces = ground.Pieces();
             int most = 0;
-            for (int i = 0; i < borders.Count - 1; i++)
+            foreach (Vector2 piece in pieces)
             {
-                most = Math.Max(most, ground.Build(borders[i], borders[i + 1]).TriangleCount);
+                most = Math.Max(most, ground.Build(piece.x, piece.y).TriangleCount);
             }
 
-            Console.WriteLine("decks " + sum + ", largest piece of ground " + most + " of " + (borders.Count - 1));
+            Console.WriteLine("decks " + sum + ", largest piece of ground " + most + " of " + pieces.Count);
             Assert.That(most, Is.LessThan(6000));
         }
 
@@ -281,18 +332,25 @@ namespace SpeedRunner.Tests.Floor
                     continue;
                 }
 
-                MeshLists<SurfaceVertex> mesh = decks.Build((AreaId)i);
-                for (int t = 0; t < mesh.Triangles.Count; t += 3)
+                CheckLight(decks.Build((AreaId)i), ((AreaId)i).ToString());
+            }
+        }
+
+        /// <summary>Fails when a triangle is turned away from its light.</summary>
+        /// <param name="mesh">The mesh.</param>
+        /// <param name="label">Its name in the message.</param>
+        internal static void CheckLight(MeshLists<SurfaceVertex> mesh, string label)
+        {
+            for (int t = 0; t < mesh.Triangles.Count; t += 3)
+            {
+                SurfaceVertex a = mesh.Vertices[mesh.Triangles[t]];
+                SurfaceVertex b = mesh.Vertices[mesh.Triangles[t + 1]];
+                SurfaceVertex c = mesh.Vertices[mesh.Triangles[t + 2]];
+                Vector3 face = Vector3.Cross(b.Position - a.Position, c.Position - a.Position);
+                var light = new Vector3(a.NormalX + b.NormalX + c.NormalX, a.NormalY + b.NormalY + c.NormalY, a.NormalZ + b.NormalZ + c.NormalZ);
+                if (face.magnitude > 1e-5f && Vector3.Dot(face, light) <= 0f)
                 {
-                    SurfaceVertex a = mesh.Vertices[mesh.Triangles[t]];
-                    SurfaceVertex b = mesh.Vertices[mesh.Triangles[t + 1]];
-                    SurfaceVertex c = mesh.Vertices[mesh.Triangles[t + 2]];
-                    Vector3 face = Vector3.Cross(b.Position - a.Position, c.Position - a.Position);
-                    var light = new Vector3(a.NormalX + b.NormalX + c.NormalX, a.NormalY + b.NormalY + c.NormalY, a.NormalZ + b.NormalZ + c.NormalZ);
-                    if (face.magnitude > 1e-5f && Vector3.Dot(face, light) <= 0f)
-                    {
-                        Assert.Fail((AreaId)i + ": triangle " + (t / 3) + " at " + a.Position + " looks " + face + ", its light " + light);
-                    }
+                    Assert.Fail(label + ": triangle " + (t / 3) + " at " + a.Position + " looks " + face + ", its light " + light);
                 }
             }
         }
@@ -353,13 +411,56 @@ namespace SpeedRunner.Tests.Floor
             Assert.That(found, Is.GreaterThan(100), "points of the snow under the pad");
         }
 
+        /// <summary>
+        /// The snow under the keys follows the fold at the foot of the ramp and the one at its crest: it neither lies on top of them nor
+        /// leaves them in the air.
+        /// </summary>
+        [Test]
+        public void TheSnowFollowsTheFoldsOfTheRamp()
+        {
+            AreaSpace space = TestFloor.Map.Space;
+            AreaData hill = space.Data(AreaId.Zone3);
+            float inside = (hill.width / 2f) - 0.5f;
+            MeshLists<SurfaceVertex> mesh = new DeckMeshBuilder(TestFloor.Map, TestFloor.Palette).Build(AreaId.Zone3);
+            const int Steps = 16;
+            int found = 0;
+            for (int t = 0; t < mesh.Triangles.Count; t += 3)
+            {
+                Vector3 a = mesh.Vertices[mesh.Triangles[t]].Position;
+                Vector3 b = mesh.Vertices[mesh.Triangles[t + 1]].Position;
+                Vector3 c = mesh.Vertices[mesh.Triangles[t + 2]].Position;
+                for (int i = 0; i <= Steps; i++)
+                {
+                    for (int j = 0; j <= Steps - i; j++)
+                    {
+                        Vector3 p = a + ((b - a) * (i / (float)Steps)) + ((c - a) * (j / (float)Steps));
+                        space.ToRoad(AreaId.Zone3, p.x, p.z, out float m, out _);
+                        bool near = Math.Abs(m - hill.ramp.from) < 4f || Math.Abs(m - hill.ramp.to) < 4f;
+                        if (!near || Math.Abs(p.x) > inside)
+                        {
+                            continue;
+                        }
+
+                        found++;
+                        space.ToWorld(AreaId.Zone3, m, 0f, out _, out float road, out _);
+                        Assert.That(p.y - road, Is.InRange(-0.2f, -0.1f), "metres above the tops of the keys, at m " + m + ", x " + p.x);
+                    }
+                }
+            }
+
+            Assert.That(found, Is.GreaterThan(1000), "points of the snow at the two folds");
+        }
+
         private static ushort Half(float value)
         {
             // Small whole numbers only: 4 is 0x4400.
             return value == 4f ? (ushort)0x4400 : throw new ArgumentOutOfRangeException(nameof(value));
         }
 
-        private static void CheckFaces(MeshLists<KeyVertex> mesh, string label)
+        /// <summary>Fails when a triangle of keys looks down or has no area. A light tray has sides and an underside: its faces look where their normals do.</summary>
+        /// <param name="mesh">The mesh.</param>
+        /// <param name="label">Its name in the message.</param>
+        internal static void CheckFaces(MeshLists<KeyVertex> mesh, string label)
         {
             for (int i = 0; i < mesh.Triangles.Count; i += 3)
             {
@@ -367,7 +468,10 @@ namespace SpeedRunner.Tests.Floor
                 Vector3 b = mesh.Vertices[mesh.Triangles[i + 1]].Position;
                 Vector3 c = mesh.Vertices[mesh.Triangles[i + 2]].Position;
                 Vector3 face = Vector3.Cross(b - a, c - a);
-                if (face.magnitude < 1e-7f || face.y < -0.02f * face.magnitude)
+                KeyVertex first = mesh.Vertices[mesh.Triangles[i]];
+                bool tray = (int)WholeRoadTests.FromHalf(first.Part) % KeyMeshBuilder.FarPart == TrayPart;
+                float looks = tray ? Vector3.Dot(face, new Vector3(first.NormalX, first.NormalY, first.NormalZ) / 127f) - (0.5f * face.magnitude) : face.y + (0.02f * face.magnitude);
+                if (face.magnitude < 1e-7f || looks < 0f)
                 {
                     Assert.Fail(label + ": triangle " + (i / 3) + " " + a + " " + b + " " + c + " looks " + face);
                 }

@@ -15,7 +15,7 @@ namespace SpeedRunner.Domain
         /// <summary>Range along the road in which a co-player counts as in view, metres ahead of Tavi.</summary>
         public const float ViewFrom = -0.5f, ViewTo = 30f;
 
-        /// <summary>Tavi's strip: how far ahead it reaches and half of its width, on the road and on an island of 6 m.</summary>
+        /// <summary>Tavi's strip: how far ahead it reaches and half of its width, on the road and where it is less than 7 m wide.</summary>
         public const float StripAhead = 15f, StripHalf = 2.5f, NarrowStripHalf = 1.6f;
 
         /// <summary>
@@ -24,7 +24,9 @@ namespace SpeedRunner.Domain
         /// </summary>
         public const float FarLimit = 185f;
 
-        private const float NarrowIsland = 7f;
+        /// <summary>A road less wide than this is narrow: Tavi's strip is smaller there, and the crew runs in file.</summary>
+        internal const float NarrowRoad = 7f;
+
         private const float WideScreen = 20f / 9f;
         private const float CommonScreen = 16f / 9f;
         private const float Behind = 6.5f;
@@ -110,7 +112,7 @@ namespace SpeedRunner.Domain
         {
             if (runner.Area != AreaId.Zone1)
             {
-                return StripHalf;
+                return course.TryWidth(runner.Area, runner.M, out _, out float half) && half * 2f < NarrowRoad ? NarrowStripHalf : StripHalf;
             }
 
             // By its place, not by its deck: on the way out of the powder it has not touched the next island yet.
@@ -129,7 +131,7 @@ namespace SpeedRunner.Domain
         /// <returns>Metres.</returns>
         internal static float StripHalfOn(IslandData island)
         {
-            return island.width < NarrowIsland ? NarrowStripHalf : StripHalf;
+            return island.width < NarrowRoad ? NarrowStripHalf : StripHalf;
         }
 
         /// <summary>Gives the distance of the camera behind Tavi.</summary>

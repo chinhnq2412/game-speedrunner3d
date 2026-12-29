@@ -15,6 +15,7 @@ namespace SpeedRunner.Domain
         private readonly bool[] _set = new bool[CrewRoster.Count];
         private readonly V3[] _at = new V3[CrewRoster.Count];
         private readonly int[] _side = new int[CrewRoster.Count];
+        private readonly bool[] _onDeck = new bool[CrewRoster.Count];
         private readonly float[] _outwards = new float[CrewRoster.Count];
 
         /// <summary>Notes a place.</summary>
@@ -94,23 +95,40 @@ namespace SpeedRunner.Domain
             return count;
         }
 
+        /// <summary>Notes that a co-player is on a road with bolsters, drawn or not. It counts there until it leaves the road.</summary>
+        /// <param name="id">Number of the co-player.</param>
+        public void RunsOnDeck(int id)
+        {
+            _onDeck[id] = true;
+        }
+
+        /// <summary>Tells whether a co-player has come to a road with bolsters.</summary>
+        /// <param name="id">Number of the co-player.</param>
+        /// <returns>False also for one who is not in the world.</returns>
+        public bool IsOnDeck(int id)
+        {
+            return _onDeck[id];
+        }
+
         /// <summary>Takes a co-player out of everything, when it leaves the road.</summary>
         /// <param name="id">Number of the co-player.</param>
         public void Forget(int id)
         {
             _set[id] = false;
             _side[id] = 0;
+            _onDeck[id] = false;
         }
 
         /// <summary>Tells whether a place has room to the places of all others.</summary>
         /// <param name="id">Number of the co-player who asks.</param>
         /// <param name="at">World point.</param>
+        /// <param name="spare">Metres to be left besides, because who stands has stopped a little beside its place.</param>
         /// <returns>True when nobody has chosen a place next to it.</returns>
-        public bool IsFree(int id, V3 at)
+        public bool IsFree(int id, V3 at, float spare = 0f)
         {
             for (int i = 0; i < _set.Length; i++)
             {
-                if (i != id && _set[i] && Math.Abs(_at[i].X - at.X) < Side - 0.001f && Math.Abs(_at[i].Z - at.Z) < Along - 0.001f)
+                if (i != id && _set[i] && Math.Abs(_at[i].X - at.X) < Side + spare - 0.001f && Math.Abs(_at[i].Z - at.Z) < Along + spare - 0.001f)
                 {
                     return false;
                 }

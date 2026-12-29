@@ -50,6 +50,29 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(rules.WasBanked, Is.True);
         }
 
+        /// <summary>
+        /// The app is killed on the plaza behind a zone that was cleared for the first time: the zone stays cleared with its time, the next one is
+        /// open, the fee comes back, and nothing is paid for a run that never ended.
+        /// </summary>
+        [Test]
+        public void AZoneStaysClearedWhenTheAppIsKilledOnThePlaza()
+        {
+            var data = new ProgressData { medals = 5 };
+            Assert.That(ProgressRules.ClearZones(data, 1, new[] { 9f }), Is.False, "without a run nothing is cleared");
+            Assert.That(data.zones[0].cleared, Is.False);
+            Assert.That(ProgressRules.StartRun(data, 2), Is.True);
+            Assert.That(ProgressRules.ClearZones(data, 1, new[] { 9f }), Is.True);
+            Assert.That(ProgressRules.ClearZones(data, 1, new[] { 9f }), Is.False, "the same arch twice");
+            Assert.That(ProgressRules.ClearZones(data, 1, new[] { 12f }), Is.False, "a slower time");
+            Assert.That(ProgressRules.CloseLostRun(data), Is.True);
+            Assert.That(data.medals, Is.EqualTo(5), "the fee, and no prize");
+            Assert.That(data.zones[0].cleared, Is.True);
+            Assert.That(data.zones[0].bestTime, Is.EqualTo(9f));
+            Assert.That(data.zones[1].cleared, Is.False);
+            Assert.That(ProgressRules.MayStartAt(data, 2), Is.True);
+            Assert.That(ProgressRules.MayStartAt(data, 3), Is.False);
+        }
+
         /// <summary>Leaving the Bank key before 0.5 s starts the dwell again.</summary>
         [Test]
         public void DwellStartsAgain()
@@ -102,33 +125,47 @@ namespace SpeedRunner.Tests.Domain
         }
 
         /// <summary>
-        /// The end of this build: Tavi goes on from plaza 1 and crosses the arch of the yard, the gate of plaza 2 is shut, and the Bank
-        /// key there pays the prize of zone 2 once.
+        /// Tavi goes on from plazas 1 to 7, and every arch makes the prize larger. The Bank key of a plaza pays it once. In the game the gate of
+        /// plaza 8 is open, too; here it is shut, as at the end of a build that has no zone behind it.
         /// </summary>
-        [Test]
-        public void TheSecondPlazaPaysAndItsGateIsShut()
+        /// <param name="plaza">The plaza on which he takes the prize.</param>
+        /// <param name="zone">The zone before it.</param>
+        /// <param name="prize">Its prize in Medals.</param>
+        [TestCase(AreaId.Plaza2, 2, 3)]
+        [TestCase(AreaId.Plaza3, 3, 8)]
+        [TestCase(AreaId.Plaza4, 4, 16)]
+        [TestCase(AreaId.Plaza5, 5, 30)]
+        [TestCase(AreaId.Plaza6, 6, 55)]
+        [TestCase(AreaId.Plaza7, 7, 90)]
+        [TestCase(AreaId.Plaza8, 8, 140)]
+        public void EveryPlazaPaysAndTheLastGateIsShut(AreaId plaza, int zone, int prize)
         {
-            RunRules rules = OnPlaza();
-            Assert.That(rules.GateShut, Is.False, "plaza 1 leads into the yard");
-            rules.Tick(At(AreaId.Plaza1, 22.1f, -2f), HitCause.None, Tick);
-            Assert.That((rules.Events & RunEvents.WentOn) != 0, Is.True);
-            for (int i = 0; i < 60; i++)
+            Assert.That(Rig.Course.IsShut(plaza), Is.False, "the game has no shut gate");
+            RunRules rules = OnPlaza(Rig.ShutRoad);
+            for (AreaId at = AreaId.Plaza1; at < plaza; at += 2)
             {
-                rules.Tick(At(AreaId.Zone2, 1f + i, 0f), HitCause.None, Tick);
+                Assert.That(rules.GateShut, Is.False, at + " leads on");
+                rules.Tick(At(at, 22.1f, -2f), HitCause.None, Tick);
+                Assert.That((rules.Events & RunEvents.WentOn) != 0, Is.True);
+                for (int i = 0; i < 60; i++)
+                {
+                    rules.Tick(At(at + 1, 1f + i, 0f), HitCause.None, Tick);
+                }
+
+                rules.Tick(At(at + 2, 0.1f, 0f), HitCause.None, Tick);
+                Assert.That(rules.Events, Is.EqualTo(RunEvents.ArchCrossed));
             }
 
-            rules.Tick(At(AreaId.Plaza2, 0.1f, 0f), HitCause.None, Tick);
-            Assert.That(rules.Events, Is.EqualTo(RunEvents.ArchCrossed));
-            Assert.That(rules.ClearedZone, Is.EqualTo(2));
-            Assert.That(rules.Prize, Is.EqualTo(3));
-            Assert.That(rules.GateShut, Is.True);
+            Assert.That(rules.ClearedZone, Is.EqualTo(zone));
+            Assert.That(rules.Prize, Is.EqualTo(prize));
+            Assert.That(rules.GateShut, Is.EqualTo(plaza == AreaId.Plaza8));
 
-            // Even a place on the line, which the wall does not allow, opens nothing.
-            foreach (float m in new[] { 21f, 21.9f, 22.1f, 23.9f })
+            // Even a place on the line, which the wall does not allow, opens nothing at a shut gate.
+            foreach (float m in rules.GateShut ? new[] { 21f, 21.9f, 22.1f, 23.9f } : new float[0])
             {
                 for (int i = 0; i < 60; i++)
                 {
-                    rules.Tick(At(AreaId.Plaza2, m, -2f), HitCause.None, Tick);
+                    rules.Tick(At(plaza, m, -2f), HitCause.None, Tick);
                     Assert.That(rules.Events, Is.EqualTo(RunEvents.None), "m " + m);
                     Assert.That(rules.Phase, Is.EqualTo(RunPhase.Plaza), "m " + m);
                 }
@@ -137,14 +174,14 @@ namespace SpeedRunner.Tests.Domain
             int paid = 0;
             for (int i = 0; i < 120; i++)
             {
-                rules.Tick(At(AreaId.Plaza2, 7f, 4.5f), HitCause.None, Tick);
+                rules.Tick(At(plaza, 7f, 4.5f), HitCause.None, Tick);
                 paid += (rules.Events & RunEvents.RunEnded) != 0 ? rules.Payout : 0;
             }
 
-            Assert.That(paid, Is.EqualTo(3));
+            Assert.That(paid, Is.EqualTo(prize));
             Assert.That(rules.WasBanked, Is.True);
             Assert.That(rules.AtFence, Is.False);
-            Assert.That(rules.ZoneTimes[1], Is.EqualTo(1f).Within(0.05f), "the time of zone 2 stops at its arch");
+            Assert.That(rules.ZoneTimes[zone - 1], Is.EqualTo(1f).Within(0.05f), "the time of a zone stops at its arch");
         }
 
         /// <summary>The way of <see cref="Rig.ClosedCourse"/>: a fence that closes a build ends the run once, with the prize of zone 1.</summary>
@@ -232,7 +269,37 @@ namespace SpeedRunner.Tests.Domain
             Assert.That(data.sparks, Is.EqualTo(0.0));
             Assert.That(data.sound, Is.EqualTo(1f));
             Assert.That(data.language, Is.EqualTo("en"));
-            Assert.That(data.zones.Length, Is.EqualTo(3));
+            Assert.That(data.zones.Length, Is.EqualTo(Road.ZoneCount));
+        }
+
+        /// <summary>
+        /// Whatever list of zones a file holds, the game has one record for each of the nine: the save of the version with three zones, one
+        /// with an empty entry in it, and one with more zones than this build knows. What the first records say stays.
+        /// </summary>
+        /// <param name="records">Records in the file.</param>
+        /// <param name="empty">Number of the entry that is empty, from 0.</param>
+        [TestCase(3, 9)]
+        [TestCase(3, 1)]
+        [TestCase(0, 9)]
+        [TestCase(12, 9)]
+        public void RepairGivesNineZones(int records, int empty)
+        {
+            var data = new ProgressData { zones = new ZoneRecord[records] };
+            for (int i = 0; i < records; i++)
+            {
+                data.zones[i] = i == empty ? null : new ZoneRecord { cleared = true, bestTime = 20f + i, visits = 5 + i };
+            }
+
+            ProgressRules.Repair(data);
+            Assert.That(data.zones.Length, Is.EqualTo(Road.ZoneCount));
+            for (int i = 0; i < Road.ZoneCount; i++)
+            {
+                bool told = i < records && i != empty;
+                Assert.That(data.zones[i], Is.Not.Null, "zone " + (i + 1));
+                Assert.That(data.zones[i].cleared, Is.EqualTo(told), "zone " + (i + 1));
+                Assert.That(data.zones[i].bestTime, Is.EqualTo(told ? 20f + i : 0f), "zone " + (i + 1));
+                Assert.That(data.zones[i].visits, Is.EqualTo(told ? 5 + i : 0), "zone " + (i + 1));
+            }
         }
 
         /// <summary>

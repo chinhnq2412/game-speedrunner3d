@@ -36,12 +36,17 @@ namespace SpeedRunner.Domain
         private const float EdgeLook = 0.35f;
         private const float PastFrom = 3f;
         private const float StepsAside = 0.5f;
+        private const float NearSpot = 4f;
+
+        // After so many seconds on the way to its place on a plaza it takes the nearest one that it can get to.
+        private const float WalksLong = 6f;
 
         private int _wayOut;
         private float _outIn = float.MaxValue;
         private V3 _spot;
         private float _spotYaw;
         private float _share = WalkShare;
+        private float _walks;
         private float _aside;
         private float _asideX;
         private float _asideZ;
@@ -60,6 +65,7 @@ namespace SpeedRunner.Domain
             _spot = spot;
             _spotYaw = yaw;
             _share = hurry ? 1f : WalkShare;
+            _walks = 0f;
             AtSpot = false;
             WantsRing = false;
         }
@@ -96,15 +102,26 @@ namespace SpeedRunner.Domain
             float dx = _spot.X - self.Feet.X;
             float dz = _spot.Z - self.Feet.Z;
             float distance = (float)Math.Sqrt(dx * dx + dz * dz);
-            float slack = Task == CrewTask.WarmUp ? WarmUpRadius + 0.5f : AtSpot ? 0.5f : 0.25f;
+            CrewTask task = CanCircle(self) ? Task : CrewTask.Stand;
+            float slack = task == CrewTask.WarmUp ? WarmUpRadius + 0.5f : AtSpot ? 0.5f : 0.25f;
             AtSpot = distance < slack;
+            _walks = AtSpot ? 0f : _walks + Thought;
+            if (!AtSpot && Task == CrewTask.Stand && _walks > WalksLong && TryPlaceNear(self, tavi, out V3 near))
+            {
+                // Tavi and the others close the way to its place: this one is as good.
+                _spot = near;
+                _plans.Set(_part.Id, _spot);
+                _walks = 0f;
+                AtSpot = near.X == self.Feet.X && near.Z == self.Feet.Z;
+            }
+
             if (!AtSpot)
             {
                 State = CrewState.Walk;
                 return self.Area == AreaId.Hall ? HallWay(self, tavi) : RoadWay(self, tavi);
             }
 
-            switch (Task)
+            switch (task)
             {
                 case CrewTask.WarmUp:
                     State = CrewState.Apron;
@@ -117,6 +134,76 @@ namespace SpeedRunner.Domain
                     State = CrewState.Idle;
                     return _speed > StandingSpeed ? default : Face(self, _spotYaw);
             }
+        }
+
+        // The nearest place to stand on a plaza, from the one behind Belt Town on: where it is, or one with a free way to it.
+        private bool TryPlaceNear(in RunnerState self, in RunnerState tavi, out V3 place)
+        {
+            place = self.Feet;
+            if (!Road.IsPlaza(self.Area) || self.Area < AreaId.Plaza6)
+            {
+                return false;
+            }
+
+            if (MayStand(self, tavi, self.M, self.U))
+            {
+                return true;
+            }
+
+            float best = float.MaxValue;
+            for (float m = 1f; m < _map.Data(self.Area).go.lineM - (PastBank * 2f); m += 1f)
+            {
+                _map.TryWidth(self.Area, m, out float middle, out float half);
+                for (float u = middle - half + RoadSide; u <= middle + half - RoadSide; u += 1f)
+                {
+                    float way = Length(m - self.M, u - self.U);
+                    V3 there = _map.ToWorld(self.Area, m, u);
+
+                    // Not the one that it has not got to.
+                    if (way < best && Length(there.X - _spot.X, there.Z - _spot.Z) > CrewPlans.Side && MayStand(self, tavi, m, u))
+                    {
+                        best = way;
+                        place = there;
+                    }
+                }
+            }
+
+            return best < float.MaxValue;
+        }
+
+        // Off the Bank key and before the gate, nobody next to it, and neither Tavi's strip nor anybody on the straight way to it.
+        private bool MayStand(in RunnerState self, in RunnerState tavi, float m, float u)
+        {
+            AreaData plaza = _map.Data(self.Area);
+            bool off = Length(m - plaza.bank.m, u - plaza.bank.u) > (plaza.bank.diameter * 0.5f) + PastBank;
+            float line = LineOf(tavi);
+            if (!off || m >= plaza.go.lineM - (PastBank * 2f) || (BesideTavi(tavi) && (u - line) * (self.U - line) <= 0f) || !_plans.IsFree(_part.Id, _map.ToWorld(self.Area, m, u)))
+            {
+                return false;
+            }
+
+            int steps = 1 + (int)(Length(m - self.M, u - self.U) / BodySize * 2f);
+            for (int step = 0; step <= steps; step++)
+            {
+                float atM = self.M + ((m - self.M) * step / steps);
+                float atU = self.U + ((u - self.U) * step / steps);
+                float ahead = _ahead + atM - self.M;
+                if (OnRoad(tavi) && ahead > -_near && ahead < CrewSight.StripAhead + StripMargin && InsideStrip(atU, line, CrewSight.StripHalf + StripMargin))
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < _crew.Count; i++)
+                {
+                    RunnerState other = _crew[i].State;
+                    if (_crew[i].Drawn && _crew[i].Id != _part.Id && other.Area == self.Area && Length(other.M - atM, other.U - atU) < CrewPlans.Side)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
 
         // The Spin Ring is left as Tavi leaves it: a push to the side.
@@ -146,14 +233,52 @@ namespace SpeedRunner.Domain
         {
             float dx = _spot.X - self.Feet.X;
             float dz = _spot.Z - self.Feet.Z;
-            if (CourseMap.IsPlaza(self.Area) && BesideTavi(tavi) && self.U > LineOf(tavi) && -_spot.X < LineOf(tavi))
+            if (Task != CrewTask.Cheer && dz > -NearSpot && OnLaterRoad(self.Area) && CrewFiles.BeginsNarrow(_map, _map.AreaAt(_spot.Z)))
+            {
+                // Its place lies on the narrow road behind the gate: along the line there, and the last metres straight to it.
+                return dz > NearSpot ? ThinkLane(self, tavi, true) : Towards(self, _spot.X, _spot.Z, _share);
+            }
+
+            if (Task == CrewTask.Cheer)
+            {
+                // The director has chosen this place in the picture beside Tavi, and nobody else takes it.
+                _plans.Set(_part.Id, _spot);
+            }
+            else if (CourseMap.IsPlaza(self.Area) && BesideTavi(tavi) && self.U > LineOf(tavi) && -_spot.X < LineOf(tavi))
             {
                 // Its place is on the other side of Tavi's way. It waits past the Bank key, where it is in nobody's way.
                 return WaitPastBank(self, tavi, _map.Data(self.Area));
             }
 
+            if (Task != CrewTask.Cheer && CrossesBefore(self, tavi, -_spot.X))
+            {
+                dx = 0f;
+            }
+
+            bool shutter = Task != CrewTask.Cheer && Road.IsPlaza(self.Area) && PressesAt(_map, self.Area) != null;
+            if (shutter)
+            {
+                float du = -_spot.X - self.U;
+                dx = ThroughGate(self, _map.Data(self.Area).go, -_spot.X, ref du, ref dz) ? -du : dx + PastFile(-_spot.X, dz);
+            }
+
             float share = Math.Min(_share, (float)Math.Sqrt(dx * dx + dz * dz) / (_top * Thought * 1.5f));
-            return Respect(self, tavi, dx, dz, share);
+            RunnerInput input = Respect(self, tavi, dx, dz, share);
+            if (shutter)
+            {
+                // It brakes for its place. A quick one would run past it to the shutter, and stand there in Tavi's way.
+                input.MoveZ = Math.Min(input.MoveZ, StopSpeed(_spot.Z - self.Feet.Z) / _top);
+            }
+
+            BeltRoad road = BeltsAt(self.Area);
+            int roller = road == null ? -1 : road.RollerFrom(self.M);
+            if (roller >= 0)
+            {
+                // Out of Tavi's way, but not up to the roller: whoever stands right before it has no run-up when it sets off.
+                input.MoveZ = Math.Min(input.MoveZ, StopSpeed(road.RollerM(roller) - StandsBefore - self.M) / _top);
+            }
+
+            return input;
         }
 
         // Two files between the Bank key and the Go gate. Everybody has a place of its own there, the nearest one that is free.
@@ -216,7 +341,7 @@ namespace SpeedRunner.Domain
             _map.TryWidth(self.Area, self.M, out float middle, out float half);
             half -= RoadSide;
             bool comes = OnRoad(tavi) && _ahead <= -_near && _ahead > -_near - Approach && dz > 0f && InsideStrip(self.U, line, strip);
-            if (!BesideTavi(tavi) && !comes)
+            if ((!BesideTavi(tavi) && !comes) || Task == CrewTask.Cheer)
             {
                 return Push(dx, dz, share);
             }
@@ -230,15 +355,25 @@ namespace SpeedRunner.Domain
                     _wayOut = _ahead > PastFrom && TimeOut(self, tavi, strip, -side) < TimeOut(self, tavi, strip, side) ? -side : side;
                 }
 
-                side = (line - middle + _wayOut * strip) * _wayOut <= half || (line - middle) * _wayOut <= 0f ? _wayOut : -_wayOut;
+                // From Belt Town on it gives up the margin before the side: a Tavi who drifts some centimetres would have it cross right before him.
+                bool before = _ahead > 0f && self.Area >= AreaId.Zone6;
+                float least = before ? CrewSight.StripHalf + StripLeast : strip;
+                bool stays = (line - middle + _wayOut * least) * _wayOut <= half || (line - middle) * _wayOut <= 0f;
+                stays |= before && PassesSooner(self, tavi, strip);
+                side = stays ? _wayOut : -_wayOut;
                 if (!comes && _ahead < 0f && tavi.Velocity.Z > -1f && _ahead + _near < strip - (self.U - line) * side)
                 {
                     // Beside Tavi's back: a step back, and Tavi is through.
                     return Push(0f, -1f, 1f);
                 }
 
+                if (FallsBackSooner(self, tavi, strip, side))
+                {
+                    return Push(0f, -1f, 1f);
+                }
+
                 float rest = CrewSight.StripAhead + 0.5f - _ahead;
-                if (rest < ShortRest && self.Area != AreaId.Hall && self.M + rest + 0.3f < _map.WayEndM(self.Area))
+                if (rest < ShortRest && self.Area != AreaId.Hall && !OnLaterRoad(self.Area) && self.M + rest + 0.3f < _map.WayEndM(self.Area))
                 {
                     // The end of the strip is nearer than its side.
                     return Push(-side * 0.5f, 1f, 1f);
@@ -262,6 +397,12 @@ namespace SpeedRunner.Domain
             }
 
             return Push(dx, dz, share);
+        }
+
+        // Whether Tavi has passed its side of the road before it could be out on the other one. A way right before him counts twice.
+        private bool PassesSooner(in RunnerState self, in RunnerState tavi, float strip)
+        {
+            return (_ahead + _near) / Math.Max(0.1f, tavi.Velocity.Z) < TimeOut(self, tavi, strip, -_wayOut) * 2f;
         }
 
         // Seconds until it is out of the strip on one side. A Tavi who steps aside does so for a moment, and takes the strip along.

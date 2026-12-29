@@ -162,7 +162,8 @@ namespace SpeedRunner.Domain
             for (int i = 0; i < _crew.Count; i++)
             {
                 RunnerState other = _crew[i].State;
-                if (!_crew[i].Drawn || _crew[i].Id == _part.Id || other.Mode == RunnerMode.KnockedOut || Math.Abs(other.Feet.Y - self.Feet.Y) > 1.2f)
+                float over = other.Feet.Y - _map.RoadY(other.Feet.Z) - self.Feet.Y + _map.RoadY(self.Feet.Z);
+                if (!_crew[i].Drawn || _crew[i].Id == _part.Id || other.Mode == RunnerMode.KnockedOut || Math.Abs(over) > 1.2f)
                 {
                     continue;
                 }
@@ -214,6 +215,11 @@ namespace SpeedRunner.Domain
                 return self.M < LeastM || (Reachable(self, yard, m, u) && !leaves) ? 0f : NoGround;
             }
 
+            if (OnLaterRoad(self.Area))
+            {
+                return OffLaterRoad(self, x, z) ? NoGround : 0f;
+            }
+
             if (!_map.TryWidth(self.Area, self.M, out float middle, out float half))
             {
                 return 0f;
@@ -250,14 +256,21 @@ namespace SpeedRunner.Domain
         {
             float ahead = z - tavi.Feet.Z - Math.Max(0f, tavi.Velocity.Z) * time;
             float off = Math.Abs(x - tavi.Feet.X - tavi.Velocity.X * Math.Min(time, LooksAlong));
+            float body = Length(off, ahead);
+            float touch = body < BodySize ? BodyPrice * (1f - body / BodySize) : 0f;
+            if (Task == CrewTask.Cheer)
+            {
+                // He has banked and stands on the key: there is no way before him to keep free, only himself.
+                return touch;
+            }
+
             float half = _stripHalf;
             if (off >= half || ahead < -_near || ahead > CrewSight.StripAhead + 0.3f)
             {
                 return 0f;
             }
 
-            float body = Length(off, ahead);
-            return StripPrice * (1f + 0.4f * (1f - off / half)) + (body < BodySize ? BodyPrice * (1f - body / BodySize) : 0f);
+            return StripPrice * (1f + 0.4f * (1f - off / half)) + touch;
         }
 
         // The others where they will be. The one farther along the road goes first, and nobody expects a standing one to move.

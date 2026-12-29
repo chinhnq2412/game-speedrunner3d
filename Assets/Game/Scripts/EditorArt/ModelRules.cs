@@ -88,12 +88,16 @@ namespace SpeedRunner.EditorTools
             return assetPath.Contains(AnimationPart);
         }
 
-        /// <summary>The material a model wears: open snow for the drifts, banks and ground, the vertex colour material for everything else.</summary>
+        /// <summary>
+        /// The material a model wears: open snow for the drifts, banks and ground, the vertex colour material for everything else. The snow hut
+        /// is a prop like the walls beside it: its snow is smooth, and it has a door frame.
+        /// </summary>
         /// <param name="assetPath">Path of the model.</param>
         /// <returns>Path of the material.</returns>
         public static string MaterialPathOf(string assetPath)
         {
-            bool snow = Path.GetFileName(assetPath).StartsWith(SnowStart, StringComparison.Ordinal);
+            string file = Path.GetFileNameWithoutExtension(assetPath);
+            bool snow = file.StartsWith(SnowStart, StringComparison.Ordinal) && !file.StartsWith(PropList.SnowHut, StringComparison.Ordinal);
             return snow ? MaterialBuilder.PathOf(MaterialBuilder.Snow) : MaterialBuilder.PathOf(MaterialBuilder.VertexLit);
         }
 

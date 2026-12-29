@@ -13,26 +13,55 @@ namespace SpeedRunner.Tests.Domain
         public const float Step = 1f / 60f;
 
         private static CourseMap _course;
+        private static CourseMap _wholeRoad;
+        private static CourseMap _shutRoad;
 
         /// <summary>Gets the course made from the files of the game. Tests must not change it.</summary>
         public static CourseMap Course => _course ?? (_course = new CourseMap(AreaReader.AllAreas()));
 
-        /// <summary>Makes the course with every zone open to its end and every Go gate open.</summary>
+        /// <summary>Gets the course with all nine zones and every Go gate open, whatever this build shuts. Tests must not change it.</summary>
+        public static CourseMap WholeRoad => _wholeRoad ?? (_wholeRoad = Open(AreaReader.AllAreas()));
+
+        /// <summary>Gets the course of a build that ends at the shut Go gate of plaza 8, as it did before zone 9 stood there. Tests must not change it.</summary>
+        public static CourseMap ShutRoad
+        {
+            get
+            {
+                if (_shutRoad == null)
+                {
+                    List<AreaData> areas = AreaReader.AllAreas();
+                    areas.Find(area => area.id == "plaza").go.shutFrom = 8;
+                    _shutRoad = new CourseMap(areas);
+                }
+
+                return _shutRoad;
+            }
+        }
+
+        /// <summary>Makes the course of zones 1 to 3 with every zone open to its end and every Go gate open.</summary>
         /// <returns>A new course.</returns>
         public static CourseMap OpenCourse()
         {
-            List<AreaData> areas = AreaReader.AllAreas();
-            areas.Find(area => area.id == "zone2").closedAt = 0f;
-            areas.Find(area => area.id == "plaza").go.shutFrom = 0;
-            return new CourseMap(areas);
+            return Open(AreaReader.FirstAreas());
         }
 
-        /// <summary>Makes the course of a build that ends at a closed fence in the yard, 6 m behind fence B, as U1 did.</summary>
+        /// <summary>Makes the course of the game once more, for a test that changes its data.</summary>
+        /// <returns>A new course.</returns>
+        public static CourseMap OwnCourse()
+        {
+            return new CourseMap(AreaReader.AllAreas());
+        }
+
+        /// <summary>
+        /// Makes the course of a build that ends at a closed fence in the yard, 6 m behind fence B, as U1 did. The third Go gate is shut, as it
+        /// was then, wherever the game has its shut gate now.
+        /// </summary>
         /// <returns>A new course.</returns>
         public static CourseMap ClosedCourse()
         {
             List<AreaData> areas = AreaReader.AllAreas();
             areas.Find(area => area.id == "zone2").closedAt = 56f;
+            areas.Find(area => area.id == "plaza").go.shutFrom = 3;
             return new CourseMap(areas);
         }
 
@@ -81,6 +110,13 @@ namespace SpeedRunner.Tests.Domain
         {
             V3 velocity = runner.State.Velocity;
             return (float)Math.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);
+        }
+
+        private static CourseMap Open(List<AreaData> areas)
+        {
+            areas.Find(area => area.id == "zone2").closedAt = 0f;
+            areas.Find(area => area.id == "plaza").go.shutFrom = 0;
+            return new CourseMap(areas);
         }
     }
 

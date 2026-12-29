@@ -14,6 +14,7 @@ namespace SpeedRunner.UI
         private const float CloseDistance = 2.7f;
         private const float Side = 30f;
         private const float ButtonHeight = 144f;
+        private const float NameWidth = 330f, NameHeight = 96f, Line = 444f, BenefitHeight = 98f, StatusHeight = 48f;
 
         private readonly UiContext _ui;
         private readonly GearOffer _offer;
@@ -45,10 +46,10 @@ namespace SpeedRunner.UI
                 mesh.Disc(0.5f * w, 0.5f * h, 0.5f * w - UiTokens.Stroke, UiTokens.Amber);
                 IconSet.Draw(mesh, UiIcon.Sneaker, 0.5f * w, 0.5f * h - 3f, 54f, UiTokens.Ink);
             });
-            _name = HudFactory.Paragraph(ui, "Name", _root, new UiRect(144f, Side, 330f, 96f), UiTokens.Body, UiTokens.Ink);
-            _benefit = HudFactory.Paragraph(ui, "Benefit", _root, new UiRect(Side, 136f, 444f, 92f), UiTokens.Label, UiTokens.AmberDeep,
+            _name = HudFactory.Paragraph(ui, "Name", _root, new UiRect(144f, Side, NameWidth, NameHeight), UiTokens.Body, UiTokens.Ink);
+            _benefit = HudFactory.Paragraph(ui, "Benefit", _root, new UiRect(Side, 133f, Line, BenefitHeight), UiTokens.Label, UiTokens.AmberDeep,
                 TextAnchor.MiddleCenter);
-            _status = HudFactory.Label(ui, "Status", _root, new UiRect(Side, 230f, 444f, 46f), UiTokens.Label, UiTokens.Ink,
+            _status = HudFactory.Label(ui, "Status", _root, new UiRect(Side, 229f, Line, StatusHeight), UiTokens.Label, UiTokens.Ink,
                 TextAnchor.MiddleCenter);
             _button = HudFactory.Button(ui, "Get", _root, new UiRect(Side, 282f, 444f, ButtonHeight), ButtonLook.Primary, UiIcon.Medal, Buy);
         }
@@ -134,7 +135,7 @@ namespace SpeedRunner.UI
             Place();
             if (!_offer.Has(_pair))
             {
-                _name.text = _ui.Text.Get(TextIds.GearLater);
+                WriteName(TextIds.GearAll);
                 _benefit.text = string.Empty;
                 _status.text = string.Empty;
                 _button.Root.gameObject.SetActive(false);
@@ -142,24 +143,34 @@ namespace SpeedRunner.UI
             }
 
             _button.Root.gameObject.SetActive(true);
-            _name.text = _ui.Text.Get(TextIds.PairName[_pair - 1]);
+            WriteName(TextIds.PairName[_pair - 1]);
             int sparks = _offer.Sparks(_pair);
             if (_stand == 1)
             {
-                _benefit.text = sparks == 1 ? _ui.Text.Get(TextIds.GearStepOne) : _ui.Text.Format(TextIds.GearStep, sparks);
+                WriteBenefit(sparks == 1 ? _ui.Text.Get(TextIds.GearStepOne) : _ui.Text.Format(TextIds.GearStep, sparks));
                 _status.text = string.Empty;
                 SetButton(false, false, _ui.Text.Get(TextIds.GearWearing));
                 return;
             }
 
-            _benefit.text = _ui.Text.Format(TextIds.GearNow, _offer.Sparks(_worn), sparks);
+            WriteBenefit(_ui.Text.Format(TextIds.GearNow, _offer.Sparks(_worn), sparks));
             int left = _medals - _offer.Price(_pair);
             string status = left >= 0 ? _ui.Text.Format(TextIds.GearLeft, _ui.Amount(left))
                 : left == -1 ? _ui.Text.Get(TextIds.GearMoreOne)
                 : _ui.Text.Format(TextIds.GearMore, _ui.Amount(-left));
-            HudFactory.Fit(_status, status, UiTokens.Label, 444f);
+            HudFactory.Fit(_status, status, UiTokens.Label, Line, StatusHeight);
             _status.color = HudFactory.ColourOf(left >= 0 ? UiTokens.Ink : UiTokens.CoralDeep);
             SetButton(left >= 0, true, _ui.Text.Format(TextIds.GearGet, _ui.Amount(_offer.Price(_pair))));
+        }
+
+        private void WriteName(string id)
+        {
+            HudFactory.Wrap(_name, _ui.Text.Get(id), UiTokens.Body, NameWidth, NameHeight);
+        }
+
+        private void WriteBenefit(string value)
+        {
+            HudFactory.Wrap(_benefit, value, UiTokens.Label, Line, BenefitHeight);
         }
 
         private void SetButton(bool on, bool medal, string text)

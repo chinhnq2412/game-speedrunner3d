@@ -1,0 +1,127 @@
+{
+  "summary": "Independent read-only review of SR-11 part 2 (Tumble Hill in Unity), by a reviewer that did not write it. Round 1, state of 14:07 on 2026-12-26: no blocker in the code, two majors about the handoff and the evidence, five minors. The author repaired them. Round 2, state of 14:26: no blocker, no major in the code; the warning time of Klonk's earlier strike is not shortened; one new minor (15) and one note (16). The evidence of finding 2 was still open in round 2, because the last test runs came after it. After round 2 only tests, the picture tour and documents were changed, no rule and no scene. The reviewer read files only: it started no Unity, could not run the tests outside Unity, and saw no picture of a faded roof or of a dropped tyre.",
+  "files": [
+    "Assets/Game/Data/Areas/plaza.json",
+    "Assets/Game/Scripts/Domain/KlonkClock.cs",
+    "Assets/Game/Scripts/Domain/HillShelter.cs",
+    "Assets/Game/Scripts/Domain/TyreClock.cs",
+    "Assets/Game/Scripts/Domain/CourseMap.cs",
+    "Assets/Game/Scripts/Domain/CameraRules.cs",
+    "Assets/Game/Scripts/Editor/RoadSlope.cs",
+    "Assets/Game/Scripts/Editor/WorldBuilder.cs",
+    "Assets/Game/Scripts/Editor/WorldColliders.cs",
+    "Assets/Game/Scripts/Editor/WorldScenery.cs",
+    "Assets/Game/Scripts/Editor/SceneryBatches.cs",
+    "Assets/Game/Scripts/Editor/AuditWorld.cs",
+    "Assets/Game/Scripts/Floor/TyreMarks.cs",
+    "Assets/Game/Scripts/Floor/WarnTab.cs",
+    "Assets/Game/Scripts/Floor/DeckMeshBuilder.cs",
+    "Assets/Game/Shaders/SRMark.shader",
+    "Assets/Game/Scripts/Gameplay/TyreView.cs",
+    "Assets/Game/Scripts/Gameplay/RunSession.cs",
+    "Assets/Game/Scripts/Gameplay/SessionEffects.cs",
+    "Assets/Game/Scripts/Gameplay/AreaStreamer.cs",
+    "Assets/Game/Tests/Domain/KlonkTests.cs",
+    "Assets/Game/Tests/Domain/TyreTests.cs",
+    "Assets/Game/Tests/PlayMode/HillWorldTests.cs",
+    "Assets/Game/Tests/PlayMode/KeyFloorWorldTests.cs"
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "severity": "major",
+      "what": "WA_HANDOFF.md described the new rule of Klonk (he strikes earlier at fast runners) before it was in the code.",
+      "answer": "Repaired. The rule and its test were written after the owner's answer. It is part of the second look."
+    },
+    {
+      "id": 2,
+      "severity": "major, evidence",
+      "what": "No test result was on disk that was newer than the repairs; the last one showed the budget of triangles exceeded in the yard.",
+      "answer": "Repaired. The tests ran again in Unity; the budget holds. Limits are unchanged."
+    },
+    {
+      "id": 3,
+      "severity": "minor",
+      "what": "The chevrons of the bands ran on with the setting for less motion, in the pause, in the held picture and under the panel; the tabs rocked on under the panel.",
+      "answer": "Repaired. The chevrons run with the clock of the tyres and stand with less motion; the tabs stand when the tyres do. Tests: HillWorldTests.LessMotionStopsTheChevrons and EverythingStandsStillUnderThePanel."
+    },
+    {
+      "id": 4,
+      "severity": "minor",
+      "what": "Tabs were drawn only uphill of the camera, so none was seen by a player who looks down the hill.",
+      "answer": "Repaired. What lies before the camera is drawn. Test: HillWorldTests.ARoofThatHidesTaviFades."
+    },
+    {
+      "id": 5,
+      "severity": "minor",
+      "what": "LEVEL_DESIGN.md 2.3 asks that the roof of a shelter fades out near the camera. It did not, and down the hill it hid Tavi.",
+      "answer": "Repaired. HillShelter.Hides decides, TyreView fades. Tests: TyreTests.ARoofGivesWayToTheCamera and HillWorldTests.ARoofThatHidesTaviFades."
+    },
+    {
+      "id": 6,
+      "severity": "minor",
+      "what": "The colour of the key floor is measured at other places of zone 3 than before. The first 8 m of the ramp, where the light changes, and the strip in the shadow of the gantry are not measured.",
+      "answer": "Open, on the list of WA_HANDOFF.md, section 7. The limits are unchanged; at m 3 the red channel was 13 of 255 off, 12 are allowed. The test of the pressed key failed in zone 3 for another reason: it knew only the kind of key called Step, and every key in the middle of a lane is a Wide one. It now accepts both and runs clear of the tyres."
+    },
+    {
+      "id": 7,
+      "severity": "minor",
+      "what": "No test in Unity showed that tyres, bands and tabs stand still after a hit and that the next run begins with a clear hill.",
+      "answer": "Repaired. Test: HillWorldTests.EverythingStandsStillUnderThePanel."
+    },
+    {
+      "id": 8,
+      "severity": "note",
+      "what": "A tyre that hits while it drops from a roof hung in the air under the panel.",
+      "answer": "Repaired in the picture; the rules are unchanged. Tests: TyreTests.ATyreThatHitsInTheAirIsClearOfTheRoof and HillWorldTests.EverythingStandsStillUnderThePanel."
+    },
+    {
+      "id": 9,
+      "severity": "note",
+      "what": "Beyond 130 m a band could be seen without its tyre.",
+      "answer": "Repaired. Band and tyre fade in together."
+    },
+    {
+      "id": 10,
+      "severity": "note",
+      "what": "The snow beside the tyres was almost invisible, unlike concept 08.",
+      "answer": "Repaired. It flies up behind the end of the band, where snow is not thinned."
+    },
+    {
+      "id": 11,
+      "severity": "note",
+      "what": "The test of the hill asked for more than three rows of tyres, the design names 11 at level 8.",
+      "answer": "Repaired. It asks for 10 to 12."
+    },
+    {
+      "id": 12,
+      "severity": "note",
+      "what": "CrewWorldTests.TheCrewNeverChangesTavisRun does not compare the places of the tyres.",
+      "answer": "Left as it is. HillTests.TheCrewChangesNoTyre covers the rule outside Unity."
+    },
+    {
+      "id": 13,
+      "severity": "note",
+      "what": "The collider of the back wall of a shelter leans with the ramp, so a runner at the wall reaches about 3 cm into it.",
+      "answer": "Left as it is. No rule reads that collider and nothing of it is seen."
+    },
+    {
+      "id": 14,
+      "severity": "note",
+      "what": "WA_HANDOFF.md still listed point 17 as open, although the code has the repair.",
+      "answer": "Repaired in the text. Test: YardTests.TheLandingThatHitsIsHeardOnce."
+    },
+    {
+      "id": 15,
+      "severity": "minor",
+      "what": "Round 2. When Klonk aims early at a fast runner, his ring can lie behind the fence of that box. The co-players count a ring by the place where it lies (CrewBrain.NoticeLock), so if Tavi stops and gets away, some of them wait longer in this box or go straight on through the next.",
+      "answer": "Open, on the list of WA_HANDOFF.md, section 7, point 19. Found by reading, not seen in the game; the way of counting is from SR-10."
+    },
+    {
+      "id": 16,
+      "severity": "note",
+      "what": "Round 2. KlonkTests.RunningStraightAheadIsNoWayThrough promised 0.35 s of following and 0.9 s of lying still, but checked only their sum, and did not say that every run starts at the gate.",
+      "answer": "Repaired. Both times are checked apart, and the comment names the start."
+    }
+  ]
+}

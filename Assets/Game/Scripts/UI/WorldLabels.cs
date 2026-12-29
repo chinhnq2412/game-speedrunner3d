@@ -64,10 +64,12 @@ namespace SpeedRunner.UI
         /// <param name="allowed">False while a panel, a knock-out or an arrival hides all labels.</param>
         /// <param name="tavi">The part of the picture Tavi fills.</param>
         /// <param name="danger">The part a danger fills; without a danger it is empty.</param>
+        /// <param name="menu">The part the menu buttons of the hall or the panel of a stand fill, or empty.</param>
         /// <param name="crew">The co-players of the frame before, or null; on a plaza the labels keep clear of them.</param>
         /// <param name="dt">Seconds since the last frame.</param>
-        public void Show(in HudModel model, Projector world, bool allowed, in UiRect tavi, in UiRect danger,
-            IReadOnlyList<CrewView> crew, float dt)
+        /// <param name="mark">The part a coach mark fills, or empty.</param>
+        public void Show(in HudModel model, Projector world, bool allowed, in UiRect tavi, in UiRect danger, in UiRect menu,
+            IReadOnlyList<CrewView> crew, float dt, in UiRect mark = default)
         {
             _placer.Begin(_ui.Layout);
             if (tavi.W > 0f)
@@ -78,6 +80,16 @@ namespace SpeedRunner.UI
             if (danger.W > 0f)
             {
                 _placer.Block(danger);
+            }
+
+            if (menu.W > 0f)
+            {
+                _placer.Block(menu);
+            }
+
+            if (mark.W > 0f)
+            {
+                _placer.Block(mark);
             }
 
             // Gate 1 lies 31 m from the first spawn; an anchor that was never set would hang over Tavi's head.

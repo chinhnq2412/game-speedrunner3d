@@ -1,13 +1,9 @@
 using System.Collections;
-using GameFactory.GameKit.Playtest;
 using NUnit.Framework;
 using SpeedRunner.Contracts;
 using SpeedRunner.Domain;
-using SpeedRunner.Gameplay;
 using SpeedRunner.UI;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
@@ -21,22 +17,18 @@ namespace SpeedRunner.Tests.PlayMode
     /// <remarks>An event of one frame is read in the next one. So each act is: touch, wait a frame, make some steps.</remarks>
     public sealed class TouchTests : WorldFixture
     {
-        private const float Canvas = 1080f;
+        private const float Canvas = Fingers.Canvas;
         private const float Long = 600f;
         private const int Steps = 3;
 
-        private GameViewInputRouting _routing;
-        private Touchscreen _screen;
+        private Fingers _fingers;
 
         /// <summary>Gives the game a touch screen in place of the stage's own hands.</summary>
         /// <returns>The coroutine.</returns>
         [UnitySetUp]
         public IEnumerator AddScreen()
         {
-            _routing = new GameViewInputRouting();
-            _screen = InputSystem.AddDevice<Touchscreen>();
-            _screen.MakeCurrent();
-            Stage.Hub.SetOverride(Stage.Services.Resolve<GameInput>());
+            _fingers = new Fingers(Stage);
             Assert.That(Stage.Hub.IsActive, Is.True, "the game takes input");
             for (int i = 0; i < 3; i++)
             {
@@ -49,14 +41,8 @@ namespace SpeedRunner.Tests.PlayMode
         [TearDown]
         public void RemoveScreen()
         {
-            if (_screen != null && _screen.added)
-            {
-                InputSystem.RemoveDevice(_screen);
-            }
-
-            _routing?.Dispose();
-            _routing = null;
-            _screen = null;
+            _fingers?.Dispose();
+            _fingers = null;
         }
 
         /// <summary>The same fingers beside the buttons: the stick runs, the jump button jumps.</summary>
@@ -472,7 +458,7 @@ namespace SpeedRunner.Tests.PlayMode
 
         private static Vector2 Centre(string part)
         {
-            return UiProbe.PlaceOf(UiProbe.Find(UiProbe.Hud + "/" + part)).center;
+            return Fingers.Centre(part);
         }
 
         private void AssertStill(V3 feet, float yaw, string when)
@@ -485,14 +471,7 @@ namespace SpeedRunner.Tests.PlayMode
         // at: on the canvas, which is 1080 high, from the top left corner.
         private void Touch(int id, TouchPhase phase, Vector2 at)
         {
-            float scale = Screen.height / Canvas;
-            InputSystem.QueueStateEvent(_screen, new TouchState
-            {
-                touchId = id,
-                phase = phase,
-                position = new Vector2(at.x * scale, Screen.height - at.y * scale),
-                pressure = phase == TouchPhase.Ended ? 0f : 1f
-            });
+            _fingers.Touch(id, phase, at);
         }
     }
 }

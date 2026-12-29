@@ -33,6 +33,14 @@ namespace SpeedRunner.EditorTools
                 pictures++;
             }
 
+            int sounds = 0;
+            foreach (string path in Files("t:AudioClip", ".wav"))
+            {
+                var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+                Settle(importer, () => AudioRules.Apply(importer));
+                sounds++;
+            }
+
             MaterialBuilder.BuildAll();
             ClipsFile clips = ArtFiles.Read<ClipsFile>(ArtFiles.ClipsPath);
             var problems = new List<string>();
@@ -59,7 +67,7 @@ namespace SpeedRunner.EditorTools
                 Debug.LogError("[SpeedRunner] art: " + problem);
             }
 
-            Debug.Log("[SpeedRunner] art: " + pictures + " pictures, " + models + " models, " + problems.Count + " problems");
+            Debug.Log("[SpeedRunner] art: " + pictures + " pictures, " + sounds + " sounds, " + models + " models, " + problems.Count + " problems");
             if (problems.Count > 0)
             {
                 throw new InvalidOperationException(problems.Count + " problems, the first: " + problems[0]);

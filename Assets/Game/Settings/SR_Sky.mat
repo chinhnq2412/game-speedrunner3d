@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: SR_Sky
-  m_Shader: {fileID: 4800000, guid: f7961e7459c9640cda9e0331e88c897f, type: 3}
+  m_Shader: {fileID: 4800000, guid: dc9173fc22253436d85f448b8c10db14, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -26,6 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _BelowPower: 0.8
+    - _Reach: 1
     - _SkyPower: 0.7
     m_Colors:
     - _Below: {r: 0.4699999, g: 0.74, b: 0.96, a: 1}

@@ -14,19 +14,37 @@ namespace SpeedRunner.Gameplay
     [DisallowMultipleComponent]
     public sealed class KlonkView : MonoBehaviour
     {
-        /// <summary>States of the controller, named like the clips in clips.json.</summary>
-        public static readonly string[] StateNames = { "klonk-stand", "klonk-walk", "klonk-lift", "klonk-stomp", "klonk-stuck", "klonk-spring" };
+        /// <summary>States of the controller, named like the clips in clips.json: the six of zone 2, then those of the chase in zone 9.</summary>
+        public static readonly string[] StateNames =
+        {
+            "klonk-stand", "klonk-walk", "klonk-lift", "klonk-stomp", "klonk-stuck", "klonk-spring",
+            Sit, Drop, Run, Throw, Cheer
+        };
+
+        /// <summary>The clips of zone 9: he sits on the last portal, drops onto the road, runs, throws while he runs, and cheers at the Crown.</summary>
+        public const string Sit = "klonk-sit", Drop = "klonk-drop", Run = "klonk-run", Throw = "klonk-throw", Cheer = "klonk-cheer";
+
+        /// <summary>
+        /// Lengths of those clips in seconds. He leaves the portal and is down on the road at the two times of "drop"; the ball leaves his
+        /// hand in "throw"; "run" goes over the ground at this speed, with two steps in a round.
+        /// </summary>
+        public const float SitLength = 2f, DropLength = 1f, DropLeaves = 0.2f, DropLands = 1f, RunLength = 16f / 30f, ThrowLength = 32f / 30f, ThrowLeaves = 0.4f, CheerLength = 40f / 30f,
+            RunSpeed = 19f;
 
         private const int Tabs = 8;
-        private const float TabRadius = 3.1f, TabInk = 0.13f, TabCore = 0.034f;
-        private const float TabRise = 0.1f, TabFold = 0.08f, TabOvershoot = 0.1f, TabRock = 8f;
-        private const float RockRate = 2f, HurriedRate = 4f, HurriedFor = 0.4f;
+
+        // Places in the list of meshes; the ring is the first.
+        private const int PlainTab = 1, ClearTab = 2;
+        private const float TabRadius = 3.1f;
         private const float RingAbove = 0.04f, RingHalf = 3.4f, ThinRing = 0.16f, ThinFill = 0.06f;
         private const float FillDoneBefore = 0.15f;
         private const float SeenFrom = 110f;
         private const float TurnRate = 300f;
         private const float LongestWay = 1.5f;
         private const float HiddenBelow = 0.5f;
+
+        // Degrees by which he leans back in the middle of a stomp: his face comes down towards the picture and looks at the player.
+        private const float LeansBack = 20f;
 
         // Metres from the camera to the box round a part of him.
         private const float GoneWithin = 0.2f, SolidFrom = 1.4f;
@@ -36,12 +54,6 @@ namespace SpeedRunner.Gameplay
         private const float LiftLength = 0.6f, StompLength = 0.5f, BootDownAt = 0.3f, SpringLength = 1.4f, WalkSpeed = 6.8f;
         private const float Blend = 0.1f, LongestAdvance = 0.25f, StandsAfter = 0.12f;
         private static readonly float[] Loops = { 2f, 20f / 30f, 0f, 0f, 0.8f, 0f };
-
-        // Middle line of a warn tab in metres. With its ink edge the tab is 0.8 m high.
-        private static readonly Vector2[] Zigzag =
-        {
-            new Vector2(0.12f, 0.08f), new Vector2(-0.11f, 0.23f), new Vector2(0.12f, 0.38f), new Vector2(-0.12f, 0.53f), new Vector2(0.10f, 0.67f)
-        };
 
         private static readonly int OpacityId = Shader.PropertyToID("_Opacity");
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
@@ -62,6 +74,8 @@ namespace SpeedRunner.Gameplay
 
         private readonly Transform[] _tabs = new Transform[Tabs];
         private readonly MeshRenderer[] _tabsShown = new MeshRenderer[Tabs];
+        private readonly MeshFilter[] _tabForms = new MeshFilter[Tabs];
+        private bool _clear;
         private ICourse _course;
         private Material _late;
         private Mesh[] _meshes = Array.Empty<Mesh>();
@@ -85,6 +99,8 @@ namespace SpeedRunner.Gameplay
         private bool _seen;
         private float _yawBefore;
         private float _yaw;
+        private float _leanBefore;
+        private float _lean;
         private KlonkStage _stage;
         private float _timeBefore;
         private float _timeNow;
@@ -106,7 +122,7 @@ namespace SpeedRunner.Gameplay
         private bool _near;
         private float _opacity = 1f;
 
-        // In the order of StateNames.
+        // In the order of StateNames; those of zone 9 are not among them.
         private enum Motion
         {
             Stand,
@@ -125,6 +141,20 @@ namespace SpeedRunner.Gameplay
 
         /// <summary>Gets how strongly Klonk is drawn by his place behind Tavi, 0.3 to 1. Ring and tabs never fade.</summary>
         public float Opacity => _opacity;
+
+        /// <summary>Gets or sets whether the warn tabs have broader lines (setting "Clear dangers"). Set it after <see cref="Prepare"/>.</summary>
+        public bool ClearDangers
+        {
+            get => _clear;
+            set
+            {
+                _clear = value;
+                foreach (MeshFilter form in _tabForms)
+                {
+                    form.sharedMesh = _meshes[value ? ClearTab : PlainTab];
+                }
+            }
+        }
 
         /// <summary>Sets the references. For the builder of the scene and for tests.</summary>
         /// <param name="solid">Material with vertex colours that can fade.</param>
@@ -159,7 +189,10 @@ namespace SpeedRunner.Gameplay
             _demoLand = yard.klonk.demoLand;
             _springBack = yard.klonk.springBack;
             _late = new Material(_solid) { name = "Danger after the snow", hideFlags = HideFlags.HideAndDontSave, renderQueue = AfterSnow };
-            _meshes = new[] { MakeRing(), MakeTab(palette) };
+            _meshes = new[]
+            {
+                MakeRing(), MakeTab(palette, WarnTab.Ink, WarnTab.Coral, WarnTab.Core), MakeTab(palette, WarnTab.ClearInk, WarnTab.ClearCoral, WarnTab.ClearCore)
+            };
             _ringBlock = new MaterialPropertyBlock();
             _figureBlock = new MaterialPropertyBlock();
             _ringSize = _ring.GetVector(SizeId);
@@ -168,9 +201,10 @@ namespace SpeedRunner.Gameplay
             _ringShown.enabled = false;
             for (int i = 0; i < Tabs; i++)
             {
-                _tabsShown[i] = SolidMesh.Place(transform, "Warn tab", _meshes[1], _late, false);
+                _tabsShown[i] = SolidMesh.Place(transform, "Warn tab", _meshes[PlainTab], _late, false);
                 _tabsShown[i].enabled = false;
                 _tabs[i] = _tabsShown[i].transform;
+                _tabForms[i] = _tabsShown[i].GetComponent<MeshFilter>();
             }
 
             _body.sharedMaterial = _late;
@@ -192,6 +226,8 @@ namespace SpeedRunner.Gameplay
             _before = _now;
             _yaw = 0f;
             _yawBefore = 0f;
+            _lean = LeanOf(clock);
+            _leanBefore = _lean;
             _stage = clock.Stage;
             _timeNow = clock.StageTime;
             _timeBefore = _timeNow;
@@ -219,9 +255,12 @@ namespace SpeedRunner.Gameplay
             _rests = rests;
             _before = _now;
             _now = BodyOf(clock);
+            _leanBefore = _lean;
+            _lean = LeanOf(clock);
             if ((_now - _before).sqrMagnitude > LongestWay * LongestWay)
             {
                 _before = _now;
+                _leanBefore = _lean;
             }
 
             _near = _now.z - tavi.Feet.Z < SeenFrom;
@@ -238,6 +277,7 @@ namespace SpeedRunner.Gameplay
         {
             _before = _now;
             _yawBefore = _yaw;
+            _leanBefore = _lean;
             _timeBefore = _timeNow;
             _walkedBefore = _walkedNow;
         }
@@ -254,7 +294,8 @@ namespace SpeedRunner.Gameplay
             ShowTabs(new Vector3(eye.X, 0f, eye.Z));
             if (_near)
             {
-                _model.transform.SetPositionAndRotation(Vector3.Lerp(_before, _now, share), Quaternion.Euler(0f, Mathf.LerpAngle(_yawBefore, _yaw, share), 0f));
+                var turned = Quaternion.Euler(-Mathf.Lerp(_leanBefore, _lean, share), Mathf.LerpAngle(_yawBefore, _yaw, share), 0f);
+                _model.transform.SetPositionAndRotation(Vector3.Lerp(_before, _now, share), turned);
                 Animate(share, dt);
             }
 
@@ -265,6 +306,12 @@ namespace SpeedRunner.Gameplay
         {
             V3 at = clock.Body;
             return new Vector3(at.X, at.Y + clock.Lift, at.Z);
+        }
+
+        // Nothing while a boot is on the ground, so a landing is as it was. The way back over a fence is no stomp.
+        private static float LeanOf(KlonkClock clock)
+        {
+            return clock.Stage == KlonkStage.SpringBack ? 0f : LeansBack * Mathf.Clamp01(clock.Lift / KlonkClock.StompHeight);
         }
 
         private void Count(KlonkClock clock, float dt)
@@ -384,10 +431,9 @@ namespace SpeedRunner.Gameplay
 
         private void Mark(in DangerView danger, bool lessMotion, float dt)
         {
-            _marked = danger.Marks.Count > 0;
+            _marked = KlonkClock.TryRing(danger, out MarkArea mark);
             if (_marked)
             {
-                MarkArea mark = danger.Marks[0];
                 V3 at = _course.ToWorld(mark.Area, mark.M, mark.U);
                 _ringAt = new Vector3(at.X, at.Y, at.Z);
                 _left = mark.TimeLeft;
@@ -405,13 +451,12 @@ namespace SpeedRunner.Gameplay
             if (locked)
             {
                 _lockAge += dt;
-                float rise = Mathf.Clamp01(_lockAge / TabRise);
-                TabsUp = lessMotion ? rise : rise * (1f + TabOvershoot * 4f * rise * (1f - rise));
-                _rockPhase = lessMotion || rise < 1f ? 0f : _rockPhase + (_left < HurriedFor ? HurriedRate : RockRate) * dt;
+                TabsUp = WarnTab.Up(_lockAge, lessMotion);
+                _rockPhase = WarnTab.Swings(_rockPhase, _lockAge, _left, lessMotion, dt);
             }
             else
             {
-                TabsUp = Mathf.MoveTowards(Mathf.Min(1f, TabsUp), 0f, dt / TabFold);
+                TabsUp = Mathf.MoveTowards(Mathf.Min(1f, TabsUp), 0f, dt / WarnTab.Fold);
             }
         }
 
@@ -447,8 +492,7 @@ namespace SpeedRunner.Gameplay
                 float angle = 2f * Mathf.PI * (i + 0.5f) / Tabs;
                 Vector3 at = _ringAt + TabRadius * new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
                 float facing = Mathf.Atan2(at.x - eye.x, at.z - eye.z) * Mathf.Rad2Deg;
-                float rock = TabRock * Mathf.Sin(2f * Mathf.PI * _rockPhase) * (i % 2 == 0 ? 1f : -1f);
-                _tabs[i].SetPositionAndRotation(at, Quaternion.Euler(0f, facing, rock));
+                _tabs[i].SetPositionAndRotation(at, Quaternion.Euler(0f, facing, WarnTab.Lean(_rockPhase, i % 2 == 1)));
                 _tabs[i].localScale = new Vector3(1f, TabsUp, 1f);
             }
         }
@@ -479,8 +523,9 @@ namespace SpeedRunner.Gameplay
             }
         }
 
-        // A square on the floor whose first texture coordinate is the place in metres, as SR/Mark wants it.
-        private static Mesh MakeRing()
+        /// <summary>Makes a square on the floor whose first texture coordinate is the place in metres, as SR/Mark wants it.</summary>
+        /// <returns>The mesh. It belongs to the caller.</returns>
+        internal static Mesh MakeRing()
         {
             var points = new Vector3[4];
             var places = new Vector2[4];
@@ -498,18 +543,25 @@ namespace SpeedRunner.Gameplay
             return mesh;
         }
 
-        // A rounded zigzag as in concept 06: ink edge, coral, white core. One mesh for all eight. Coral and white glow by themselves, so the
-        // side in the shade warns as well as the side in the sun.
-        private static Mesh MakeTab(PaletteData palette)
+        /// <summary>
+        /// Makes a rounded zigzag as in concept 06: ink edge, coral, white core. One mesh for all eight. Coral and white glow by themselves, so
+        /// the side in the shade warns as well as the side in the sun.
+        /// </summary>
+        /// <param name="palette">All colours.</param>
+        /// <param name="ink">Half width of the edge.</param>
+        /// <param name="body">Half width of the coral line.</param>
+        /// <param name="core">Half width of the white line.</param>
+        /// <returns>The mesh. It belongs to the caller.</returns>
+        internal static Mesh MakeTab(PaletteData palette, float ink, float body, float core)
         {
             Color32 coral = palette.Colour("coral");
             Color32 white = palette.Colour("white");
             coral.a = 0;
             white.a = 0;
             return new SolidMesh()
-                .Stroke(Zigzag, TabInk, 0.02f, palette.Colour("ink"))
-                .Stroke(Zigzag, TabInk - 0.035f, 0.03f, coral)
-                .Stroke(Zigzag, TabCore, 0.04f, white)
+                .Stroke(WarnTab.Line, ink, 0.02f, palette.Colour("ink"))
+                .Stroke(WarnTab.Line, body, 0.03f, coral)
+                .Stroke(WarnTab.Line, core, 0.04f, white)
                 .Build("Warn tab");
         }
 

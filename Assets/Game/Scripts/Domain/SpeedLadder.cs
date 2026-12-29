@@ -15,8 +15,9 @@ namespace SpeedRunner.Domain
         private const float FastestSpeed = 24f;
         private const float SpeedPerLevel = 0.35f;
 
-        private static readonly int[] Recommended = { 1, 4, 8 };
-        private static readonly int[] Floor = { 0, 3, 4 };
+        // All nine zones: the map tells what the later ones will ask for (GDD.md section 6).
+        private static readonly int[] Recommended = { 1, 4, 8, 12, 16, 22, 29, 36, 44 };
+        private static readonly int[] Floor = { 0, 3, 4, 5, 9, 12, 26, 29, 40 };
 
         /// <summary>Gives the top speed of a level.</summary>
         /// <param name="level">Speed level from 0.</param>
@@ -43,7 +44,7 @@ namespace SpeedRunner.Domain
         }
 
         /// <summary>Gives the level a zone is made for.</summary>
-        /// <param name="zone">Zone 1 to 3.</param>
+        /// <param name="zone">Zone 1 to 9.</param>
         /// <returns>The recommended level.</returns>
         public static int RecommendedLevel(int zone)
         {
@@ -51,7 +52,7 @@ namespace SpeedRunner.Domain
         }
 
         /// <summary>Gives the lowest level a zone can be cleared with.</summary>
-        /// <param name="zone">Zone 1 to 3.</param>
+        /// <param name="zone">Zone 1 to 9.</param>
         /// <returns>The floor level. Nobody of the crew enters below it.</returns>
         public static int FloorLevel(int zone)
         {
@@ -60,7 +61,7 @@ namespace SpeedRunner.Domain
 
         /// <summary>Compares a level with a zone. It never blocks anybody.</summary>
         /// <param name="level">Tavi's level.</param>
-        /// <param name="zone">Zone 1 to 3.</param>
+        /// <param name="zone">Zone 1 to 9.</param>
         /// <returns>0 ready, 1 risky, 2 too fast.</returns>
         public static int Hint(int level, int zone)
         {

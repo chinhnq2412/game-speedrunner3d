@@ -22,6 +22,7 @@ namespace SpeedRunner.UI
         private float _guard;
         private float _depth;
         private bool _held;
+        private bool _landed;
 
         /// <summary>False: the button looks as its owner draws it and does nothing.</summary>
         public bool Interactable { get; set; } = true;
@@ -49,16 +50,21 @@ namespace SpeedRunner.UI
             _rest = _face.anchoredPosition;
         }
 
-        /// <summary>Ignores taps for some seconds of <see cref="UiClock"/>, by which its panel comes in too.</summary>
+        /// <summary>
+        /// Ignores taps for some seconds of <see cref="UiClock"/>, by which its panel comes in too. A finger that is on the button already, or
+        /// lands on it in this time, does not count either, however late it leaves: it was meant for what stood there before.
+        /// </summary>
         public void Guard(float seconds)
         {
             _guard = seconds;
+            _landed = false;
         }
 
         /// <inheritdoc/>
         public void OnPointerDown(PointerEventData eventData)
         {
-            Hold(Interactable && _guard <= 0f);
+            _landed = Interactable && _guard <= 0f;
+            Hold(_landed);
         }
 
         /// <inheritdoc/>
@@ -70,8 +76,11 @@ namespace SpeedRunner.UI
         /// <inheritdoc/>
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (Interactable && _guard <= 0f)
+            bool landed = _landed;
+            _landed = false;
+            if (landed && Interactable && _guard <= 0f)
             {
+                _ui.Tap();
                 _clicked?.Invoke();
             }
         }
@@ -90,6 +99,7 @@ namespace SpeedRunner.UI
 
         private void OnDisable()
         {
+            _landed = false;
             Hold(false);
             _depth = 0f;
             Apply();

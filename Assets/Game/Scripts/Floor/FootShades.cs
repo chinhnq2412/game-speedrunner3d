@@ -13,7 +13,7 @@ namespace SpeedRunner.Floor
     [DisallowMultipleComponent]
     public sealed class FootShades : MonoBehaviour
     {
-        /// <summary>Tavi, eight co-players and one to spare.</summary>
+        /// <summary>Tavi, eight co-players and Klonk behind them.</summary>
         public const int Capacity = 10;
 
         private const float HalfSize = 0.72f;
@@ -21,7 +21,8 @@ namespace SpeedRunner.Floor
         private const float HighestJump = 3f;
         private const float WiderInAir = 0.35f;
 
-        private static readonly Bounds Everywhere = new Bounds(Vector3.zero, Vector3.one * 4000f);
+        // The road ends 2,350 m from the origin of the world.
+        private static readonly Bounds Everywhere = new Bounds(Vector3.zero, Vector3.one * 6000f);
 
         [Tooltip("Materials, written by the material builder.")]
         [SerializeField] private FloorArt _art;
@@ -55,7 +56,8 @@ namespace SpeedRunner.Floor
         /// <param name="slope">Climb of the road there in degrees.</param>
         /// <param name="above">Height of the feet above that point in metres.</param>
         /// <param name="footDown">1 when a foot is on the ground, 0 in the middle of a stride.</param>
-        public void Add(Vector3 ground, float slope, float above, float footDown)
+        /// <param name="size">How many times as large as a runner the one is who casts it.</param>
+        public void Add(Vector3 ground, float slope, float above, float footDown, float size = 1f)
         {
             float air = Math.Min(1f, Math.Max(0f, above / HighestJump));
             if (Count >= Capacity || air >= 1f)
@@ -64,7 +66,7 @@ namespace SpeedRunner.Floor
             }
 
             double climb = slope * Math.PI / 180.0;
-            float half = HalfSize * (1f + (WiderInAir * air));
+            float half = size * HalfSize * (1f + (WiderInAir * air));
             Vector3 middle = ground + new Vector3(0f, AboveGround, 0f);
             var right = new Vector3(half, 0f, 0f);
             var along = new Vector3(0f, (float)Math.Sin(climb) * half, (float)Math.Cos(climb) * half);

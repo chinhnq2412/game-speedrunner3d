@@ -21,6 +21,9 @@ namespace SpeedRunner.UI
         /// <summary>Raised by every button.</summary>
         public event Action<UiCommand, int> Command;
 
+        /// <summary>Raised when a finger has pressed a button, before the button does its work.</summary>
+        public event Action Tapped;
+
         public ITextTable Text { get; }
 
         public Font Font { get; }
@@ -45,11 +48,19 @@ namespace SpeedRunner.UI
         /// <summary>Crew size, 0 to 2.</summary>
         public int Crew { get; set; } = 2;
 
+        /// <summary>Setting "Text size", 0 to 2. A change needs all texts rescaled and written again; GameUi does it.</summary>
+        public int TextStep { get; set; }
+
         public bool Vietnamese => Text.Language == TextTable.Languages[1];
 
         public void Raise(UiCommand command, int number = 0)
         {
             Command?.Invoke(command, number);
+        }
+
+        public void Tap()
+        {
+            Tapped?.Invoke();
         }
 
         /// <summary>Writes an amount: exact below 10,000, then 12.5K.</summary>

@@ -16,10 +16,18 @@ namespace SpeedRunner.EditorTools
         /// <summary>Names of the materials.</summary>
         public const string KeyCap = "SR_KeyCap", Snow = "SR_Snow", Puff = "SR_Puff", Picture = "SR_Picture", VertexLit = "SR_VertexLit",
             VertexLitOpen = "SR_VertexLitOpen", MarkRing = "SR_MarkRing", MarkBand = "SR_MarkBand", MarkFlat = "SR_MarkFlat", Sign = "SR_Sign",
-            Shade = "SR_Shade", VertexLitFade = "SR_VertexLitFade";
+            MarkLight = "SR_MarkLight", Shade = "SR_Shade", VertexLitFade = "SR_VertexLitFade", VertexLitSlots = "SR_VertexLitSlots", Wind = "SR_Wind",
+            Gust = "SR_Gust", Lamp = "SR_Lamp", Press = "SR_Press", BeaconLamp = "SR_BeaconLamp", CrownLights = "SR_CrownLights",
+            CrownBeam = "SR_CrownBeam";
+
+        /// <summary>_Glow of <see cref="CrownLights"/> before somebody has lit the Crown: the lights show as dark glass. 1 lights them.</summary>
+        public const float CrownDark = 0.2f;
 
         /// <summary>Keyword of SR/VertexLit for what can fade: co-players near the camera, and Klonk behind Tavi.</summary>
         public const string Fades = "_SR_FADES";
+
+        /// <summary>Keyword of SR/VertexLit for what changes its colours by slot: the shoes of Tavi (ShoeRack).</summary>
+        public const string Slots = "_SR_SLOTS";
 
         private const string NoisePath = ArtFiles.MaterialFolder + "/SR_SnowNoise.asset";
         private const string LegendsPath = ArtFiles.ArtFolder + "/Textures/tex-key-legends.png";
@@ -32,8 +40,12 @@ namespace SpeedRunner.EditorTools
         private const float PictureOutline = 0.08f;
         private const float MipBias = -0.6f;
 
-        // The tallest runner is 1.8 m high. The light over the Bank key begins above him and is full just below the Medal.
-        private const float LightFrom = 1.9f, LightFull = 2.7f;
+        // The tallest runner is 1.8 m high. The light over the Bank key begins above him and is full behind the Medal. Its mesh, bank_column()
+        // in sr_course_props.py, has this opacity at the foot and none at the top. Metres above the key.
+        private const float LightFrom = 1.9f, LightFull = 3f, LightFoot = 0.5f, LightTop = 4.6f, LightAtFoot = 0.15f;
+
+        // The band of a tyre at its full size; one that a shelter shortens brings its own. Metres.
+        private const float BandHalfWidth = 2.5f, BandHalfLength = 6.75f, ChevronEvery = 2.25f;
         private const int NoiseAnisotropy = 4;
 
         /// <summary>Path of a generated material.</summary>
@@ -99,15 +111,42 @@ namespace SpeedRunner.EditorTools
             Material fades = Refill(VertexLitFade, "SR/VertexLit");
             fades.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
             fades.EnableKeyword(Fades);
+            Material slots = Refill(VertexLitSlots, "SR/VertexLit");
+            slots.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
+            slots.EnableKeyword(Slots);
 
-            Mark(MarkFlat, 0f, palette).SetVector("_Lift", new Vector4(LightFrom, LightFull, 0f, 0f));
+            Mark(MarkFlat, 0f, palette);
+            Mark(MarkLight, 0f, palette).SetVector("_Lift", new Vector4(LightAt(LightFrom), LightAt(LightFull), 0f, 0f));
             Mark(MarkRing, 1f, palette);
-            Mark(MarkBand, 2f, palette);
+            Mark(MarkBand, 2f, palette).SetVector("_Size", new Vector4(BandHalfWidth, BandHalfLength, ChevronEvery, 0f));
 
             Material sign = Refill(Sign, "SR/SignSdf");
             sign.SetTexture("_Legends", legends);
             sign.SetColor("_Ink", palette.Colour("cream"));
             sign.SetColor("_Outline", palette.Colour("ink"));
+
+            Refill(Wind, "SR/Wind");
+            Refill(Gust, "SR/Gust");
+            Refill(Press, "SR/Press");
+            Material lamp = Refill(Lamp, "SR/Lamp");
+            lamp.SetTexture("_Legends", legends);
+            lamp.SetColor("_Go", palette.Colour("aqua"));
+            lamp.SetColor("_Late", palette.Colour("amber"));
+            lamp.SetColor("_Stop", palette.Colour("coral"));
+            lamp.SetColor("_Ink", palette.Colour("ink"));
+            lamp.SetColor("_Sign", palette.Colour("white"));
+            lamp.SetVector("_Cells", new Vector4(LampCell(cells, "tick"), LampCell(cells, "hourglass"), LampCell(cells, "cross"), LampCell(cells, "chevron2")));
+
+            // A beacon has no picture: it is dark or lit.
+            Material beacon = Refill(BeaconLamp, "SR/Lamp");
+            beacon.SetTexture("_Legends", legends);
+            beacon.SetColor("_Go", palette.Colour("beaconLit"));
+            beacon.SetColor("_Ink", palette.Colour("ink"));
+            beacon.SetVector("_Cells", -Vector4.one);
+            Material crown = Refill(CrownLights, "SR/VertexLit");
+            crown.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
+            crown.SetFloat("_Glow", CrownDark);
+            Refill(CrownBeam, "SR/Beam").SetColor("_Colour", palette.Colour("gold"));
 
             FloorArt art = AssetDatabase.LoadAssetAtPath<FloorArt>(ArtFiles.FloorArtPath);
             if (art == null)
@@ -120,8 +159,14 @@ namespace SpeedRunner.EditorTools
             EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
             art.Check();
-            Debug.Log("[SpeedRunner] materials: 12, noise " + noise.width + " px with " + noise.mipmapCount + " mips, letters " + legends.width + " px " + legends.format);
+            Debug.Log("[SpeedRunner] materials: 21, noise" + noise.width + " px with " + noise.mipmapCount + " mips, letters " + legends.width + " px " + legends.format);
             return art;
+        }
+
+        // The opacity that the mesh of the light has at a height.
+        private static float LightAt(float height)
+        {
+            return LightAtFoot * (LightTop - height) / (LightTop - LightFoot);
         }
 
         private static Material Mark(string name, float shape, PaletteData palette)
@@ -144,6 +189,18 @@ namespace SpeedRunner.EditorTools
             }
 
             return new Vector4(at, cells.metres[at], cells.range[at], extra);
+        }
+
+        // Number of the cell, or -1 while the atlas does not have it: like a missing model that must not stop the build.
+        private static float LampCell(LegendCellsData cells, string name)
+        {
+            int at = Array.IndexOf(cells.name, name);
+            if (at < 0)
+            {
+                Debug.LogWarning("[SpeedRunner] materials: the atlas has no " + name + ", the lamps show their colour alone");
+            }
+
+            return at;
         }
 
         private static Material Refill(string name, string shaderName)

@@ -21,11 +21,19 @@ import glyphs as G  # noqa: E402
 # that reads as a letter, so the keys show a ring with a dot in the middle: a target. Two shapes, as that rule allows. glyphs.py stays frozen.
 G.ALL["ring"] = [*G.ALL["ring"], ("d", 4, 4, 0.95)]
 
+# The pictures on the timing lamps of zones 4 to 9 (SR/Lamp): go, too late to start, the danger acts. Thick, because a lamp is read from 20 m.
+G.ALL["tick"] = [("s", 1.7, [(1.15, 4.0), (3.15, 1.95), (6.85, 6.2)])]
+G.ALL["hourglass"] = [("s", 1.25, [(1.6, 6.95), (6.4, 6.95)]), ("s", 1.25, [(1.6, 1.05), (6.4, 1.05)]), ("f", 0.35, [(2.1, 6.6), (3.75, 4.0), (4.25, 4.0), (5.9, 6.6)]),
+                      ("f", 0.35, [(2.1, 1.4), (5.9, 1.4), (4.25, 4.0), (3.75, 4.0)])]
+G.ALL["cross"] = [("s", 1.8, [(1.55, 1.55), (6.45, 6.45)]), ("s", 1.8, [(1.55, 6.45), (6.45, 1.55)])]
+
 SIZE, COLUMNS, CELL = 512, 8, 64
 SPAN = 3.2                                                      # glyph units for a change of 1.0 in value
 UNITS = 10.0                                                    # a cell shows 10 x 10 glyph units, the glyph lies in 0 to 8
 SIGNALS = ("chevron", "chevron2", "lipbar", "arrow_left", "arrow_right", "hook", "bank", "go", "roof", "zigzag", "ring", "line")
 SIGNS = "0123456789+'!-"
+LAMPS = ("tick", "hourglass", "cross")                          # at the end, so every older cell keeps its number; with them the atlas is full
+COUNT = 64
 METRES = {"bank": 2.0, "go": 2.2, "block": 1.5}                 # side of the whole cell on the key; everything else 1.0
 WINDOW = {"block": 15.0}                                        # the block is 12 units wide
 
@@ -34,7 +42,7 @@ def cells():
     """[(glyph name, group)] in atlas order, cell 0 first."""
     out = [(c, "letter") for c in sorted(G.LETTERS)]
     out += [(s, "signal") for s in SIGNALS] + [("block", "block")] + [(n, "emblem") for n in C.CREW_ORDER] + [(c, "sign") for c in SIGNS]
-    return out
+    return out + [(s, "signal") for s in LAMPS]
 
 
 def field(name, pixels=CELL):
@@ -79,9 +87,10 @@ def check(png, wire):
     if (w, h, n) != (SIZE, SIZE, 1):
         return [f"the texture is {w} x {h} with {n} channels"]
     page = (np.frombuffer(raw, np.uint8).reshape(h, w)[::-1]).astype(float) / 255
-    if wire["count"] != 61 or any(len(wire[k]) != 61 for k in ("name", "group", "metres", "range")):
-        bad.append("not 61 cells")
-    if wire["name"][:26] != list("ABCDEFGHIJKLMNOPQRSTUVWXYZ") or wire["name"][26:38] != list(SIGNALS) or wire["name"][38] != "block" or tuple(wire["name"][39:47]) != C.CREW_ORDER:
+    if wire["count"] != COUNT or any(len(wire[k]) != COUNT for k in ("name", "group", "metres", "range")):
+        bad.append(f"not {COUNT} cells")
+    if wire["name"][:26] != list("ABCDEFGHIJKLMNOPQRSTUVWXYZ") or wire["name"][26:38] != list(SIGNALS) or wire["name"][38] != "block" or tuple(wire["name"][39:47]) != C.CREW_ORDER \
+            or "".join(wire["name"][47:61]) != SIGNS or tuple(wire["name"][61:]) != LAMPS:
         bad.append("the cells are not in the order of formats.md")
     worst = 0.0
     for i, name in enumerate(wire["name"]):
@@ -100,9 +109,6 @@ def check(png, wire):
             bad.append(f"cell {i} {name}: outline off by {off:.3f} units, {100 * cover:.2f}% of the area differs")
         if name != "block" and float(np.min(want[rim])) < 0.8:
             bad.append(f"cell {i} {name}: no room for the outline of 0.8 units at the border")
-    empty = page[7 * CELL:, 5 * CELL:]
-    if empty.max() > 0:
-        bad.append("cells 61 to 63 are not empty")
     print(f"cells {wire['count']}, largest error of an outline {worst:.3f} glyph units ({worst * 100:.0f} mm on a key)")
     return bad
 

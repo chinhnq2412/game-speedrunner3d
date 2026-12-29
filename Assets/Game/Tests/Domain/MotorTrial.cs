@@ -14,6 +14,9 @@ namespace SpeedRunner.Tests.Domain
         /// <summary>Metres behind the middle of an obstacle at which a runner has passed it.</summary>
         public const float Behind = 1.5f;
 
+        /// <summary>The middle of lane 1 of zone 3, the lane beside the wall that has no shelter.</summary>
+        public const float FreeLaneU = 10f;
+
         private const float Tick = Rig.Step;
         private const float GatePostX = 4.95f;
         private const float GatePostZ = 31f;
@@ -216,7 +219,7 @@ namespace SpeedRunner.Tests.Domain
         private static RunnerMotion Climber(int level, float m, float yaw)
         {
             CourseMap course = Rig.OpenCourse();
-            return Rig.Runner(level, course.ToWorld(AreaId.Zone3, m, 0f), yaw, course);
+            return Rig.Runner(level, course.ToWorld(AreaId.Zone3, m, FreeLaneU), yaw, course);
         }
 
         // From rest 5 m before the obstacle to a little behind its middle, against the same way without it.

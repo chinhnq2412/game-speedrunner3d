@@ -69,6 +69,16 @@ namespace SpeedRunner.UI
                 : Decimal(Math.Floor(value / 100.0) / 10.0, 1, vietnamese) + "K";
         }
 
+        /// <summary>Writes a time in minutes and seconds, 12:05. Both languages write it the same way, and an hour is 60 minutes.</summary>
+        /// <param name="seconds">The time. What is left of a second does not count.</param>
+        /// <returns>The text.</returns>
+        public static string Clock(double seconds)
+        {
+            long whole = (long)Math.Floor(Math.Max(0.0, seconds));
+            return (whole / 60).ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" +
+                (whole % 60).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         /// <summary>Writes the sparks of one step: one decimal below 10, a whole number from 10 on.</summary>
         /// <param name="value">Sparks.</param>
         /// <param name="vietnamese">True for Vietnamese.</param>

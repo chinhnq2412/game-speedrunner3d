@@ -1,0 +1,39 @@
+{
+ "summary": "Independent read-only review of the whole game, first part (saved game, prizes, shops, Overdrive, texts, time to the first finish) by a reviewer that did not make them. No blocker, one major finding and one minor one, both answered below. The tables match the design, saved games of the builds with three, six and eight zones go on working, all texts exist in both languages, and no text on the screen says AI. By the reviewer's own model a player finishes for the first time after 116 runs and 3.3 hours on average; the design asks for 3 to 5 hours.",
+ "files": [
+  "Assets/Game/Scripts/Domain/ProgressRules.cs",
+  "Assets/Game/Scripts/Domain/GearTable.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Gameplay/ProgressService.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Scripts/UI/OverdrivePanel.cs",
+  "Assets/Game/Scripts/UI/HallMenu.cs",
+  "Assets/Game/Data/Text/text.json"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "A zone that is cleared for the first time is forgotten when the app is closed before the run ends.",
+   "answer": "Fixed. The zone is written when Tavi goes through the arch (ProgressRules.ClearZones, ProgressService.ClearZones). New rule test, and ReopenTests closes the app behind the first arch."
+  },
+  {
+   "id": 2,
+   "severity": "minor",
+   "what": "Behind the fifth Overdrive the panel says that the next one opens in the next version, and the dynamo keeps its padlock.",
+   "answer": "Fixed. The panel says that all five are his and shows a tick, and the dynamo has no padlock. A new test takes all five and counts the lit districts."
+  },
+  {
+   "id": 3,
+   "severity": "note",
+   "what": "Overdrive hardly shortens the way to the first finish (3.3 instead of 3.5 hours), without the Spin Ring it is 2.3 hours, and the longest stretch is the one from zone 8 to the finish, about 95 minutes.",
+   "answer": "Not changed. The numbers follow the design. They are in the list of points for the owner."
+  },
+  {
+   "id": 4,
+   "severity": "note",
+   "what": "Two texts with the word AI are left in the table, ai.chip and ai.line. Nothing shows them.",
+   "answer": "Known. The design names them; the owner decided that the game does not show them."
+  }
+ ]
+}

@@ -4,31 +4,37 @@ using UnityEngine.UI;
 
 namespace SpeedRunner.UI
 {
-    /// <summary>The pause panel. In the hall it has two buttons; in a run a third one gives the run up and says what that costs.</summary>
+    /// <summary>The pause panel. Its third button goes to the title screen from the hall; in a run it gives the run up and says what that costs.</summary>
     internal sealed class PausePanel : UiPanel
     {
-        private const float Width = 900f;
+        /// <summary>Size of the panel.</summary>
+        public const float Width = 900f, PanelHeight = 792f;
+
         private const float Inner = 48f;
         private const float ButtonHeight = 144f;
         private const float ButtonGap = 24f;
         private const float FirstButton = 160f;
+        private const float NoteLine = 54f, NoteRoom = 128f;
 
         private Text _title;
         private Text _note;
         private HudFactory.PlateButton _resume;
         private HudFactory.PlateButton _settings;
         private HudFactory.PlateButton _giveUp;
+        private HudFactory.PlateButton _home;
         private Action _resumed;
         private Action _settingsOpened;
         private Action _gaveUp;
+        private Action _wentHome;
         private bool _inRun;
 
         /// <summary>Sets what the buttons do. Call it before Build.</summary>
-        public void Configure(Action resumed, Action settingsOpened, Action gaveUp)
+        public void Configure(Action resumed, Action settingsOpened, Action gaveUp, Action wentHome)
         {
             _resumed = resumed;
             _settingsOpened = settingsOpened;
             _gaveUp = gaveUp;
+            _wentHome = wentHome;
         }
 
         /// <summary>Tells whether a run is open. Call it before the panel opens.</summary>
@@ -45,10 +51,12 @@ namespace SpeedRunner.UI
             _resume.Translate(TextIds.Resume);
             _settings.Translate(TextIds.SettingsButton);
             _giveUp.Translate(TextIds.GiveUp);
-            HudFactory.Fit(_note, Ui.Text.Get(TextIds.GiveUpNote), UiTokens.Body, Width - 2f * Inner);
+            WriteNote();
+            _home.Translate(TextIds.ToHome);
             _giveUp.Root.gameObject.SetActive(_inRun);
             _note.gameObject.SetActive(_inRun);
-            PlaceBody(Ui.Layout.CentrePanel(Width, _inRun ? 780f : 526f));
+            _home.Root.gameObject.SetActive(!_inRun);
+            PlaceBody(Ui.Layout.CentrePanel(Width, PanelHeight));
         }
 
         /// <inheritdoc/>
@@ -64,8 +72,24 @@ namespace SpeedRunner.UI
                 () => _settingsOpened?.Invoke());
             _giveUp = Button("GiveUp", new UiRect(Inner, FirstButton + 2f * Next, RowWidth, ButtonHeight), ButtonLook.Danger, UiIcon.Chevron,
                 () => _gaveUp?.Invoke());
-            _note = HudFactory.Label(Ui, "Note", Body, new UiRect(Inner, FirstButton + 3f * Next, RowWidth, 54f), UiTokens.Body, UiTokens.Ink,
+            _home = Button("Home", new UiRect(Inner, FirstButton + 2f * Next, RowWidth, ButtonHeight), ButtonLook.Secondary, UiIcon.Home,
+                () => _wentHome?.Invoke());
+            _note = HudFactory.Paragraph(Ui, "Note", Body, new UiRect(Inner, FirstButton + 3f * Next, RowWidth, NoteLine), UiTokens.Body, UiTokens.Ink,
                 TextAnchor.MiddleCenter);
+        }
+
+        // One line under the button; larger letters may take two, which then stand in the middle of the room down to the edge of the panel.
+        private void WriteNote()
+        {
+            float used = HudFactory.Wrap(_note, Ui.Text.Get(TextIds.GiveUpNote), UiTokens.Body, Width - 2f * Inner, NoteRoom);
+            float middle = FirstButton + 3f * (ButtonHeight + ButtonGap) + 0.5f * NoteLine;
+            if (used > 1.5f * TextSteps.LineHeight(_note.fontSize))
+            {
+                middle = PanelHeight - UiTokens.RadiusChip - 0.5f * NoteRoom;
+            }
+
+            float height = Mathf.Max(NoteLine, used);
+            HudFactory.Put(_note.rectTransform, new UiRect(Inner, middle - 0.5f * height, Width - 2f * Inner, height));
         }
     }
 }

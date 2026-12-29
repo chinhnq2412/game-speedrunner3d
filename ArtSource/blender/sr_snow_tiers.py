@@ -39,6 +39,8 @@ TRIGGERS = [
     ("bank", 0, 12, 12, 0, 0, 0, 0, "puff-land", "", 0, 0, 0, 2.2, 1.4),
     ("spin-ring", 0, 1, 1, 0, 0, 0, 0, "puff-land", "", 0, 0.25, 0, 0.5, 0),
     ("tyre", 0, 1, 1, 0, 0, 0, 0, "puff-land", "", 30, 0.1, 0, 0.5, 0),
+    ("ball-tail", 0, 1, 1, 0, 0, 0, 0, "puff-tail", "", 60, 0.03, 0, 0.3, 0),   # a snowball of Klonk in the air, and where it lands (picture 34)
+    ("ball-burst", 0, 18, 18, 12, 12, 0, 0, "puff-ball", "clod-ball", 60, 0, 0, 0.7, 3.6),
 ]
 PIECE = ("id", "startMin", "startMax", "endLow", "endHigh", "life", "upMin", "upMax", "side", "carryMin", "carryMax", "gravity", "opacity", "grow", "rise")
 PIECES = [
@@ -55,6 +57,9 @@ PIECES = [
     ("puff-deep", 0.28, 0.28, 0.60, 0.60, 0.50, 1.6, 1.6, 0, 0, 0, 0, 0.9, 1, 1),
     ("puff-cloud", 0.28, 0.28, 0.60, 0.60, 0.50, 1.6, 1.6, 0, 0, 0, 0, 0.4, 1, 1),
     ("clod-burst", 0.10, 0.16, 0, 0, 0.60, 2.5, 3.5, 2.0, 0, 0, 9.8, 1, 1, 1),
+    ("puff-tail", 0.55, 0.75, 1.0, 1.0, 0.45, -0.2, 0.3, 0.3, 0.05, 0.15, 0, 0.8, 1, 1),
+    ("puff-ball", 0.5, 0.7, 1.5, 1.5, 0.6, 1.2, 3.4, 0.6, 0, 0, 0, 1, 1, 1),
+    ("clod-ball", 0.16, 0.34, 0, 0, 0.7, 3.4, 5.6, 2.4, 0, 0, 9.8, 1, 1, 1),
     ("flake", 0.07, 0.07, 0.07, 0.07, 4.0, -0.8, -0.8, 0, 0, 0, 0, 0.7, 1, 1),
 ]
 # What the softer set changes; everything else is the same in both.
@@ -115,7 +120,7 @@ def check(data):
     bad = []
     for s in data["sets"]:
         ids = {p["id"] for p in s["pieces"]}
-        if [tuple(t) for t in s["triggers"]] != [TRIGGER] * 16 or [tuple(p) for p in s["pieces"]] != [PIECE] * 14:
+        if [tuple(t) for t in s["triggers"]] != [TRIGGER] * 18 or [tuple(p) for p in s["pieces"]] != [PIECE] * 17:
             bad.append(f"{s['id']}: a name or a row is missing")
         for t in s["triggers"]:
             for kind, low in (("puff", "puffsHigh"), ("clod", "clodsHigh")):

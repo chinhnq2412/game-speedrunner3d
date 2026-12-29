@@ -1,0 +1,10 @@
+{ "schema": "speedrunner.area/1", "id": "zone7", "originZ": 1222.533, "length": 280, "width": 12, "keyFactor": 2, "palette": "zone7",
+  "fade": { "wait": 1, "speed": 16, "touched": 0.6, "back": 3, "sections": [{ "from": 0, "to": 130 }, { "from": 150, "to": 280 }] },
+  "parts": [
+    { "m": [0, 130], "width": 6, "rows": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA", "lanes": 0, "seam": 0, "open": true, "palette": "" },
+    { "m": [130, 150], "width": 12, "rows": "BABABABABA", "lanes": 0, "seam": 0, "open": false, "palette": "hall" },
+    { "m": [150, 280], "width": 5, "rows": "PQPQPQPQPQPQPQPQPqqPQPQPQPPQPQPQppQPQPQPQQPQPQPqqPQPQPQPQPQPQPQPQ", "lanes": 0, "seam": 0, "open": true, "palette": "" } ],
+  "bends": { "m": [0, 5, 35, 65, 95, 125, 155, 185, 215, 245, 275, 280], "value": [0, 0, 6.35, -6.35, 6.35, 0, 0, -6.35, 6.35, -6.35, 0, 0] },
+  "climb": { "m": [0, 130, 150, 280], "value": [0, 11, 11, 25] },
+  "huts": [ { "m": 145, "u": 7.3 } ],
+  "light": { "height": 45, "turn": 60, "sky": "#3148B4" } }

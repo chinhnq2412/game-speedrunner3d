@@ -4,6 +4,8 @@ using System.Linq;
 using NUnit.Framework;
 using SpeedRunner.Contracts;
 using SpeedRunner.Domain;
+using SpeedRunner.Floor;
+using SpeedRunner.Gameplay;
 using SpeedRunner.Playtest;
 using Unity.Profiling;
 using UnityEngine;
@@ -24,7 +26,13 @@ namespace SpeedRunner.Tests.PlayMode
         private const int MostTriangles = 120000, MostBatches = 120, MostPasses = 40, MostParticles = 300;
         private const int Frames = 4;
 
-        // Metres between two pictures. In the yard the most keys are drawn in detail at places between two of the longer steps.
+        // Pictures of nine zones take a little longer than the three minutes that the engine gives a test.
+        private const int WholeRoadMilliseconds = 480000;
+
+        // Soap Bubbles: the trail with most triangles.
+        private const int Trail = 2;
+
+        // Metres between two pictures. In the yard and on the hill the most keys are drawn in detail at places between two of the longer steps.
         private const float FarStep = 22f, YardStep = 8f;
 
         private readonly long[] _world = new long[3];
@@ -42,6 +50,7 @@ namespace SpeedRunner.Tests.PlayMode
         {
             NeedPictures();
             _over.Clear();
+            Stage.WearTrail(Trail);
             foreach (string spawn in new[] { "S0", "S1", "S2" })
             {
                 Session.OpenHall(spawn);
@@ -79,7 +88,80 @@ namespace SpeedRunner.Tests.PlayMode
                 Judge("hall " + name);
             }
 
+            // The shops lie over the hall, and it is drawn behind them.
+            foreach ((string button, string shop) in new[] { (ScreenFinger.HallTrails, ScreenFinger.Trails), (ScreenFinger.HallSneakers, ScreenFinger.Sneakers) })
+            {
+                Session.OpenHall("S0");
+                Stage.Run(1.5f);
+                Assert.That(ScreenFinger.Press(button), Is.True, "in the picture: " + button);
+                Stage.Step();
+                IEnumerator open = Settle(0.6f);
+                while (open.MoveNext())
+                {
+                    yield return open.Current;
+                }
+
+                Assert.That(UiProbe.IsShown(UiProbe.Find(shop + ScreenFinger.Act)), Is.True, "open: " + shop);
+                IEnumerator behind = Count();
+                while (behind.MoveNext())
+                {
+                    yield return behind.Current;
+                }
+
+                Judge("hall behind " + shop);
+                Assert.That(ScreenFinger.Press(shop + ScreenFinger.Back), Is.True, "out of " + shop);
+                Stage.Step();
+                IEnumerator close = Settle(0.6f);
+                while (close.MoveNext())
+                {
+                    yield return close.Current;
+                }
+
+                Assert.That(UiProbe.IsShown(UiProbe.Find(button)), Is.True, "the hall is back: " + button);
+            }
+
             Assert.That(string.Join("\n", _over), Is.Empty);
+        }
+
+        /// <summary>The panels that open over the hall, with the hall and its HUD drawn behind them.</summary>
+        /// <returns>The coroutine.</returns>
+        [UnityTest]
+        public IEnumerator TheHallBehindItsPanels()
+        {
+            NeedPictures();
+            return Through(Script());
+
+            IEnumerator Script()
+            {
+                _over.Clear();
+                Stage.WearTrail(Trail);
+                Stage.SetLevel(GearTable.OverdriveLevel(1));
+                Session.OpenHall("S0");
+                Stage.Run(1.5f);
+                yield return Settle(4f);
+                yield return Behind(ScreenFinger.HallOverdrive, "Overdrive", null);
+                yield return Behind(ScreenFinger.OverdriveGo, "the second question", ScreenFinger.OverdriveLater);
+                yield return Behind(ScreenFinger.Pause, "the pause panel", null);
+                yield return Behind(ScreenFinger.Settings, "the settings, Game", null);
+                yield return Behind(ScreenFinger.SettingsTab + 1, "the settings, World", null);
+                yield return Behind(ScreenFinger.SettingsTab + 2, "the settings, Assist", ScreenFinger.CloseSettings);
+                Assert.That(string.Join("\n", _over), Is.Empty);
+            }
+
+            IEnumerator Behind(string press, string name, string leave)
+            {
+                Assert.That(ScreenFinger.Press(press), Is.True, "in the picture: " + press);
+                Stage.Step();
+                yield return Settle(0.6f);
+                yield return Count();
+                Judge("hall behind " + name);
+                if (leave != null)
+                {
+                    Assert.That(ScreenFinger.Press(leave), Is.True, "in the picture: " + leave);
+                    Stage.Step();
+                    yield return Settle(0.6f);
+                }
+            }
         }
 
         /// <summary>The camera of the player asks for no pass of its own: no post-processing, no copy of depth or colour. The names are the pipeline's.</summary>
@@ -94,19 +176,39 @@ namespace SpeedRunner.Tests.PlayMode
             }
         }
 
-        /// <summary>Zone 1, the whole yard and both plazas while the crew runs along; the picture with most co-players is among them.</summary>
+        /// <summary>
+        /// All zones and their plazas while the crew runs along; the picture with most co-players is among them. On Tumble Hill the tyres
+        /// roll, with their bands, warn tabs and snow; in Gust Alley the ribbons of the gusts are in some of the pictures.
+        /// </summary>
         /// <returns>The coroutine.</returns>
         [UnityTest]
+        [Timeout(WholeRoadMilliseconds)]
         public IEnumerator TheZonesWithTheCrew()
         {
             NeedPictures();
             _over.Clear();
+            Stage.WearTrail(Trail);
             Stage.HeldLevel = 1;
-            var pilot = new RunPilot(Session.Course) { Yard = YardPlan.StopAndPass };
+            RunPilot pilot = Stage.Pilot();
+            pilot.Yard = YardPlan.StopAndPass;
             pilot.Begin();
             float next = 6f;
             int most = 0;
             int pictures = 0;
+            int onTheHill = 0;
+            int withHim = 0;
+            int tyres = 0;
+            int inTheAlley = 0;
+            int ribbons = 0;
+            int inTheHall = 0;
+            int down = 0;
+            int inTheTown = 0;
+            int onTheBridge = 0;
+            int falling = 0;
+            int inTheYard = 0;
+            int inTheGrand = 0;
+            PressData press = Session.Course.Data(AreaId.Zone5).press;
+            WindView wind = ViewOf<WindView>(AreaId.Zone4);
             AreaId last = AreaId.Hall;
             while (Session.Phase != RunPhase.Result && Session.Phase != RunPhase.KnockOut)
             {
@@ -119,26 +221,124 @@ namespace SpeedRunner.Tests.PlayMode
                 if (last != AreaId.Hall && (tavi.M >= next || more))
                 {
                     most = Mathf.Max(most, drawn);
-                    next = tavi.M + (tavi.Area == AreaId.Zone2 ? YardStep : FarStep);
+                    next = tavi.M + (tavi.Area >= AreaId.Zone2 && !Road.IsPlaza(tavi.Area) ? YardStep : FarStep);
                     IEnumerator count = Count();
                     while (count.MoveNext())
                     {
                         yield return count.Current;
                     }
 
-                    Judge(tavi.Area + " m " + Mathf.RoundToInt(tavi.M) + " with " + drawn);
+                    bool hill = tavi.Area == AreaId.Zone3;
+                    Judge(tavi.Area + " m " + Mathf.RoundToInt(tavi.M) + " with " + drawn + (hill ? " and " + Stage.Tyres.Drawn + " tyres" : string.Empty));
                     pictures++;
+                    onTheHill += hill ? 1 : 0;
+                    withHim = hill ? Mathf.Max(withHim, drawn) : withHim;
+                    tyres = Mathf.Max(tyres, Stage.Tyres.Drawn);
+                    inTheAlley += tavi.Area == AreaId.Zone4 ? 1 : 0;
+                    ribbons += wind.RibbonsShown > 0 ? 1 : 0;
+                    inTheHall += tavi.Area == AreaId.Zone5 ? 1 : 0;
+                    inTheTown += tavi.Area == AreaId.Zone6 ? 1 : 0;
+                    onTheBridge += tavi.Area == AreaId.Zone7 ? 1 : 0;
+                    inTheYard += tavi.Area == AreaId.Zone8 ? 1 : 0;
+                    inTheGrand += tavi.Area == AreaId.Zone9 ? 1 : 0;
+                    falling += Session.Sounds.Last == SoundBoard.FadeCrackle ? 1 : 0;
+                    int before = tavi.Area == AreaId.Zone5 ? PressClock.NextPair(press, tavi.M) : -1;
+                    down += before >= 0 && PressClock.PhaseOf(press, Session.Danger.PressTime, before).Step == PressStep.Down ? 1 : 0;
                 }
 
+                // Nobody is in a zone before he is quick enough for it.
+                Stage.HeldLevel = QuickEnough(tavi.Area);
                 Stage.Follow(pilot.Next(Session.Tavi, Session.Danger, Dt));
                 Stage.Step();
             }
 
             Assert.That(string.Join("\n", _over), Is.Empty);
-            Assert.That(pictures, Is.GreaterThanOrEqualTo(22), "pictures along the way");
-            Assert.That(last, Is.EqualTo(AreaId.Plaza2), "the last area with a picture");
-            TestContext.WriteLine("most co-players in a zone: " + most);
+            Assert.That(pictures, Is.GreaterThanOrEqualTo(40), "pictures along the way");
+            Assert.That(onTheHill, Is.GreaterThanOrEqualTo(16), "pictures on Tumble Hill");
+            Assert.That(tyres, Is.GreaterThanOrEqualTo(6), "tyres in one of them");
+            Assert.That(inTheAlley, Is.GreaterThanOrEqualTo(16), "pictures in Gust Alley");
+            Assert.That(ribbons, Is.GreaterThanOrEqualTo(3), "of them with a gust");
+            Assert.That(inTheHall, Is.GreaterThanOrEqualTo(16), "pictures in Press Hall");
+            Assert.That(down, Is.GreaterThanOrEqualTo(2), "of them with the next heads on the floor");
+            Assert.That(inTheTown, Is.GreaterThanOrEqualTo(16), "pictures in Belt Town");
+            Assert.That(onTheBridge, Is.GreaterThanOrEqualTo(16), "pictures on Fade Bridge");
+            Assert.That(falling, Is.GreaterThanOrEqualTo(8), "of them with rows that fall");
+            Assert.That(inTheYard, Is.GreaterThanOrEqualTo(16), "pictures in Swing Yard");
+            Assert.That(inTheGrand, Session.Course.LastZone < Road.ZoneCount ? Is.Zero : Is.GreaterThanOrEqualTo(60), "pictures on Grand Sparkway");
+
+            // The line of the finish ends the run, and TheFinishAtItsFullest looks at what comes behind it.
+            Assert.That(last, Is.EqualTo(Session.Course.LastZone < Road.ZoneCount ? Road.Behind(Session.Course.LastZone) : AreaId.Zone9), "the last area with a picture");
+            TestContext.WriteLine("most co-players in a zone: " + most + ", on Tumble Hill: " + withHim);
+            Assert.That(withHim, Is.GreaterThanOrEqualTo(3), "co-players on Tumble Hill");
             Assert.That(most, Is.GreaterThanOrEqualTo(CrewRoster.Starters), "co-players in zone 1");
+        }
+
+        /// <summary>
+        /// Every 8 m of Grand Sparkway and of the Crown behind it, wherever a run would be stopped: the beats of all zones with the beacons, the
+        /// low walls and the lamps of the chase road.
+        /// </summary>
+        /// <returns>The coroutine.</returns>
+        [UnityTest]
+        public IEnumerator GrandSparkwayEveryEightMetres()
+        {
+            NeedPictures();
+            NeedZone9();
+            _over.Clear();
+            Stage.WearTrail(Trail);
+            Stage.HeldLevel = QuickEnough(AreaId.Zone9);
+            foreach (AreaId area in new[] { AreaId.Zone9, AreaId.Crown })
+            {
+                for (float m = 4f; m < Session.Course.LengthOf(area); m += YardStep)
+                {
+                    // Each time from the hall: a run that a danger has ended would show its panel in all pictures behind it.
+                    Stage.Enter(area, m, Session.Course.CentreU(area, m));
+                    Stage.Draw();
+                    IEnumerator count = Count();
+                    while (count.MoveNext())
+                    {
+                        yield return count.Current;
+                    }
+
+                    Judge(area + " m " + Mathf.RoundToInt(m));
+                }
+            }
+
+            Assert.That(string.Join("\n", _over), Is.Empty);
+        }
+
+        /// <summary>The finish with fireworks and paper before the Crown: the picture with most particles.</summary>
+        /// <param name="still">With "Less motion".</param>
+        /// <returns>The coroutine.</returns>
+        [UnityTest]
+        public IEnumerator TheFinishAtItsFullest([Values(false, true)] bool still)
+        {
+            NeedPictures();
+            NeedZone9();
+            _over.Clear();
+            FinaleEffects finale = Object.FindFirstObjectByType<FinaleEffects>();
+            Assert.That(finale, Is.Not.Null, "has WorldBuilder.BuildWorld been run?");
+            Session.Progress.ApplySettings(data => data.lessMotion = still);
+            Stage.HeldLevel = QuickEnough(AreaId.Zone9);
+            Stage.Enter(AreaId.Zone9, Session.Course.LengthOf(AreaId.Zone9) - 5f);
+            Stage.Head(0f);
+            Assert.That(Stage.RunUntil(() => Session.Rules.Finished, 5f), Is.GreaterThan(0f), "he crosses the line");
+            int most = 0;
+            for (int second = 1; second <= 5; second++)
+            {
+                Stage.Run(1f);
+                most = Mathf.Max(most, finale.ShownPieces);
+                IEnumerator count = Count();
+                while (count.MoveNext())
+                {
+                    yield return count.Current;
+                }
+
+                // The HUD goes with the line, and the panel comes some seconds later.
+                Judge("the finish after " + second + " s with " + finale.ShownPieces + " pieces", false);
+            }
+
+            Assert.That(string.Join("\n", _over), Is.Empty);
+            Assert.That(most, still ? Is.InRange(1, 40) : Is.InRange(40, FinaleSource.Most));
         }
 
         // The world and the interface, each drawn alone. The capture draws the interface twice, over black and over white; the phone does it
@@ -170,7 +370,7 @@ namespace SpeedRunner.Tests.PlayMode
             _interface[2] = (_interface[2] + 1) / 2;
             foreach (Graphic shape in Object.FindObjectsByType<Graphic>(FindObjectsSortMode.None))
             {
-                Mesh mesh = shape.isActiveAndEnabled ? shape.canvasRenderer.GetMesh() : null;
+                Mesh mesh = shape.isActiveAndEnabled && shape.canvasRenderer.GetInheritedAlpha() > 0f ? shape.canvasRenderer.GetMesh() : null;
                 _interface[0] += mesh != null ? mesh.GetIndexCount(0) / 3 : 0;
             }
 
@@ -200,14 +400,15 @@ namespace SpeedRunner.Tests.PlayMode
             }
         }
 
-        private void Judge(string where)
+        private void Judge(string where, bool withInterface = true)
         {
             if (_world[0] == 0 || _world[1] == 0)
             {
                 Assert.Ignore("NOT VERIFIED: this Editor gives no render counters here; read them in the Statistics window");
             }
 
-            int particles = Stage.Snow.ShownPieces;
+            FinaleEffects finale = Object.FindFirstObjectByType<FinaleEffects>();
+            int particles = Stage.Snow.ShownPieces + (finale == null ? 0 : finale.ShownPieces);
             foreach (ParticleSystem system in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
             {
                 particles += system.particleCount;
@@ -220,7 +421,7 @@ namespace SpeedRunner.Tests.PlayMode
                          _interface[0] + ", " + _interface[1] + ", " + _interface[2];
             TestContext.WriteLine(all);
             TestContext.WriteLine("  of them " + Parts());
-            Assert.That(_interface[0], Is.GreaterThan(500), "triangles of the interface");
+            Assert.That(_interface[0], Is.GreaterThan(withInterface ? 500 : 0), "triangles of the interface");
             Assert.That(triangles, Is.GreaterThan(10000), all);
             if (triangles > MostTriangles || batches > MostBatches || passes > MostPasses || particles > MostParticles)
             {

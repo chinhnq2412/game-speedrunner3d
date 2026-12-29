@@ -24,6 +24,7 @@ namespace SpeedRunner.UI
         [SerializeField] private TextAsset _texts;
         [SerializeField] private Font _font;
         [SerializeField] private GearOffer _offer = new GearOffer();
+        [SerializeField] private UiPictures _pictures = new UiPictures();
         [Tooltip("Boards in the scene that carry a text of the table.")]
         [SerializeField] private WorldSign[] _signs = System.Array.Empty<WorldSign>();
 
@@ -44,6 +45,13 @@ namespace SpeedRunner.UI
             {
                 _offer = offer;
             }
+        }
+
+        /// <summary>Sets the pictures of the menu screens. Call it from the builder of the scene.</summary>
+        /// <param name="pictures">The pictures.</param>
+        public void SetPictures(UiPictures pictures)
+        {
+            _pictures = pictures;
         }
 
         /// <summary>Sets the boards in the scene that carry a text. Call it from the builder of the scene.</summary>
@@ -76,7 +84,7 @@ namespace SpeedRunner.UI
             }
 
             TextTable table = ReadTexts(_texts.text);
-            _ui = GameUi.Create(transform, table, _font, _offer);
+            _ui = GameUi.Create(transform, table, _font, _offer, _pictures);
             _root = _ui.gameObject.AddComponent<UIRoot>();
             _service = _root.Initialize(services.Resolve<EventBus>(), _ui.ScreenLayer, _ui.PopupLayer,
                 KitHudFactory.EnsureEventSystem(transform));
@@ -98,7 +106,10 @@ namespace SpeedRunner.UI
 
             // Optional: when the game shares its TouchControls, the stick on the screen stands exactly under the thumb.
             scope.Services.TryResolve(out TouchControls touch);
-            _ui.Connect(_service, progress, touch, () => _hub != null && _hub.JumpVisualHeld);
+
+            // Only a build for a play test has it.
+            scope.Services.TryResolve(out IPlayTest playTest);
+            _ui.Connect(_service, progress, touch, () => _hub != null && _hub.JumpVisualHeld, playTest);
         }
 
         private void Update()

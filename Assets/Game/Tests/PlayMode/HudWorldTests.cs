@@ -71,7 +71,7 @@ namespace SpeedRunner.Tests.PlayMode
 
         /// <summary>
         /// Nothing of the HUD enters the middle 840 px below y 132, at a sneaker stand, with the note of the Spin Ring open, and on
-        /// the whole way to the Bank key of plaza 2. Labels, the arrow and "+n" have layers of their own and may.
+        /// the whole way to the Bank key of the last plaza. Labels, the arrow and "+n" have layers of their own and may.
         /// </summary>
         /// <param name="width">Width of the screen.</param>
         /// <returns>The coroutine.</returns>
@@ -101,10 +101,12 @@ namespace SpeedRunner.Tests.PlayMode
             Session.OpenHall("S1");
             bool asked = false;
             int steps = 0;
-            var pilot = new RunPilot(Session.Course) { Yard = YardPlan.StopAndPass };
+            RunPilot pilot = Stage.Pilot();
+            pilot.Yard = YardPlan.StopAndPass;
             pilot.Begin();
             float took = Stage.Drive(pilot, () =>
             {
+                Stage.HeldLevel = QuickEnough(Session.Tavi.Area);
                 if (!asked && Session.Tavi.Area == AreaId.Zone1 && Session.Tavi.M > 5f)
                 {
                     asked = true;
@@ -120,8 +122,9 @@ namespace SpeedRunner.Tests.PlayMode
                 }
 
                 return Session.Phase == RunPhase.Result;
-            }, 90f);
-            Assert.That(took, Is.GreaterThan(0f), "he banks on plaza 2");
+            }, 300f);
+            Assert.That(took, Is.GreaterThan(0f), "the run ends");
+            Assert.That(Session.Rules.WasBanked && Session.Tavi.Area == Road.Behind(Session.Course.LastZone), Is.True, "he comes to the Crown, and not to " + Session.Tavi.Area + " at m " + Session.Tavi.M);
             Assert.That(asked, Is.True);
             Assert.That(found, Is.Empty);
         }
@@ -259,35 +262,29 @@ namespace SpeedRunner.Tests.PlayMode
         }
 
         /// <summary>
-        /// Before the shut gate of plaza 2 the interface offers only what there is: the prize of zone 2. No GO FOR in the plate and over
-        /// the gate, no hint for a zone 3, and the board says in the player's language that the way goes on in the next version.
+        /// Behind every zone but the last one the interface offers both: BANK for the prize of the zone and GO FOR that of the next one. No board
+        /// anywhere on the road says that the way goes on in a later version.
         /// </summary>
-        /// <param name="language">0 English, 1 Vietnamese.</param>
         /// <returns>The coroutine.</returns>
         [UnityTest]
-        public IEnumerator TheShutGateOffersNothing([Values(0, 1)] int language)
+        public IEnumerator EveryPlazaOffersTheNextZone()
         {
             return Through(Script());
 
             IEnumerator Script()
             {
-                Session.Command(UiCommand.SetLanguage, language);
-                Stage.Enter(AreaId.Plaza1, 3f);
-                Stage.Run(0.6f);
-                yield return Settle(0.4f);
-                Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.Hud + "/SplitPlate/Go")), Is.True, "plaza 1 has a way on");
-                Stage.Enter(AreaId.Plaza2, 3f);
-                Stage.Run(0.6f);
-                yield return Settle(0.6f);
-                Assert.That(Session.Hud.Prize, Is.EqualTo(GearTable.Prize(2)), "the prize of zone 2");
-                Assert.That(Session.Hud.NextPrize, Is.EqualTo(0), "no prize behind the gate");
-                Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.Hud + "/SplitPlate/Bank")), Is.True, "BANK in the plate");
-                Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.Hud + "/SplitPlate/Go")), Is.False, "GO FOR in the plate");
-                Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.World + "/Bank")), Is.True, "BANK over the key");
-                Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.World + "/Go")), Is.False, "GO FOR over the gate");
-                Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.World + "/GateSign")), Is.False, "the hint for a zone 3");
-                string board = GameObject.Find("Text of the closed way").GetComponentInChildren<Text>().text.Replace('\n', ' ');
-                Assert.That(board, Is.EqualTo(language == 0 ? "Opens in the next version" : "Sẽ mở ở phiên bản sau"));
+                Assert.That(Session.Course.LastZone, Is.EqualTo(Road.ZoneCount), "the road goes on to the Crown");
+                Assert.That(GameObject.Find("Text of the closed way"), Is.Null, "no board of a shut gate");
+                for (int zone = 1; zone < Road.ZoneCount; zone++)
+                {
+                    Stage.Enter(Road.Behind(zone), 3f);
+                    Stage.Run(0.6f);
+                    yield return Settle(0.4f);
+                    Assert.That(Session.Hud.Prize, Is.EqualTo(GearTable.Prize(zone)), "the prize of zone " + zone);
+                    Assert.That(Session.Hud.NextPrize, Is.EqualTo(GearTable.Prize(zone + 1)), "what the next zone is worth");
+                    Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.Hud + "/SplitPlate/Bank")), Is.True, "BANK in the plate");
+                    Assert.That(UiProbe.IsShown(UiProbe.Find(UiProbe.Hud + "/SplitPlate/Go")), Is.True, Road.Behind(zone) + " has a way on");
+                }
             }
         }
 

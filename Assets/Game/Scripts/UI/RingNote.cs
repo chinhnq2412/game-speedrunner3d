@@ -9,7 +9,7 @@ namespace SpeedRunner.UI
     {
         private const float Shown = 2.4f;
         private const float Pause = 10f;
-        private const float PointerInset = 398f;
+        private const float TextLeft = 124f, TextWidth = 362f, Margins = 32f, Gap = 6f;
 
         private readonly UiContext _ui;
         private readonly RectTransform _root;
@@ -28,7 +28,7 @@ namespace SpeedRunner.UI
             _root = HudFactory.Node("RingNote", parent, rect);
             _plate = HudFactory.Shape("Plate", _root, default, DrawPlate);
             _padlock = HudFactory.Shape("Padlock", _root, UiRect.Around(66f, 66f, 84f, 84f), DrawLock).rectTransform;
-            _text = HudFactory.Paragraph(ui, "Text", _root, new UiRect(124f, 12f, 362f, 108f), UiTokens.Label, UiTokens.Ink);
+            _text = HudFactory.Paragraph(ui, "Text", _root, new UiRect(TextLeft, 12f, TextWidth, 108f), UiTokens.Label, UiTokens.Ink);
             _pop = _root.gameObject.AddComponent<KitPop>();
             _root.gameObject.SetActive(false);
         }
@@ -45,20 +45,24 @@ namespace SpeedRunner.UI
             }
         }
 
+        /// <summary>Puts the note on its place. How high it may get and where its pointer stands follow from the layout.</summary>
         public void Place()
         {
-            HudFactory.Put(_root, Box);
+            Translate();
         }
 
         public void Translate()
         {
-            _text.text = _ui.Text.Get(TextIds.RingNote);
-            float text = _text.preferredHeight;
-            _height = Mathf.Max(_ui.Layout.RingNote.H, text + 32f);
-            Place();
+            HudLayout layout = _ui.Layout;
+
+            // At the left the line under the Speedo stands above it, at the right only the pause button.
+            float room = layout.RingNote.Bottom - (layout.JumpLeft ? layout.Multiplier.Bottom : layout.PauseTouch.Bottom) - Gap;
+            float text = HudFactory.Wrap(_text, _ui.Text.Get(TextIds.RingNote), UiTokens.Label, TextWidth, room - Margins);
+            _height = Mathf.Max(layout.RingNote.H, text + Margins);
+            HudFactory.Put(_root, Box);
             HudFactory.Put(_plate.rectTransform, new UiRect(0f, 0f, Box.W, _height));
             HudFactory.Put(_padlock, UiRect.Around(66f, 0.5f * _height, 84f, 84f));
-            HudFactory.Put(_text.rectTransform, new UiRect(124f, 0.5f * (_height - text), 362f, text));
+            HudFactory.Put(_text.rectTransform, new UiRect(TextLeft, 0.5f * (_height - text), TextWidth, text));
             _plate.Redraw();
         }
 
@@ -90,10 +94,10 @@ namespace SpeedRunner.UI
             }
         }
 
-        private static void DrawPlate(ShapeMesh mesh, float w, float h)
+        private void DrawPlate(ShapeMesh mesh, float w, float h)
         {
             // The pointer at the bottom shows at the Spin Ring button.
-            float x = w - PointerInset - 25f;
+            float x = _ui.Layout.Ring.CentreX - Box.X;
             mesh.Begin();
             mesh.To(x - 32f, h - 12f);
             mesh.To(x + 32f, h - 12f);

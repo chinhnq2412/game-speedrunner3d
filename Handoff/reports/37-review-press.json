@@ -1,0 +1,83 @@
+{
+ "summary": "Independent read-only review of SR-42, first part (rules, co-players, session, data and rule tests of zone 5) by a reviewer that did not make them. Verdict: ready after the fixes, no blocker, two major findings and eight minor ones. All are answered below. The reviewer ran neither Unity nor a test; it read and compared with the copy from before the order.",
+ "files": [
+  "Assets/Game/Data/Areas/zone5.json",
+  "Assets/Game/Scripts/Contracts/Contracts.cs",
+  "Assets/Game/Scripts/Domain/CourseMap.cs",
+  "Assets/Game/Scripts/Domain/CrewBrain.Press.cs",
+  "Assets/Game/Scripts/Domain/CrewDeck.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Press.cs",
+  "Assets/Game/Scripts/Domain/CrewDirector.Road.cs",
+  "Assets/Game/Scripts/Domain/PressClock.cs",
+  "Assets/Game/Scripts/Domain/PressWay.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Playtest/PressPilot.cs",
+  "Assets/Game/Tests/Domain/CrewHallTests.cs",
+  "Assets/Game/Tests/Domain/CrewLaneTests.cs",
+  "Assets/Game/Tests/Domain/CrewSameTests.cs",
+  "Assets/Game/Tests/Domain/PressClockTests.cs"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "Co-players at level 8 walk over plaza 4 beside a Tavi of level 9, never have the time for an opening and stand before the shutter for good. So a Tavi who comes from the hall can be alone for up to 9.8 s, and the rule that nobody enters a zone below its floor level is broken.",
+   "answer": "Fixed. Before a shutter a co-player trains up to the floor level of the zone behind it, out of Tavi's sight or by steps as it warms up. Who is still too slow when it chooses on the plaza takes the prize and begins its next run at the right level. New test NobodyIsTooSlowForTheHall. From the hall, runs with more than 5 s alone went from 9 to 1 of 377 with the numbers of the Editor and to 2 with those of a phone. The longest is still 9.2 s: there Tavi had left all seven behind him in the alley, and nobody was left who could come in before him."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "Several limits of the hall and lane tests lie just above the measured values and accept what the design forbids: more than 0.5 s in Tavi's strip, more than 5 s alone. One summary still promises half a second.",
+   "answer": "Fixed as far as the crew allows. The lane tests hold 0.5 s again for zone 5. The hall tests name the aims of the design, 0.5 s and 5 s, and beside them how many runs may be longer: 1 of 1,000 with a head start and 1 of 60 from the hall for the strip, none and 1 of 150 for being alone. The summary is right. What is left is listed for the owner in WA_HANDOFF.md 3.17."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "In the last 50 m of zone 4 each fixed step can create an object and goes through all runs so far to learn whether somebody makes a mistake in the next zone.",
+   "answer": "Fixed. The deck remembers the answer for the run and the zone."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "The memory test does not cover zone 5.",
+   "answer": "Fixed, see report 38, finding 7."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "The design says that a co-player is never under a head within 0.9 s of its landing. That is neither kept nor checked, and at level 16 it cannot be kept.",
+   "answer": "The test now asks that whoever gets out is out before the heads land; 0.043 s were measured with a head start and 0.009 s from the hall. The sentence of the design is listed as a deviation: the way through a pair leaves only 0.06 s at level 9."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "No test shows that the zones before stay the same now that the hall is behind them.",
+   "answer": "Fixed. New test NothingChangesBeforeTheHall plays the same runs with and without the hall and compares every step. It found an old fault: when Tavi touched a corner, the order of the walls depended on the number of zones, which moved him by about a centimetre. The order is fixed now (CourseMap). Nine of the recorded numbers of CrewSameTests carried that difference and were written down anew; those of the alley did not change."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "LevelNineIsTheFloor only compares lengths and speeds, and its comment is wrong for a running start.",
+   "answer": "Fixed. The test runs both levels from the shutter: level 8 is caught under the first pair and level 9 gets out."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "The automatic player of the build is another class than the one of the rule tests, and only Unity tests prove it. One comment in it is wrong.",
+   "answer": "Fixed. New test TheAutomaticPlayerGetsThrough plays the one of the build at levels 9, 16 and 52. The comment is gone. Both classes keep their name; they are in different namespaces."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "The test of the landing repeats the formula that it tests.",
+   "answer": "Fixed. It asks for fixed times: a hit between 2.365 and 2.395 s after a pair has opened, none before 2.35 s."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "Two co-players in view within a second of the gate are not tested for zone 5.",
+   "answer": "Fixed for the head start, where all runs see two. On foot, a Tavi who does not stop on the plaza is at the gate before most of the others: 30 of 48 runs saw two and 3 saw nobody. That is in the test and is listed for the owner."
+  }
+ ]
+}

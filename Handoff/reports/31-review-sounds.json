@@ -1,0 +1,40 @@
+{
+  "summary": "Independent read-only review of SR-22 (sounds, two pieces of music, loops, captions with a length) by a reviewer that did not write it, on a scratch copy before it came into the project. 15 findings, none blocking. All were answered before the change came into the project.",
+  "files": [
+    "ArtSource/blender/sr_sounds.py",
+    "Assets/Game/Scripts/Contracts/Contracts.cs",
+    "Assets/Game/Scripts/Domain/MusicMix.cs",
+    "Assets/Game/Scripts/Domain/MachineMix.cs",
+    "Assets/Game/Scripts/Domain/SoundCaption.cs",
+    "Assets/Game/Scripts/Gameplay/SoundBoard.cs",
+    "Assets/Game/Scripts/Gameplay/LoopPlayer.cs",
+    "Assets/Game/Scripts/Gameplay/LoopFollower.cs",
+    "Assets/Game/Scripts/Gameplay/SessionEffects.cs",
+    "Assets/Game/Scripts/Gameplay/RunSession.cs",
+    "Assets/Game/Scripts/EditorArt/AudioRules.cs",
+    "Assets/Game/Scripts/Editor/SoundLibrary.cs",
+    "Assets/Game/Scripts/Editor/WorldBuilder.cs",
+    "Assets/Game/Tests/PlayMode/SoundTests.cs"
+  ],
+  "findings": [
+    { "id": 1, "severity": "minor", "what": "The free return of the safety bar is an arrival, so the music of the hall came in for a second in the middle of a run.", "answer": "Repaired: the run's music goes on while the rules say that he returns. SoundTests.TheFreeReturnKeepsTheMusicOfTheRun." },
+    { "id": 2, "severity": "minor", "what": "The arrival played a fall of snow and the cue of the arrival, which has that fall already.", "answer": "Repaired: the burst is silent." },
+    { "id": 3, "severity": "minor", "what": "In Klonk's practice hops the ring is locked from the start: the key and the boot began in the same step.", "answer": "Repaired: only the boot then. SoundTests.TwoWarningsNeverBeginTogether." },
+    { "id": 4, "severity": "minor", "what": "The test of the co-players' steps proved nothing: the captions were off, so no warning was ever seen.", "answer": "Repaired: the captions are on and the test wants more than one warning." },
+    { "id": 5, "severity": "minor", "what": "The two pieces were started one after the other and could drift apart.", "answer": "Repaired: both start with the same sample and run side by side, one of them silent. SoundTests.TheMusicFollowsThePlace compares their places." },
+    { "id": 6, "severity": "minor", "what": "The frozen contract got a new event without a reason written down, and two documents still said that there is no sound.", "answer": "Written down in WA_HANDOFF.md; both lines are corrected." },
+    { "id": 7, "severity": "minor", "what": "The WAV sources take 16 MB while the plan wants the art below 10 MB.", "answer": "Kept and written down: they are sources; the build has them compressed." },
+    { "id": 8, "severity": "minor", "what": "With calmer dangers the boot lands later than its warning ends.", "answer": "Repaired: warnings and their captions take the pace of the danger." },
+    { "id": 9, "severity": "minor", "what": "A cue that has begun rings out behind the pause, for two to three seconds at most.", "answer": "Accepted and written down." },
+    { "id": 10, "severity": "minor", "what": "The cue of the Spin Ring hummed for two seconds, also when Tavi had left the ring at once.", "answer": "Repaired: the cue is a zip of 0.7 s, the loop hums." },
+    { "id": 11, "severity": "minor", "what": "With Less motion or Calm camera nobody heard Tavi arrive.", "answer": "Repaired: he is heard when he stands there. SoundTests.AnArrivalIsHeardOnce." },
+    { "id": 12, "severity": "minor", "what": "The kit has eight voices; steps, snow and co-players could push out a warning.", "answer": "Repaired: twelve voices." },
+    { "id": 13, "severity": "nit", "what": "A greeting was silent, a cheer was heard.", "answer": "Repaired: both, the greeting quieter, at most one in ten seconds." },
+    { "id": 14, "severity": "nit", "what": "The test of the tyre did not say in which phase it was.", "answer": "Repaired." },
+    { "id": 15, "severity": "nit", "what": "Several levels in one second rang one chime each.", "answer": "Repaired: at most one chime a second, like the design says about levels." }
+  ],
+  "notChecked": [
+    "Nobody has listened yet: loudness, taste and tiredness after ten minutes are for a person.",
+    "Latency and loudness on a phone, and the sound with a call or another app's music."
+  ]
+}

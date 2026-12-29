@@ -2,7 +2,7 @@
   "schema": "speedrunner.clips/1",
   "skeleton": "gk-humanoid-22",
   "framesPerSecond": 30,
-  "count": 22,
+  "count": 27,
   "clips": [
     { "name": "idle", "file": "anim-sr-runner", "firstFrame": 5, "lastFrame": 65, "loop": 1, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "smile", "scarf": 0 },
     { "name": "run", "file": "anim-sr-runner", "firstFrame": 70, "lastFrame": 90, "loop": 1, "additive": 0, "leftStep": 0, "rightStep": 10, "speed": 6, "face": "smile", "scarf": 0.85 },
@@ -25,6 +25,11 @@
     { "name": "klonk-lift", "file": "anim-klonk", "firstFrame": 95, "lastFrame": 113, "loop": 0, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 },
     { "name": "klonk-stomp", "file": "anim-klonk", "firstFrame": 118, "lastFrame": 133, "loop": 0, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 },
     { "name": "klonk-stuck", "file": "anim-klonk", "firstFrame": 138, "lastFrame": 162, "loop": 1, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 },
-    { "name": "klonk-spring", "file": "anim-klonk", "firstFrame": 167, "lastFrame": 209, "loop": 0, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 }
+    { "name": "klonk-spring", "file": "anim-klonk", "firstFrame": 167, "lastFrame": 209, "loop": 0, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 },
+    { "name": "klonk-sit", "file": "anim-klonk", "firstFrame": 214, "lastFrame": 274, "loop": 1, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 },
+    { "name": "klonk-drop", "file": "anim-klonk", "firstFrame": 279, "lastFrame": 309, "loop": 0, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 },
+    { "name": "klonk-run", "file": "anim-klonk", "firstFrame": 314, "lastFrame": 330, "loop": 1, "additive": 0, "leftStep": 0, "rightStep": 8, "speed": 19, "face": "", "scarf": 0 },
+    { "name": "klonk-throw", "file": "anim-klonk", "firstFrame": 335, "lastFrame": 367, "loop": 0, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 19, "face": "", "scarf": 0 },
+    { "name": "klonk-cheer", "file": "anim-klonk", "firstFrame": 372, "lastFrame": 412, "loop": 1, "additive": 0, "leftStep": -1, "rightStep": -1, "speed": 0, "face": "", "scarf": 0 }
   ]
 }

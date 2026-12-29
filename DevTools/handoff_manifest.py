@@ -1,7 +1,7 @@
 """Writes or checks Handoff/manifest.sha256: every file of the game and its frozen design that Git would add.
 
-    python3 -I -B /Volumes/PRO-G40/AI-Game-Projects/SpeedRunner3D/DevTools/handoff_manifest.py           write the list
-    python3 -I -B /Volumes/PRO-G40/AI-Game-Projects/SpeedRunner3D/DevTools/handoff_manifest.py --check   compare the files with the list
+    python3 -I -B /Volumes/PRO-G40/AI-Game/AI-Game-Projects/game-speedrunner3d/DevTools/handoff_manifest.py           write the list
+    python3 -I -B /Volumes/PRO-G40/AI-Game/AI-Game-Projects/game-speedrunner3d/DevTools/handoff_manifest.py --check   compare the files with the list
 
 The game has its own Git repository; its files are listed as projects/SpeedRunner3D/..., the name that the Factory uses.
 The list leaves out itself and WA_HANDOFF.md. Generated folders are left out by .gitignore.

@@ -1,0 +1,77 @@
+{
+ "summary": "Independent read-only review of SR-40, first part (road, key floor, area data, saves, Overdrive tiers for nine zones) by a reviewer that did not write it, before the first run in Unity. Verdict: changes requested. It found no defect in the hall, zones 1 to 3, the plazas, the saves or Overdrive in normal play while the gate of plaza 3 is shut. Nine findings, all answered below. The reviewer could run no compile and no test; it read and compared. The crew code is reviewed separately.",
+ "files": [
+  "Assets/Game/Scripts/Contracts/Contracts.cs",
+  "Assets/Game/Data/Areas/zone4.json to zone9.json",
+  "Assets/Game/Scripts/Domain/CourseMap.cs",
+  "Assets/Game/Scripts/Domain/PartDeck.cs",
+  "Assets/Game/Scripts/Domain/PartWalls.cs",
+  "Assets/Game/Scripts/Domain/RoadLine.cs",
+  "Assets/Game/Scripts/Domain/Obstacle.cs",
+  "Assets/Game/Scripts/Domain/RunRules.cs",
+  "Assets/Game/Scripts/Domain/ProgressRules.cs",
+  "Assets/Game/Scripts/Domain/DistrictLight.cs",
+  "Assets/Game/Scripts/Keys",
+  "Assets/Game/Scripts/Floor",
+  "Assets/Game/Scripts/Gameplay",
+  "Assets/Game/Scripts/Editor",
+  "Assets/Game/Shaders",
+  "Assets/Game/Tests"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "WholeRunTests.TheSceneReadsTheDataFiles compared zones 4 to 9 with the course, which knows nothing behind the shut gate: the test had to fail.",
+   "answer": "Repaired: it goes up to the shut gate. That the scene holds all eleven area files and key files is now a check of Audit."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "No run in Unity of this state was on record, and the scenes were older than the code.",
+   "answer": "True at the time of the review: import, both scenes, Audit, EditMode and PlayMode come after it. Their results are in WA_HANDOFF.md section 6."
+  },
+  {
+   "id": 3,
+   "severity": "minor",
+   "what": "Tests that guard the old road gave it only the five old files, while the game loads eleven with a shut gate.",
+   "answer": "Repaired: OldRoadTests reads all eleven files where the gate is shut and finds the same numbers in both float modes. KeyLayoutTests.TheFloorEndsBehindTheThirdPlaza builds the map as the game does."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "A fall outside zone 1 has no end in RunRules. Zones 2 and 3 are walled, so it is out of reach today; in zones 4, 7, 8 and 9 falling is normal play.",
+   "answer": "Written into WA_HANDOFF.md 3.15 as a condition for opening gate 4. SR-41 makes a fall a knock-out."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "Damaged and older lists of zone records had no fast test, and the entrance of zone 6 was left out of its test.",
+   "answer": "Repaired: RulesTests.RepairGivesNineZones (four cases), and zone 6 in LongRunTests.NobodyDropsBesideTheEntrance."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "The map could show a closed zone as cleared, when a save of a later build is opened by this one.",
+   "answer": "Repaired in HudPresenter.FillZones."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The files of the shut zones are read at the start (about 230 KB of text more), and the state texture of each open group grew from 8 to 16 KB.",
+   "answer": "Left as it is. No mesh, texture or material is made for a shut zone. The load time is measured on the phone."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "A few places are still tied to gate 3, and the camera treats zone 3 alone as a slope.",
+   "answer": "Listed in WA_HANDOFF.md 3.15: they change with each zone that is opened."
+  },
+  {
+   "id": 9,
+   "severity": "nit",
+   "what": "Two missing spaces and comments that still spoke of three zones or five files.",
+   "answer": "Repaired."
+  }
+ ]
+}

@@ -6,7 +6,8 @@ namespace SpeedRunner.Domain
     /// <summary>
     /// Back in the hall after a knock-out, counted from the tap: cut at 0.12, drop into a snow drift to 0.30, hidden to 0.45, hop
     /// onto the spawn key to 0.75, control at 0.75, the snow is shaken off to 1.35. With Less motion or Calm camera Tavi stands on
-    /// the spawn key at once and control returns at 0.12. UI_DESIGN.md section 7.
+    /// the spawn key at once and control returns at 0.12. The free return of the Safety bar plays the same at the start of a zone, but
+    /// there control always returns at 0.75, because the run goes on meanwhile. UI_DESIGN.md section 7.
     /// </summary>
     public sealed class ArrivalTimeline
     {
@@ -25,7 +26,9 @@ namespace SpeedRunner.Domain
         private V3 _drift;
         private float _yaw;
         private double _time;
+        private float _control;
         private bool _still;
+        private bool _inRun;
         private bool _given;
 
         /// <summary>Gets whether the arrival runs, the shake included.</summary>
@@ -66,15 +69,26 @@ namespace SpeedRunner.Domain
         /// <param name="spawn">World point of the spawn key.</param>
         /// <param name="yaw">Heading at the spawn, degrees.</param>
         /// <param name="still">True with Less motion or Calm camera.</param>
-        public void Begin(V3 spawn, float yaw, bool still)
+        /// <param name="inRun">
+        /// The run goes on meanwhile. Then control returns as late with that setting as without it: no setting may make a run shorter.
+        /// </param>
+        public void Begin(V3 spawn, float yaw, bool still, bool inRun = false)
         {
             _spawn = spawn;
             _yaw = yaw;
             _still = still;
+            _inRun = inRun;
+            _control = still && !inRun ? Cut : Control;
             _drift = DriftOf(spawn, yaw);
             _time = 0.0;
             _given = false;
             Active = true;
+        }
+
+        /// <summary>Ends it at once: whoever is hit again has no snow left to shake off.</summary>
+        public void Cancel()
+        {
+            Active = false;
         }
 
         /// <summary>Moves Tavi by one fixed step and gives control back. The shake goes on while Tavi may already run.</summary>
@@ -91,14 +105,13 @@ namespace SpeedRunner.Domain
             double before = _time;
             _time += dt;
             TimelineEvents events = Timeline.Passed(before, _time, Cut) ? TimelineEvents.Cut : TimelineEvents.None;
-            float control = _still ? Cut : Control;
             if (!_still)
             {
                 events |= Timeline.Passed(before, _time, Dropped) ? TimelineEvents.Poof : TimelineEvents.None;
                 events |= Timeline.Passed(before, _time, Hop) ? TimelineEvents.Burst : TimelineEvents.None;
             }
 
-            if (Timeline.Passed(before, _time, control))
+            if (Timeline.Passed(before, _time, _control))
             {
                 runner.Place(_spawn, _yaw);
                 _given = true;
@@ -106,10 +119,17 @@ namespace SpeedRunner.Domain
             }
             else if (!_given && _time >= Cut)
             {
-                runner.Script(Feet(), _yaw, RunnerMode.Scripted, dt);
+                V3 feet = _still ? _spawn : Feet();
+                if (_inRun && (events & TimelineEvents.Cut) != 0)
+                {
+                    // The dangers and the crew go on around him: the way from the place of the hit must not look like speed to them.
+                    runner.Place(feet, _yaw);
+                }
+
+                runner.Script(feet, _yaw, RunnerMode.Scripted, dt);
             }
 
-            if (Timeline.Passed(before, _time, _still ? Cut + CapFade : Shaken))
+            if (Timeline.Passed(before, _time, _still ? Math.Max(_control, Cut + CapFade) : Shaken))
             {
                 Active = false;
                 events |= TimelineEvents.Done;

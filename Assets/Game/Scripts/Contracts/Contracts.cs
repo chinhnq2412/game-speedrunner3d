@@ -39,7 +39,10 @@ namespace SpeedRunner.Contracts
         }
     }
 
-    /// <summary>The areas in the order of the road. The three plazas share one data file.</summary>
+    /// <summary>
+    /// The areas in the order of the road: zones have odd numbers, what lies behind a zone has the even number after it. The eight plazas
+    /// share one data file. The Crown is the end of the road; it has neither a Bank key nor a Go gate and is no plaza.
+    /// </summary>
     public enum AreaId
     {
         Hall,
@@ -48,7 +51,66 @@ namespace SpeedRunner.Contracts
         Zone2,
         Plaza2,
         Zone3,
-        Plaza3
+        Plaza3,
+        Zone4,
+        Plaza4,
+        Zone5,
+        Plaza5,
+        Zone6,
+        Plaza6,
+        Zone7,
+        Plaza7,
+        Zone8,
+        Plaza8,
+        Zone9,
+        Crown
+    }
+
+    /// <summary>The order of the road in numbers. Whoever asks for "the next zone" or "every plaza" asks here and names no area.</summary>
+    public static class Road
+    {
+        /// <summary>Number of zones, and number of areas with the hall, the plazas and the Crown.</summary>
+        public const int ZoneCount = 9, AreaCount = (2 * ZoneCount) + 1;
+
+        /// <summary>Asks whether an area is a zone.</summary>
+        /// <param name="area">The area.</param>
+        /// <returns>True for Zone1 to Zone9.</returns>
+        public static bool IsZone(AreaId area)
+        {
+            return ((int)area & 1) == 1;
+        }
+
+        /// <summary>Asks whether an area is a plaza with a Bank key and a Go gate.</summary>
+        /// <param name="area">The area.</param>
+        /// <returns>True for Plaza1 to Plaza8.</returns>
+        public static bool IsPlaza(AreaId area)
+        {
+            return area != AreaId.Hall && area != AreaId.Crown && ((int)area & 1) == 0;
+        }
+
+        /// <summary>Gives the number of the zone an area belongs to.</summary>
+        /// <param name="area">The area.</param>
+        /// <returns>1 to 9 for a zone and for what lies behind it, 0 for the hall.</returns>
+        public static int NumberOf(AreaId area)
+        {
+            return ((int)area + 1) / 2;
+        }
+
+        /// <summary>Gives a zone by its number.</summary>
+        /// <param name="number">1 to 9.</param>
+        /// <returns>Zone1 to Zone9.</returns>
+        public static AreaId Zone(int number)
+        {
+            return (AreaId)((2 * number) - 1);
+        }
+
+        /// <summary>Gives the area behind a zone.</summary>
+        /// <param name="number">Number of the zone, 0 to 9.</param>
+        /// <returns>The hall for 0, Plaza1 to Plaza8, and the Crown for 9.</returns>
+        public static AreaId Behind(int number)
+        {
+            return (AreaId)(2 * number);
+        }
     }
 
     /// <summary>What moves a runner now. Ring is the Spin Ring; Scripted is a return or an arrival.</summary>
@@ -73,7 +135,10 @@ namespace SpeedRunner.Contracts
         KnockOut,
         Result,
         Arrival,
-        Paused
+        Paused,
+
+        /// <summary>The title screen in front of the hall. Nothing in the world moves.</summary>
+        Home
     }
 
     /// <summary>
@@ -84,7 +149,25 @@ namespace SpeedRunner.Contracts
     {
         None,
         Boot,
-        Tyre
+        Tyre,
+
+        /// <summary>Nothing hit him: he left the deck where only clouds are below. Zones 2 to 9.</summary>
+        Fall,
+
+        /// <summary>A padded head of a press landed on him. Zones 5 and 9.</summary>
+        Press,
+
+        /// <summary>He touched the roller at the entry of a belt. Zones 6 and 9.</summary>
+        Roller,
+
+        /// <summary>A padded bolster swept him off the deck. Zones 8 and 9.</summary>
+        Swing,
+
+        /// <summary>Klonk ran after him and has reached him. Zone 9.</summary>
+        Caught,
+
+        /// <summary>He stood in the ring in which a packed snowball came down: it hits the whole ring, as a boot does. Zone 9.</summary>
+        Snowball
     }
 
     /// <summary>How much detail a runner gets: Tavi, one of the nearest co-players, or another co-player.</summary>
@@ -134,7 +217,10 @@ namespace SpeedRunner.Contracts
         NextApron,
         GateEntry,
         LaterArrival,
-        PowderReturn
+        PowderReturn,
+
+        /// <summary>A bar of its battery is gone and it is back at a beacon, or Tavi is and it stands in a safe place behind the same cut.</summary>
+        BeaconReturn
     }
 
     // ---------------------------------------------------------------- level data, schema speedrunner.area/1
@@ -231,6 +317,46 @@ namespace SpeedRunner.Contracts
         public bool hook;
     }
 
+    /// <summary>
+    /// A stretch of a zone with one width. Zones 4 to 9 are made of such parts; they follow one another without a gap, and every border lies
+    /// on an even m, because the rows are 2 m deep.
+    /// </summary>
+    [Serializable]
+    public sealed class PartData
+    {
+        /// <summary>First and last m.</summary>
+        public float[] m;
+
+        /// <summary>Width in metres. Each row stands with its middle on AreaData.bends.</summary>
+        public float width;
+
+        /// <summary>
+        /// One letter for each row, first row first. A: keys of 2 m; B: a key of 3 m at each end; P: 2 m on the left and 3 m on the right; Q: 3 m and
+        /// 2 m; p, q: the same without the key of 2 m, a hole; L: a pair of keys in every lane; "-": no keys.
+        /// </summary>
+        public string rows;
+
+        /// <summary>Number of lanes of the rows L; 0 when it has no such rows.</summary>
+        public int lanes;
+
+        /// <summary>Width of the seam between two lanes in metres.</summary>
+        public float seam;
+
+        /// <summary>True when nothing stands at its sides: who runs over the edge falls.</summary>
+        public bool open;
+
+        /// <summary>Palette group of its keys; empty: the one of the zone.</summary>
+        public string palette;
+    }
+
+    /// <summary>A line of points along a zone. Between two points it is straight, before the first and behind the last one it is level.</summary>
+    [Serializable]
+    public sealed class ProfileData
+    {
+        /// <summary>The m of the points, rising, and the value at each of them in metres.</summary>
+        public float[] m, value;
+    }
+
     /// <summary>The Bank key of a plaza.</summary>
     [Serializable]
     public sealed class BankData
@@ -249,7 +375,7 @@ namespace SpeedRunner.Contracts
         /// <summary>First and last m, and smallest and largest u, of the bar key.</summary>
         public float[] barM, barU;
 
-        /// <summary>First plaza, 1 to 3, whose Go gate is shut because this build has no zone behind it; 0 when every gate is open.</summary>
+        /// <summary>First plaza, 1 to 8, whose Go gate is shut because this build has no zone behind it; 0 when every gate is open.</summary>
         public int shutFrom;
     }
 
@@ -303,7 +429,7 @@ namespace SpeedRunner.Contracts
         public float keepFromArch, ringFromArch;
     }
 
-    /// <summary>The slope of zone 3.</summary>
+    /// <summary>The steep slope of zone 3 and of the first beat of zone 9.</summary>
     [Serializable]
     public sealed class RampData
     {
@@ -333,14 +459,14 @@ namespace SpeedRunner.Contracts
         public int lane;
     }
 
-    /// <summary>The tyres of zone 3.</summary>
+    /// <summary>The tyres of zones 3 and 9.</summary>
     [Serializable]
     public sealed class TyreData
     {
         /// <summary>Metres, m/s and seconds: size, rolling speed, time and distance between two rows.</summary>
         public float diameter, width, speed, period, spacing;
 
-        /// <summary>m where a row starts; time after the gate of the first new row; m of the gantry that lifts the two outer tyres of a row away, so that only the middle one of its lanes rolls on; length of the coral band downhill of a tyre.</summary>
+        /// <summary>m where a row starts; time after the gate of the first new row; m of the gantry that lifts the two outer tyres of a row away, so that only the middle one of its lanes rolls on (0: there is none); length of the coral band downhill of a tyre.</summary>
         public float spawnM, firstSpawn, grabM, bandLength;
 
         /// <summary>m of the rows that are already rolling when Tavi passes the gate.</summary>
@@ -348,6 +474,186 @@ namespace SpeedRunner.Contracts
 
         /// <summary>Lanes that carry a tyre, one text of digits for each row; after the last row it starts again.</summary>
         public string[] loop;
+    }
+
+    /// <summary>The wind of zones 4 and 9: fan columns of the same length, one behind the other, that all blow and rest on one clock.</summary>
+    [Serializable]
+    public sealed class WindData
+    {
+        /// <summary>
+        /// m/s across the road while it blows; seconds of a gust, of the calm behind it and of the spin-up of the fans before the next gust.
+        /// The pause between two gusts is calm and spin together.
+        /// </summary>
+        public float speed, gust, calm, spin;
+
+        /// <summary>Seconds from the start of the clock to the first gust; 0: it begins with one.</summary>
+        public float first;
+
+        /// <summary>m where the first column starts, metres from the start of one column to the next, and length of a column.</summary>
+        public float from, every, length;
+
+        /// <summary>For each column the sign of the u it blows to: 1 hill side, -1 sky side. The fans stand on the other side.</summary>
+        public int[] push;
+
+        /// <summary>So many first columns have a railing: the wind blows nobody over the edge there.</summary>
+        public int railed;
+    }
+
+    /// <summary>Presses over the road, in pairs of the same length, one behind the other, each a little later than the one before it.</summary>
+    [Serializable]
+    public sealed class PressData
+    {
+        /// <summary>Seconds of a cycle: heads up, heads shaking, when one may still pass, heads falling, and closed until they open again.</summary>
+        public float open, shake, drop, down;
+
+        /// <summary>Seconds by which each pair runs later than the one before it.</summary>
+        public float lag;
+
+        /// <summary>m where the first pair starts, metres from the start of one pair to the next, and length of a pair.</summary>
+        public float from, every, length;
+
+        /// <summary>Number of pairs, and of the heads in a pair, one behind the other.</summary>
+        public int count, heads;
+
+        /// <summary>A shutter at m 0 stays shut for the first cycle: he sees all of it before he may run in.</summary>
+        public bool shutter;
+    }
+
+    /// <summary>Moving belts in the lanes of a road: in each block one carries a runner on, the others carry him back.</summary>
+    [Serializable]
+    public sealed class BeltData
+    {
+        /// <summary>Speed of the belt that helps and of the others, in m/s; both are above 0.</summary>
+        public float forward, back;
+
+        /// <summary>Seconds after which another belt helps, and how long before that its lamp says so.</summary>
+        public float period, warn;
+
+        /// <summary>Metres of the slot with the roller at the start of each block, and height of the roller over the road.</summary>
+        public float slot, roller;
+
+        /// <summary>The blocks, first to last.</summary>
+        public BeltBlockData[] blocks;
+    }
+
+    /// <summary>One block of belts, side by side in the lanes of its part of the road.</summary>
+    [Serializable]
+    public sealed class BeltBlockData
+    {
+        /// <summary>m where its slot starts, and its length with the slot.</summary>
+        public float m, length;
+
+        /// <summary>The lane that helps in each period, counted from 1 on the left; behind the last one it begins anew. One number: always that lane.</summary>
+        public int[] order;
+    }
+
+    /// <summary>A road that falls away behind the runner who wakes it.</summary>
+    [Serializable]
+    public sealed class FadeData
+    {
+        /// <summary>Seconds from the first step on a section until the fall begins, and the speed in m/s with which it goes along the rows.</summary>
+        public float wait, speed;
+
+        /// <summary>Seconds after which a touched key falls, and those on solid ground after which all rows are back.</summary>
+        public float touched, back;
+
+        /// <summary>The sections, first to last. Between them the road is solid.</summary>
+        public FadeSectionData[] sections;
+    }
+
+    /// <summary>One section of a road that falls away.</summary>
+    [Serializable]
+    public sealed class FadeSectionData
+    {
+        /// <summary>m where it starts and where it ends, both between two rows.</summary>
+        public float from, to;
+    }
+
+    /// <summary>
+    /// Padded bolsters that swing across the road on long arms, in groups one behind the other. A bolster lies along the road. All of a group
+    /// swing as one, and each group a little later than the one before it.
+    /// </summary>
+    [Serializable]
+    public sealed class SwingData
+    {
+        /// <summary>Seconds of a whole swing, over and back. The way is blocked twice in it.</summary>
+        public float period;
+
+        /// <summary>Metres from the pivot to the middle of a bolster, height of the pivot over the road, and the angle to each side in degrees.</summary>
+        public float arm, pivot, degrees;
+
+        /// <summary>Length of a bolster along the road, and how thick it is.</summary>
+        public float length, thick;
+
+        /// <summary>Its group blocks the way while the middle of a bolster is nearer than this to the middle of the road, in metres.</summary>
+        public float half;
+
+        /// <summary>Seconds after the start at which the first group opens, and by which each group runs later than the one before it.</summary>
+        public float first, lag;
+
+        /// <summary>Seconds before a group blocks the way in which a sign says so.</summary>
+        public float warn;
+
+        /// <summary>The groups, first to last.</summary>
+        public SwingGroupData[] groups;
+    }
+
+    /// <summary>Bolsters over one swept stretch of the road.</summary>
+    [Serializable]
+    public sealed class SwingGroupData
+    {
+        /// <summary>m where the swept stretch starts and where it ends, both between two rows.</summary>
+        public float from, to;
+
+        /// <summary>m of the middle of each bolster.</summary>
+        public float[] bolsters;
+    }
+
+    /// <summary>
+    /// The beacons of a zone: pairs of pillars beside the road, one before each of its beats. They light as Tavi passes between them. A hit
+    /// takes a bar of his battery and leads him back to the last one he has lit.
+    /// </summary>
+    [Serializable]
+    public sealed class BeaconData
+    {
+        /// <summary>m of the pillars of each beacon, and m on the middle of the road at which he hops out of the snow after a hit.</summary>
+        public float[] m, back;
+
+        /// <summary>Bars of the battery; the last one that is lost ends the run.</summary>
+        public int bars;
+    }
+
+    /// <summary>The run of Klonk behind Tavi at the end of the road, and the packed snowballs that he throws.</summary>
+    [Serializable]
+    public sealed class ChaseData
+    {
+        /// <summary>m at which it begins, and metres behind it at which he begins; his speed along the road in m/s, and metres from one step to the next.</summary>
+        public float from, behind, speed, stride;
+
+        /// <summary>m of Tavi at which each ball is thrown and its ring lies still.</summary>
+        public float[] throws;
+
+        /// <summary>Seconds that a ball flies, radius of its ring, height at which it leaves his glove, and how far its way rises over a straight line.</summary>
+        public float flight, ring, glove, arc;
+    }
+
+    /// <summary>The steps at the end of the road, across its whole width. Nobody runs onto them: they stand like a wall.</summary>
+    [Serializable]
+    public sealed class StepsData
+    {
+        /// <summary>m of the front of the first one, how deep each is along the road, and how high.</summary>
+        public float m, depth, rise;
+
+        /// <summary>Number of steps.</summary>
+        public int count;
+    }
+
+    /// <summary>A snow hut on a balcony beside the road. Its doorway faces the road.</summary>
+    [Serializable]
+    public sealed class HutData
+    {
+        /// <summary>Middle of its floor.</summary>
+        public float m, u;
     }
 
     /// <summary>Where the crew stands when Tavi appears at one spawn of the hall.</summary>
@@ -421,18 +727,27 @@ namespace SpeedRunner.Contracts
         public string sun, fill, sky;
     }
 
-    /// <summary>One area file. One shape for hall, islands, plaza, yard and ramp; parts an area does not have stay empty.</summary>
+    /// <summary>One area file. One shape for hall, islands, plaza, yard, ramp and the later zones; parts an area does not have stay empty.</summary>
     [Serializable]
     public sealed class AreaData
     {
-        /// <summary>"speedrunner.area/1"; "hall", "zone1", "plaza", "zone2" or "zone3"; palette group; one letter for each row (plaza and zone 2).</summary>
+        /// <summary>"speedrunner.area/1"; "hall", "plaza", "zone1" to "zone9" or "crown"; palette group; one letter for each row (plaza and zone 2).</summary>
         public string schema, id, palette, rows;
 
         /// <summary>Sparks of one step on this floor, as a factor.</summary>
         public int keyFactor;
 
-        /// <summary>World Z of m = 0, length and width. The plaza leaves originZ at 0, because it is used three times.</summary>
+        /// <summary>World Z of m = 0, length, and width (zones 4 to 9 and Crown: of the widest part). The plaza leaves originZ at 0, because it is used eight times.</summary>
         public float originZ, length, width;
+
+        /// <summary>Zones 4 to 9 and the Crown: the stretches of the road in order, from m 0 to the length.</summary>
+        public PartData[] parts;
+
+        /// <summary>Zones 7 and 9: the u of the centre line. A row of keys stands on its value at the middle of the row, never turned.</summary>
+        public ProfileData bends;
+
+        /// <summary>Zones 7 and 9: the height of the road above its start. These m are metres on the map, and the climb slows nobody.</summary>
+        public ProfileData climb;
 
         /// <summary>Depth of the powder basin under the islands, and seconds from a fall to control again.</summary>
         public float basinDepth, returnTime;
@@ -440,7 +755,7 @@ namespace SpeedRunner.Contracts
         /// <summary>Depth of the snow threshold under each arch, and m of the middle of the first row.</summary>
         public float threshold, firstRowM;
 
-        /// <summary>Radius of a training bay of the hall, and m of the soft barrier of a plaza that lets nobody back into the zone.</summary>
+        /// <summary>Radius of a training bay of the hall, and m of the soft barrier of a plaza or of the Crown that lets nobody back into the zone.</summary>
         public float bayRadius, backBarrierM;
 
         /// <summary>m where this build closes the area with a fence; 0 means open to the end.</summary>
@@ -482,20 +797,47 @@ namespace SpeedRunner.Contracts
         /// <summary>Zone 2: Klonk's clock.</summary>
         public KlonkData klonk;
 
-        /// <summary>Zone 3: the slope.</summary>
+        /// <summary>Zones 3 and 9: the slope that slows a runner. Between from and to m runs along the slope.</summary>
         public RampData ramp;
 
-        /// <summary>Zone 3: the lanes.</summary>
+        /// <summary>Zone 3: the lanes. Zone 9 has them in its first part.</summary>
         public LaneData lanes;
 
         /// <summary>Zone 3: the shelters in order.</summary>
         public ShelterData[] shelters;
 
-        /// <summary>Zone 3: the tyres.</summary>
+        /// <summary>Zones 3 and 9: the tyres.</summary>
         public TyreData tyres;
 
         /// <summary>Zone 3: m of the gantries over the road.</summary>
         public float[] gantriesM;
+
+        /// <summary>Zones 4 and 9: the wind.</summary>
+        public WindData wind;
+
+        /// <summary>Zones 5 and 9: the presses.</summary>
+        public PressData press;
+
+        /// <summary>Zones 6 and 9: the belts.</summary>
+        public BeltData belts;
+
+        /// <summary>Its rows fall behind the runner; null where the road stays.</summary>
+        public FadeData fade;
+
+        /// <summary>Zones 8 and 9: the bolsters.</summary>
+        public SwingData swing;
+
+        /// <summary>Zone 9: the beacons before its beats.</summary>
+        public BeaconData beacons;
+
+        /// <summary>Zone 9: the run of Klonk behind Tavi.</summary>
+        public ChaseData chase;
+
+        /// <summary>The Crown: its steps.</summary>
+        public StepsData steps;
+
+        /// <summary>Zones 4, 7 and 8: the snow huts beside the road, out of which a co-player may come.</summary>
+        public HutData[] huts;
 
         /// <summary>Places of the crew.</summary>
         public CrewPlaceData crew;
@@ -673,6 +1015,112 @@ namespace SpeedRunner.Contracts
 
         /// <summary>World points of the tyres' middles.</summary>
         public IReadOnlyList<V3> Tyres;
+
+        /// <summary>
+        /// Seconds of a danger that pass in one second of the game: 1, or 0.8 with calm dangers. Times in here are the danger's own, so
+        /// whoever compares them with his own time divides by it. It changes only when the dangers begin anew.
+        /// </summary>
+        public float Pace;
+
+        /// <summary>
+        /// The wind: of the first road with fans, and of the one of zone 9 from the step in which Tavi reaches the plaza before it. The same holds
+        /// for Tyres, Presses, PressTime and BeltTime: where two roads have the same danger the later one speaks once he is there.
+        /// </summary>
+        public WindPhase Wind;
+
+        /// <summary>The presses run; and the seconds since they began, in their own time. What each pair does then tells PressClock.PhaseOf.</summary>
+        public bool Presses;
+
+        /// <summary>Seconds since the presses began, in their own time.</summary>
+        public double PressTime;
+
+        /// <summary>Seconds since the belts began to change, in their own time; 0 before. What each block does then tells BeltClock.PhaseOf.</summary>
+        public double BeltTime;
+
+        /// <summary>
+        /// Seconds since the bolsters began to swing, in their own time: those of the first road with bolsters, and of a later one from the step in
+        /// which Tavi reaches the plaza before it. What each group does then tells SwingClock.PhaseOf.
+        /// </summary>
+        public double SwingTime;
+    }
+
+    /// <summary>What one group of bolsters does now. Seconds of the danger, as in DangerView.Pace.</summary>
+    public struct SwingPhase
+    {
+        /// <summary>The bolsters cross the road: nobody gets through.</summary>
+        public bool Blocked;
+
+        /// <summary>The way is open, and the bolsters come soon.</summary>
+        public bool Warns;
+
+        /// <summary>
+        /// Seconds until the way opens, 0 while it is open; until it is blocked, 0 while it is; and for which it has been open, 0 while it is blocked.
+        /// </summary>
+        public float OpensIn, ClosesIn, OpenFor;
+
+        /// <summary>Angle of the arms in degrees, plus on the left as u; and how fast it changes, in degrees per second.</summary>
+        public float Angle, Turn;
+
+        /// <summary>u of the middle of the bolsters, which is that of their shadow too, and its height over the road, in metres.</summary>
+        public float U, Height;
+
+        /// <summary>How fast they cross the road in metres per second, plus to the left.</summary>
+        public float Speed;
+    }
+
+    /// <summary>What one block of belts does now. Seconds of the danger, as in DangerView.Pace.</summary>
+    public struct BeltPhase
+    {
+        /// <summary>Lane that helps, and the one that helps next, counted from 1 on the left. They are the same where nothing changes.</summary>
+        public int Helps, Next;
+
+        /// <summary>Seconds until the next one helps; until the end of the period where nothing changes.</summary>
+        public float ChangesIn;
+
+        /// <summary>The lamp of the next one blinks.</summary>
+        public bool Warns;
+    }
+
+    /// <summary>What a pair of presses does.</summary>
+    public enum PressStep
+    {
+        /// <summary>The heads are up.</summary>
+        Open,
+
+        /// <summary>The heads are still up and shake: they fall soon.</summary>
+        Shake,
+
+        /// <summary>The heads fall.</summary>
+        Drop,
+
+        /// <summary>The heads lie on the floor, and rise at the end.</summary>
+        Down
+    }
+
+    /// <summary>What one pair of presses does now. Seconds of the danger, as in DangerView.Pace.</summary>
+    public struct PressPhase
+    {
+        /// <summary>The step of the cycle.</summary>
+        public PressStep Step;
+
+        /// <summary>Seconds until this step ends; until the pair opens, 0 while it is open or shakes; until the heads fall, 0 while they fall or are down.</summary>
+        public float EndsIn, OpensIn, ClosesIn;
+
+        /// <summary>Metres between the floor and the pad of the heads.</summary>
+        public float Height;
+    }
+
+    /// <summary>What the wind of a zone does now, the same in all its columns. Seconds of the danger, as in DangerView.Pace.</summary>
+    public struct WindPhase
+    {
+        /// <summary>A gust blows in the columns.</summary>
+        public bool Blows;
+
+        /// <summary>Seconds until this gust ends, 0 when none blows; seconds until the next one begins, 0 while one blows.</summary>
+        public float EndsIn, NextIn;
+
+        /// <summary>How fast the fans turn, 0 to 1: 1 while they blow, and rising from 0 in the spin-up before a gust.</summary>
+        public float Spin01;
     }
 
     // ---------------------------------------------------------------- floor and snow
@@ -709,7 +1157,7 @@ namespace SpeedRunner.Contracts
         void SetMarks(IReadOnlyList<MarkArea> marks);
 
         /// <summary>Sinks the Bank key of a plaza.</summary>
-        /// <param name="plaza">Plaza1, Plaza2 or Plaza3.</param>
+        /// <param name="plaza">One of the plazas.</param>
         /// <param name="progress">0 to 1 of the dwell time.</param>
         void SetDwell(AreaId plaza, float progress);
 
@@ -719,6 +1167,23 @@ namespace SpeedRunner.Contracts
         /// <param name="speed">Speed in m/s.</param>
         /// <param name="depth">Depth in metres.</param>
         void Wave(V3 centre, float radius, float speed, float depth);
+
+        /// <summary>
+        /// Moves the keys of a belt to where they are now. A key number belongs to the key that travels, so a key that is pressed or lit stays so.
+        /// </summary>
+        /// <param name="area">Area of the belt.</param>
+        /// <param name="block">Index of its block from 0.</param>
+        /// <param name="lane">Its lane, counted from 1 on the left.</param>
+        /// <param name="metres">Metres it has gone, plus along the road.</param>
+        /// <param name="helps">True for the belt that carries a runner on; its keys show that.</param>
+        /// <param name="behind">Metres by which the picture between two steps is still behind.</param>
+        void Carry(AreaId area, int block, int lane, double metres, bool helps, float behind);
+
+        /// <summary>Lets a key of a road that fades shake, or fall out of it. The snow around it and the lights under it go with it.</summary>
+        /// <param name="key">Key number.</param>
+        /// <param name="shake">How near its fall is, 0 to 1. Its rim turns coral with it.</param>
+        /// <param name="drop">How far its fall has gone, 0 to 1. At 1 it is out of the picture; at 0 it lies in the road again.</param>
+        void Drop(int key, float shake, float drop);
 
         /// <summary>Moves the press envelopes by one fixed step.</summary>
         /// <param name="dt">Length of the step in seconds.</param>
@@ -777,6 +1242,9 @@ namespace SpeedRunner.Contracts
         /// <summary>False while it is not in the world.</summary>
         public bool Drawn;
 
+        /// <summary>True while it sits in the snow beside the road for a breath.</summary>
+        public bool Sits;
+
         /// <summary>The most the place allows; the interface may show less.</summary>
         public LabelKind Label;
 
@@ -820,6 +1288,15 @@ namespace SpeedRunner.Contracts
         /// <summary>Picks the crew of a run.</summary>
         /// <param name="runNumber">Number of the run.</param>
         void BeginRun(int runNumber);
+
+        /// <summary>
+        /// Picks the crew of a run that begins with a head start: two warm up on the apron of the zone, the others come through the gate
+        /// behind Tavi. Place Tavi first.
+        /// </summary>
+        /// <param name="zone">Zone 2 to 9, one that this build has.</param>
+        /// <param name="runNumber">Number of the run, which picks the line-up.</param>
+        /// <param name="tavi">Tavi where the run begins.</param>
+        void BeginRunAt(int zone, int runNumber, in RunnerState tavi);
 
         /// <summary>Tells the director that Tavi entered an area.</summary>
         /// <param name="area">The area.</param>
@@ -869,8 +1346,17 @@ namespace SpeedRunner.Contracts
         /// <summary>A run was begun and not ended; the first bank and the first result were shown.</summary>
         public bool openRun, firstBank, firstResult;
 
-        /// <summary>The three zones in order.</summary>
-        public ZoneRecord[] zones = { new ZoneRecord(), new ZoneRecord(), new ZoneRecord() };
+        /// <summary>Coach marks that are over, bit 0 for mark 1; the Overdrive tier whose notice was shown.</summary>
+        public int tips, overdriveNotice;
+
+        /// <summary>The camera was turned by a finger once.</summary>
+        public bool dragged;
+
+        /// <summary>The nine zones in order. A game that was saved with fewer is filled up when it is read (ProgressRules.Repair).</summary>
+        public ZoneRecord[] zones =
+        {
+            new ZoneRecord(), new ZoneRecord(), new ZoneRecord(), new ZoneRecord(), new ZoneRecord(), new ZoneRecord(), new ZoneRecord(), new ZoneRecord(), new ZoneRecord()
+        };
 
         /// <summary>Setting: "en" or "vi".</summary>
         public string language = "en";
@@ -878,8 +1364,14 @@ namespace SpeedRunner.Contracts
         /// <summary>Setting: crew size, 2 = all, 1 = a few, 0 = none.</summary>
         public int crew = 2;
 
+        /// <summary>Settings: text size 0 to 2 (100, 115, 130 %), button size 0 or 1 (100, 120 %), side of the jump button (0 right, 1 left).</summary>
+        public int textSize, buttonSize, jumpSide;
+
         /// <summary>Settings that are on or off.</summary>
-        public bool nameTags = true, lessMotion, calmCamera, softSnow, autoRun;
+        public bool nameTags = true, lessMotion, calmCamera, softSnow, autoRun, vibration = true;
+
+        /// <summary>Settings that help: one free return in a run, slower dangers, stronger marks of dangers, pictures for the sounds of dangers.</summary>
+        public bool safetyBar, calmDangers, clearDangers, soundCaptions;
 
         /// <summary>Settings: loudness 0 to 1, and a factor for the camera drag.</summary>
         public float sound = 1f, music = 1f, cameraSpeed = 1f;
@@ -904,17 +1396,28 @@ namespace SpeedRunner.Contracts
         /// <returns>True when it was bought.</returns>
         bool TryBuySneakers(int index);
 
+        /// <summary>Buys a trail when it is the next one and there are enough Medals. It is worn at once.</summary>
+        /// <param name="index">Number of the trail as in ProgressData.trails; the first one to buy is 1.</param>
+        /// <returns>True when it was bought.</returns>
+        bool TryBuyTrail(int index);
+
+        /// <summary>Puts on a trail that is owned.</summary>
+        /// <param name="index">Number of the trail, 0 for none.</param>
+        /// <returns>True when it is worn now.</returns>
+        bool WearTrail(int index);
+
         /// <summary>Opens a run and takes its fee.</summary>
         /// <param name="fee">Medals, 0 for a free start.</param>
-        void StartRun(int fee);
+        /// <returns>False when there are not enough Medals; then no run was opened.</returns>
+        bool StartRun(int fee);
 
         /// <summary>Counts that Tavi entered a zone in the open run.</summary>
-        /// <param name="zone">Zone 1 to 3.</param>
+        /// <param name="zone">Zone 1 to 9.</param>
         void EnterZone(int zone);
 
         /// <summary>Ends the open run: Medals, records and the closed run in one write.</summary>
         /// <param name="prize">Medals won, 0 after a knock-out.</param>
-        /// <param name="lastClearedZone">1 to 3, or 0.</param>
+        /// <param name="lastClearedZone">1 to 9, or 0.</param>
         /// <param name="zoneTimes">Seconds of the zones cleared in this run, zone 1 first; 0 for a zone that was not cleared. May be null.</param>
         void EndRun(int prize, int lastClearedZone, IReadOnlyList<float> zoneTimes);
 
@@ -929,7 +1432,7 @@ namespace SpeedRunner.Contracts
 
     // ---------------------------------------------------------------- interface
 
-    /// <summary>What a button asks for. The number of the event is an index: of a pair, a language or a crew size.</summary>
+    /// <summary>What a button asks for. The number of the event is an index: of a pair, a trail, a zone, a language or a crew size.</summary>
     public enum UiCommand
     {
         Pause,
@@ -942,7 +1445,46 @@ namespace SpeedRunner.Contracts
         GiveUp,
         BuySneakers,
         SetLanguage,
-        SetCrew
+        SetCrew,
+
+        /// <summary>RUN on the title screen: to the hall.</summary>
+        LeaveHome,
+
+        /// <summary>HOME in the hall: back to the title screen.</summary>
+        ToHome,
+        BuyTrail,
+        WearTrail,
+
+        /// <summary>A head start of the map; the number is the zone.</summary>
+        StartAtZone,
+
+        /// <summary>The second confirmation of the Overdrive panel.</summary>
+        TakeOverdrive,
+
+        /// <summary>The notice that Overdrive is ready was shown; the number is the tier.</summary>
+        NoticeSeen,
+
+        /// <summary>The second confirmation in the settings of the title screen: a new game with the same settings.</summary>
+        ResetProgress,
+
+        /// <summary>A coach mark is over; the number is the mark, 1 to 7.</summary>
+        TipSeen,
+
+        /// <summary>All coach marks come again.</summary>
+        ShowTips
+    }
+
+    /// <summary>What the map says about one zone.</summary>
+    public struct ZoneCard
+    {
+        /// <summary>Medals for clearing it, Medals for a head start there, and the speed it asks for in km/h.</summary>
+        public int Prize, Fee, NeedKmH;
+
+        /// <summary>0 ready, 1 risky, 2 too fast, as in HudModel.Hint.</summary>
+        public int Hint;
+
+        /// <summary>It is part of this version; a run may begin there; it was cleared once.</summary>
+        public bool Built, Open, Cleared;
     }
 
     /// <summary>Everything the interface shows during play.</summary>
@@ -957,7 +1499,7 @@ namespace SpeedRunner.Contracts
         /// <summary>Speed level, Medals, speed in km/h.</summary>
         public int Level, Medals, KmH;
 
-        /// <summary>Next zone 1 to 3, speed it asks for in km/h, and the hint: 0 ready, 1 risky, 2 too fast.</summary>
+        /// <summary>Next zone 1 to 9, speed it asks for in km/h, and the hint: 0 ready, 1 risky, 2 too fast.</summary>
         public int NextZone, NeedKmH, Hint;
 
         /// <summary>Medals that are safe when Tavi banks now, and Medals after one more zone.</summary>
@@ -987,11 +1529,53 @@ namespace SpeedRunner.Contracts
         /// <summary>Tavi is past the last fence of the yard: the arrow calls him back to nothing, but a ring there still counts.</summary>
         public bool DangerPassed;
 
+        /// <summary>
+        /// Danger that comes from behind Tavi, where the picture does not reach: 0 none, 1 a road that falls away, 2 Klonk. It has a marker of its
+        /// own, so DangerNear does not count it.
+        /// </summary>
+        public int Behind;
+
+        /// <summary>Metres from Tavi back to that danger; 0 when there is none.</summary>
+        public float BehindMetres;
+
         /// <summary>Klonk is so high in front of Tavi that his head needs the place of the plate at the top.</summary>
         public bool ClearTop;
 
         /// <summary>The saved game: 0 fine, 1 not written yet and tried again, 2 nothing of this session can be written.</summary>
         public int SaveNotice;
+
+        /// <summary>The nine zones of the map, zone 1 first. One list that is filled again; null before the first frame.</summary>
+        public ZoneCard[] Zones;
+
+        /// <summary>Level that the next Overdrive tier asks for; 0 when this version has no further tier.</summary>
+        public int OverdriveLevel;
+
+        /// <summary>Spark factor of the present Overdrive tier and of the next one.</summary>
+        public float OverdriveNow, OverdriveThen;
+
+        /// <summary>Safety bar: 0 it is off, 1 the free return of this run is there, 2 it was used.</summary>
+        public int Safety;
+
+        /// <summary>Sound of a danger as a picture: 0 none, 1 boot, 2 tyre, 3 fan, 4 press, 5 belt. And its side: -1 left, 0 ahead, 1 right.</summary>
+        public int Caption, CaptionSide;
+
+        /// <summary>For the coach marks, counted since the start of the app: Tavi's steps, and gaps that he jumped.</summary>
+        public int StepsTaken, GapsCleared;
+
+        /// <summary>The next gap of the zone is near enough to say how to jump; a finger turns the camera in this moment.</summary>
+        public bool GapAhead, ViewTurns;
+
+        /// <summary>
+        /// Battery of zone 9: the bars that are left, and those at its start, 3 or with the Safety bar 4. BarsFull is 0 outside zone 9: then Safety
+        /// has its chip.
+        /// </summary>
+        public int Bars, BarsFull;
+
+        /// <summary>
+        /// Beacons of zone 9: the number of the last lit one, 0 for none, and how many there are. A number that rises is told to the player, so it
+        /// stays as it is while Tavi comes back to a lit one. Both are 0 outside zone 9.
+        /// </summary>
+        public int Beacon, Beacons;
     }
 
     /// <summary>What a result panel shows.</summary>
@@ -1006,11 +1590,23 @@ namespace SpeedRunner.Contracts
         /// <summary>What knocked Tavi out.</summary>
         public HitCause Cause;
 
+        /// <summary>The zone in which it happened, 1 to 9.</summary>
+        public int Zone;
+
         /// <summary>Medals won, Medals missing for the next pair, and who was first at the arch (as FirstAtArch).</summary>
         public int Prize, NextPairMissing, First;
 
         /// <summary>Co-players that ran in this run.</summary>
         public int[] RanWith;
+
+        /// <summary>Tavi has reached the end of zone 9: the finish takes the place of the panel. And it was the first time, which rolls the credits.</summary>
+        public bool Finished, FirstFinish;
+
+        /// <summary>For the finish: the time that it shows, in seconds.</summary>
+        public float Seconds;
+
+        /// <summary>For the finish: Tavi's speed level, which also says whether an Overdrive can be taken.</summary>
+        public int Level;
     }
 
     /// <summary>Turns world points into canvas points.</summary>
@@ -1030,6 +1626,12 @@ namespace SpeedRunner.Contracts
     {
         /// <summary>Raised by a button: the command and its number.</summary>
         event Action<UiCommand, int> Command;
+
+        /// <summary>Raised by every button that a finger presses, just before it does what it is for: it clicks.</summary>
+        event Action Tapped;
+
+        /// <summary>Gets a value indicating whether a screen hides the whole world, so that the camera need not draw it.</summary>
+        bool CoversWorld { get; }
 
         /// <summary>Gives the camera that places the labels in the world.</summary>
         /// <param name="screen">The map from world to canvas.</param>

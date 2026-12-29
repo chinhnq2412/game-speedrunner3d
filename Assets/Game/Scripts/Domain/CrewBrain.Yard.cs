@@ -74,6 +74,9 @@ namespace SpeedRunner.Domain
         private const float EndAside = 1.35f;
         private const float EndStep = 1.65f;
 
+        // Seconds of Klonk that pass in one second of the runners: his rings lock and land later when he is calm.
+        private float _pace = 1f;
+
         private int _box;
         private int _locks;
         private int _locksNeeded;
@@ -119,6 +122,7 @@ namespace SpeedRunner.Domain
         private RunnerInput ThinkYard(in RunnerState self, in RunnerState tavi, in DangerView danger)
         {
             AreaData yard = _map.Data(AreaId.Zone2);
+            _pace = DangerClock.PaceOf(danger);
             NoticeLock(danger, yard);
             while (_box < yard.boxes.Length && Opens(yard, _box) && self.M > yard.boxes[_box].fence + FenceMargin * 0.8f)
             {
@@ -187,15 +191,15 @@ namespace SpeedRunner.Domain
         private void NoteRings(in RunnerState tavi, in DangerView danger, AreaData yard, bool card)
         {
             float keep = card ? yard.klonk.ring + 1f : yard.crew.keepFromRing + RoundMargin;
-            bool marked = danger.Marks != null && danger.Marks.Count > 0;
+            bool marked = KlonkClock.TryRing(danger, out MarkArea ring);
             if (marked)
             {
-                KeepAway(_map.ToWorld(AreaId.Zone2, danger.Marks[0].M, danger.Marks[0].U), keep);
+                KeepAway(_map.ToWorld(AreaId.Zone2, ring.M, ring.U), keep);
             }
 
             bool practice = OnlyPractice();
             _practiceSeen |= practice && (danger.BootDown || (marked && danger.RingLocked));
-            if (practice && !_practiceSeen && (tavi.Area != AreaId.Zone2 || tavi.M < PracticeUntilM))
+            if (practice && !_practiceSeen && (tavi.Area != AreaId.Zone2 || tavi.M < PracticeUntilM / _pace))
             {
                 KeepAway(_map.ToWorld(AreaId.Zone2, yard.practice[0], yard.practice[1]), keep);
             }
@@ -230,18 +234,18 @@ namespace SpeedRunner.Domain
         // Seen, or Tavi is so far into the yard that the ring must have locked.
         private bool HasPractised(in RunnerState tavi)
         {
-            return _practiceSeen || tavi.Area > AreaId.Zone2 || (tavi.Area == AreaId.Zone2 && tavi.M >= PracticeUntilM);
+            return _practiceSeen || tavi.Area > AreaId.Zone2 || (tavi.Area == AreaId.Zone2 && tavi.M >= PracticeUntilM / _pace);
         }
 
         // Counts the rings that lock on Tavi in the present box, and remembers in which boxes there was one. The hop to a keeper spot and
         // the practice mark are no such rings. When Tavi has gone on, it waits its 6 s here.
         private void NoticeLock(in DangerView danger, AreaData yard)
         {
-            bool locked = danger.RingLocked && danger.Marks != null && danger.Marks.Count > 0;
-            if (locked && !_wasLocked && !OnSpot(yard, danger.Marks[0]))
+            bool locked = KlonkClock.TryRing(danger, out MarkArea ring) && danger.RingLocked;
+            if (locked && !_wasLocked && !OnSpot(yard, ring))
             {
-                float m = danger.Marks[0].M;
-                bool aimed = !IsPractice(yard, danger.Marks[0]);
+                float m = ring.M;
+                bool aimed = !IsPractice(yard, ring);
                 for (int i = 0; i < yard.boxes.Length; i++)
                 {
                     if (m >= yard.boxes[i].line - yard.klonk.ring && m <= yard.boxes[i].fence + yard.klonk.ring)
@@ -276,12 +280,11 @@ namespace SpeedRunner.Domain
         private bool TryLeaveRing(in RunnerState self, in DangerView danger, AreaData yard, bool passes, out RunnerInput input)
         {
             input = default;
-            if (!danger.RingLocked || danger.Marks == null || danger.Marks.Count == 0)
+            if (!KlonkClock.TryRing(danger, out MarkArea ring) || !danger.RingLocked)
             {
                 return false;
             }
 
-            MarkArea ring = danger.Marks[0];
             float dm = self.M - ring.M;
             float du = self.U - ring.U;
             float distance = (float)Math.Sqrt(dm * dm + du * du);
@@ -578,9 +581,9 @@ namespace SpeedRunner.Domain
             float keep = yard.klonk.ring + 1f;
             for (int round = 0; round < 2; round++)
             {
-                if (danger.Marks != null && danger.Marks.Count > 0)
+                if (KlonkClock.TryRing(danger, out MarkArea ring))
                 {
-                    KeepFrom(danger.Marks[0].M, danger.Marks[0].U, keep, self, box, ref m, ref u);
+                    KeepFrom(ring.M, ring.U, keep, self, box, ref m, ref u);
                 }
 
                 _map.ToRoad(AreaId.Zone2, danger.Boot.X, danger.Boot.Z, out float bootM, out float bootU);
@@ -623,12 +626,11 @@ namespace SpeedRunner.Domain
             input = default;
             BoxData box = yard.boxes[_box];
             _stepsIn &= danger.RingLocked;
-            if (!danger.RingLocked || danger.Marks == null || danger.Marks.Count == 0 || self.M < box.line || tavi.Area != AreaId.Zone2 || tavi.M < box.line)
+            if (!KlonkClock.TryRing(danger, out MarkArea ring) || !danger.RingLocked || self.M < box.line || tavi.Area != AreaId.Zone2 || tavi.M < box.line)
             {
                 return false;
             }
 
-            MarkArea ring = danger.Marks[0];
             float dm = self.M - ring.M;
             float du = self.U - ring.U;
             float distance = (float)Math.Sqrt(dm * dm + du * du);
@@ -640,7 +642,7 @@ namespace SpeedRunner.Domain
             float wayM = goalDm - dm;
             float wayU = goalDu - du;
             float way = (float)Math.Sqrt(wayM * wayM + wayU * wayU);
-            if (!_stepsIn && distance > depth && way > _top * Math.Max(0f, ring.TimeLeft - 0.2f))
+            if (!_stepsIn && distance > depth && way > _top * Math.Max(0f, ring.TimeLeft / _pace - 0.2f))
             {
                 return false;
             }

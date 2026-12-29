@@ -103,7 +103,7 @@ namespace SpeedRunner.Tests.Domain
             while (fall.Tumble01 < 1f)
             {
                 fall.Drive(game.Tavi, game.Course, Tick);
-                Assert.That(Flat(game.Tavi.State.Feet, boot), Is.GreaterThan(1.2f), "at " + fall.Elapsed + " s");
+                Assert.That(Flat(game.Tavi.State.Feet, boot), Is.GreaterThan(1.65f), "at " + fall.Elapsed + " s");
             }
         }
 
@@ -249,7 +249,7 @@ namespace SpeedRunner.Tests.Domain
                 if (change > most)
                 {
                     most = change;
-                    worst = trial.Game.Rules.Phase + " in " + tavi.Area + " at m " + tavi.M;
+                    worst = trial.Game.Rules.Phase + " in " + tavi.Area + " at m " + tavi.M + ", u " + tavi.U + ", view turned to " + trial.Pose.Yaw + ": up " + (nowRise - rise) + ", back " + (nowRecede - recede);
                 }
 
                 height = nowHeight;
@@ -263,7 +263,7 @@ namespace SpeedRunner.Tests.Domain
             height = trial.Pose.At.Y;
             distance = Flat(trial.Pose.At, trial.Game.Tavi.State.Feet);
             var bot = new TaviBot(trial.Game, TaviStyle.Typical, 5);
-            bool ended = trial.Until(bot.Next, () => { Look(); return trial.Game.Rules.Phase == RunPhase.Result; }, 150f);
+            bool ended = trial.Until(bot.Next, () => { Look(); return trial.Game.Rules.Phase == RunPhase.Result; }, 200f);
             Assert.That(ended, Is.True, "the run ends");
             if (!trial.Game.Rules.WasBanked)
             {
@@ -280,7 +280,7 @@ namespace SpeedRunner.Tests.Domain
         public void EveryFloorGivesSparks()
         {
             var course = new GameLoop(Saved(0)).Course;
-            foreach (AreaId area in Enum.GetValues(typeof(AreaId)))
+            for (AreaId area = AreaId.Hall; area <= Road.Behind(course.LastZone); area++)
             {
                 Assert.That(ProgressRules.SparksPerStep(Saved(0), course.Data(area).keyFactor), Is.GreaterThan(0.0), area.ToString());
             }

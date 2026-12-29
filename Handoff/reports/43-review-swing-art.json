@@ -1,0 +1,87 @@
+{
+ "summary": "Independent read-only review of SR-45, first part (view, scene, models, camera, sounds and tests of zone 8) by a reviewer that did not make them. It read the draft before anything had run in Unity. Verdict: not ready to carry over as finished, no blocker, three major findings and eight minor ones, and a note for zone 9. All are answered below. The reviewer could not judge frame cost, the look of shades and coral rows at night, the sky and the sounds: those are left to the PlayMode tests, the stills and the play test. Rules and co-players have a review of their own.",
+ "files": [
+  "Assets/Game/Scripts/Domain/SwingClock.cs",
+  "Assets/Game/Scripts/Gameplay/SwingView.cs",
+  "Assets/Game/Scripts/Gameplay/KnockOutPlace.cs",
+  "Assets/Game/Scripts/Gameplay/SpeedCamera.cs",
+  "Assets/Game/Scripts/Gameplay/HudPresenter.cs",
+  "Assets/Game/Scripts/Gameplay/RunSession.cs",
+  "Assets/Game/Scripts/Gameplay/SessionEffects.cs",
+  "Assets/Game/Scripts/Editor/SwingPlan.cs",
+  "Assets/Game/Scripts/Editor/SwingMeshes.cs",
+  "Assets/Game/Scripts/Floor/SwingShades.cs",
+  "Assets/Game/Shaders/SRShade.shader",
+  "Assets/Game/Tests/PlayMode/SwingViewTests.cs",
+  "Assets/Game/Data/Text/text.json",
+  "ArtSource/blender/sr_swing_props.py"
+ ],
+ "findings": [
+  {
+   "id": 1,
+   "severity": "major",
+   "what": "After a hit the camera of the result stands in the path of the bolsters; its search for a free place knows walls only.",
+   "answer": "Fixed. SwingRoom knows the ring of the pads and the legs of the portals, and KnockOutPlace.OrbitOfFall asks it. Counted with a copy of the camera's numbers: no pad within 0.3 m of the standing camera any more (814 of 5,880 cases before). On its way of 0.4 s it still passes through a leg in about 1.6% of the cases: named in WA_HANDOFF.md."
+  },
+  {
+   "id": 2,
+   "severity": "major",
+   "what": "The warning comes 0.2 s before contact instead of 0.9 s, and the arrow at the edge of the picture is missing.",
+   "answer": "Fixed. The whoosh is heard quietly 0.9 s ahead and again, louder, at the crossing. The arrow points at the next pad until the way opens (SwingClock.TryThreat)."
+  },
+  {
+   "id": 3,
+   "severity": "major",
+   "what": "No test drives the view of the swings.",
+   "answer": "Fixed. New SwingWorldTests in the built scene: places of the pads against the clock, lamps, coral rows, trails with and without 'Less motion', pause, free return."
+  },
+  {
+   "id": 4,
+   "severity": "minor",
+   "what": "All bolsters jump as Tavi crosses the gate when 'Calm dangers' was changed on the way.",
+   "answer": "Fixed. This clock changes its pace only and never begins anew."
+  },
+  {
+   "id": 5,
+   "severity": "minor",
+   "what": "In the game a zone without swings has an empty block instead of none, so the clock never counts as the first one.",
+   "answer": "Fixed at the root for all zones: AreaFiles.LeaveOutEmpty takes empty blocks away as the file is read (since SR-43)."
+  },
+  {
+   "id": 6,
+   "severity": "minor",
+   "what": "Pads and arms cover Tavi for a moment just behind a group.",
+   "answer": "Fixed. A group between the camera and Tavi fades; the one that he is in stays solid."
+  },
+  {
+   "id": 7,
+   "severity": "minor",
+   "what": "The floor lamps lie on letters.",
+   "answer": "Fixed. They lie on the outer corner of the key, 0.53 m from both edges. Named as a deviation from picture 32."
+  },
+  {
+   "id": 8,
+   "severity": "minor",
+   "what": "A swept Tavi gives two strong vibrations.",
+   "answer": "Fixed. One, with the hit."
+  },
+  {
+   "id": 9,
+   "severity": "minor",
+   "what": "'Clear dangers' does not strengthen the shades of the bolsters.",
+   "answer": "Fixed. A quarter stronger; the shades below feet stay as they are."
+  },
+  {
+   "id": 10,
+   "severity": "minor",
+   "what": "Deviations that nobody had named: no real shadow, no rim light, legs of the portals at 9.6 m, blocked half-width 4.15 m.",
+   "answer": "Partly changed. The bolsters cast a shadow and the legs stand at 9.4 m. The half-width stays 4.15 m, or level 29 has no way through. The rim light is missing: named in WA_HANDOFF.md."
+  },
+  {
+   "id": 11,
+   "severity": "minor",
+   "what": "A tip speaks of an island where there are rests, and a comment has a wrong angle.",
+   "answer": "Fixed, in both languages."
+  }
+ ]
+}

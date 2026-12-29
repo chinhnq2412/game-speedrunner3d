@@ -13,8 +13,9 @@ Shader "SR/Mark"
         _Fill("Cover of the inside", Range(0, 1)) = 0.24
         _Progress("Time run off, 0 to 1", Range(0, 1)) = 0
         _Flow("Speed of the chevrons", Float) = 1.2
+        _Phase("Way of the chevrons besides that, 0 to 1", Float) = 0
         _Opacity("Opacity", Range(0, 1)) = 1
-        _Lift("Vertex colour: height in metres at which it begins, and at which it is full", Vector) = (-2, -1, 0, 0)
+        _Lift("Vertex colour that fades out upwards: its opacity where it begins, and where it is full", Vector) = (3, 2, 0, 0)
     }
 
     SubShader
@@ -42,6 +43,7 @@ Shader "SR/Mark"
                 half4 _Tooth;
                 float4 _Size;
                 float4 _Lift;
+                float _Phase;
                 half _Shape;
                 half _Fill;
                 half _Progress;
@@ -53,7 +55,7 @@ Shader "SR/Mark"
             {
                 float3 positionOS : POSITION;
                 half4 colour : COLOR;
-                float2 at : TEXCOORD0;
+                float4 at : TEXCOORD0;          // place in metres; a band may bring its own half width and half length
             };
 
             struct Varyings
@@ -61,7 +63,7 @@ Shader "SR/Mark"
                 float4 positionCS : SV_POSITION;
                 float4 place : TEXCOORD0;       // world point, vertex fog
                 half4 colour : TEXCOORD1;
-                float2 at : TEXCOORD2;
+                float4 at : TEXCOORD2;
             };
 
             Varyings Vertex(Attributes input)
@@ -71,7 +73,7 @@ Shader "SR/Mark"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.place = float4(positionWS, ComputeFogFactor(output.positionCS.z));
                 output.colour = half4(SRToLinear(input.colour.rgb), input.colour.a);
-                output.at = input.at;
+                output.at = float4(input.at.xy, input.at.z > 0.0 ? input.at.zw : _Size.xy);
                 return output;
             }
 
@@ -83,20 +85,24 @@ Shader "SR/Mark"
                 paint.tooth = _Tooth.rgb;
                 paint.fill = _Fill;
                 paint.progress = _Progress;
-                float pixel = max(length(float4(ddx(input.at), ddy(input.at))) * 0.7071, 0.001);
+                paint.clear = _SRClear;
+                float2 at = input.at.xy;
+                float pixel = max(length(float4(ddx(at), ddy(at))) * 0.7071, 0.001);
                 float4 colour = float4(input.colour);
                 if (_Shape > half(1.5))
                 {
-                    colour = SRMarkBand(paint, input.at, _Size.xy, _Size.z, frac(_Time.y * float(_Flow)), pixel);
+                    colour = SRMarkBand(paint, at, input.at.zw, _Size.z, frac(_Time.y * float(_Flow) + _Phase), pixel);
+                    colour.a *= float(input.colour.a);
                 }
                 else if (_Shape > half(0.5))
                 {
-                    colour = SRMarkRing(paint, input.at, _Size.x, _Size.y, _Size.z, pixel);
+                    colour = SRMarkRing(paint, at, _Size.x, _Size.y, _Size.z, pixel);
                 }
                 else
                 {
-                    // The light over the Bank key hangs above the heads: it must not paint the runners who wait beside it.
-                    colour.a *= smoothstep(_Lift.x, _Lift.y, input.place.y);
+                    // The light over the Bank key hangs above the heads: it must not paint the runners who wait beside it. It grows weaker
+                    // with the height above its foot, so its own opacity tells that height on every plaza, however high the road is there.
+                    colour.a *= smoothstep(-_Lift.x, -_Lift.y, -colour.a);
                 }
 
                 return half4(SRFog(half3(colour.rgb), input.place.xyz, half(input.place.w)), half(colour.a) * _Opacity);

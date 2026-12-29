@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75235a0fe8f2a4d5a99ebbb7f1d14617, type: 3}
+  m_Name: SR_AudioCues
+  m_EditorClassIdentifier: GameFactory.GameKit.Runtime::GameFactory.GameKit.Runtime.AudioCueLibrary
+  _cues:
+  - Id: sfx-bank
+    Clip: {fileID: 8300000, guid: 1d42e863792454ebbac8d16443912c87, type: 3}
+    Volume: 1
+  - Id: sfx-bar-lost
+    Clip: {fileID: 8300000, guid: b992b6efe3ef84c299482891dfcdfada, type: 3}
+    Volume: 1
+  - Id: sfx-beacon
+    Clip: {fileID: 8300000, guid: e651f7bee82fc4e5fb58810f25c3ed01, type: 3}
+    Volume: 1
+  - Id: sfx-belt-roller
+    Clip: {fileID: 8300000, guid: 2c36f9b6c6bf44ceaa27e0e5c1d02932, type: 3}
+    Volume: 1
+  - Id: sfx-belt-tick
+    Clip: {fileID: 8300000, guid: f59b7161910084df4882a0cd7702d2c1, type: 3}
+    Volume: 1
+  - Id: sfx-crew-cheer
+    Clip: {fileID: 8300000, guid: 3f9afdbfb126a4897b12eb48c158c8f6, type: 3}
+    Volume: 1
+  - Id: sfx-equip
+    Clip: {fileID: 8300000, guid: 1e9e0d9a7680a49bba91179b74f63f52, type: 3}
+    Volume: 1
+  - Id: sfx-fade-crackle
+    Clip: {fileID: 8300000, guid: 07411476ee4dc46c29ab91b613bf9a1b, type: 3}
+    Volume: 1
+  - Id: sfx-fade-tick
+    Clip: {fileID: 8300000, guid: 565d547478e0241a1a18f8ab4cc7b8c9, type: 3}
+    Volume: 1
+  - Id: sfx-fan-spin
+    Clip: {fileID: 8300000, guid: c3cec79dfd85f4dd49a6491feeaef2d7, type: 3}
+    Volume: 1
+  - Id: sfx-finish
+    Clip: {fileID: 8300000, guid: 9563cacbf21234d2abe1f050e8eeb645, type: 3}
+    Volume: 1
+  - Id: sfx-go
+    Clip: {fileID: 8300000, guid: 7e0971c9b75c84531a3c661f11f804d9, type: 3}
+    Volume: 1
+  - Id: sfx-jump
+    Clip: {fileID: 8300000, guid: 1c744cd9f7367410293b1188f05ae01f, type: 3}
+    Volume: 1
+  - Id: sfx-klonk-key
+    Clip: {fileID: 8300000, guid: 1f845ab1156f54befadc734973945183, type: 3}
+    Volume: 1
+  - Id: sfx-klonk-lift
+    Clip: {fileID: 8300000, guid: 0aebdc162d3144efd99b5d45fc5d35d3, type: 3}
+    Volume: 1
+  - Id: sfx-klonk-run
+    Clip: {fileID: 8300000, guid: 5c652d9c1f16b4ff58a8c6e98aff62fb, type: 3}
+    Volume: 1
+  - Id: sfx-klonk-stomp
+    Clip: {fileID: 8300000, guid: 4695ef4955d8b448d8745ee49c797dc3, type: 3}
+    Volume: 1
+  - Id: sfx-knockout
+    Clip: {fileID: 8300000, guid: c28ee46322ffd4f3a9d93bf1e3059ce7, type: 3}
+    Volume: 1
+  - Id: sfx-land
+    Clip: {fileID: 8300000, guid: 402f8d2202daf4cd08b28500bdfe11ff, type: 3}
+    Volume: 1
+  - Id: sfx-level
+    Clip: {fileID: 8300000, guid: 2e2ad4811eb594a4fa0571afef0d3dbd, type: 3}
+    Volume: 1
+  - Id: sfx-machines
+    Clip: {fileID: 8300000, guid: e2c23138d8b3447f6b631db0b3a66e30, type: 3}
+    Volume: 1
+  - Id: sfx-overdrive
+    Clip: {fileID: 8300000, guid: 5e7bba0e8908d4dfeba1456f9bcd36ee, type: 3}
+    Volume: 1
+  - Id: sfx-press-land
+    Clip: {fileID: 8300000, guid: 42f8f5a2d02a24e6fa599897c2cc99ab, type: 3}
+    Volume: 1
+  - Id: sfx-press-lift
+    Clip: {fileID: 8300000, guid: 12f0e04ca7be74550ae4b885628d2bb8, type: 3}
+    Volume: 1
+  - Id: sfx-press-shake
+    Clip: {fileID: 8300000, guid: 83d7ea17eda0d40398eba0985119e785, type: 3}
+    Volume: 1
+  - Id: sfx-respawn
+    Clip: {fileID: 8300000, guid: a765adbc3f4984a3793fc85a27839db8, type: 3}
+    Volume: 1
+  - Id: sfx-snow-fall
+    Clip: {fileID: 8300000, guid: 040ffb52836db43f185533610de48f44, type: 3}
+    Volume: 1
+  - Id: sfx-snow-land
+    Clip: {fileID: 8300000, guid: 16afa57fef01a49ab91f51a0e04581b6, type: 3}
+    Volume: 1
+  - Id: sfx-snow-step
+    Clip: {fileID: 8300000, guid: 832074330c92d4e6aa8c38c83a2e9291, type: 3}
+    Volume: 1
+  - Id: sfx-snow-step-2
+    Clip: {fileID: 8300000, guid: f5613e7984d53481cb1fc49853d921a0, type: 3}
+    Volume: 1
+  - Id: sfx-snow-step-3
+    Clip: {fileID: 8300000, guid: 2383894b5b2584005a6e77117bf15557, type: 3}
+    Volume: 1
+  - Id: sfx-snow-step-4
+    Clip: {fileID: 8300000, guid: 9c59c689daaa2460cb2e90e10f5a79f4, type: 3}
+    Volume: 1
+  - Id: sfx-snowball-burst
+    Clip: {fileID: 8300000, guid: dfa510c5b4a7949b39cb3786a72104c2, type: 3}
+    Volume: 1
+  - Id: sfx-snowball-throw
+    Clip: {fileID: 8300000, guid: 49296be8f618d45dd93da9877d25dab4, type: 3}
+    Volume: 1
+  - Id: sfx-spark-step
+    Clip: {fileID: 8300000, guid: d1b635de9cd68413eadc37d46c0d5bd0, type: 3}
+    Volume: 1
+  - Id: sfx-spark-step-2
+    Clip: {fileID: 8300000, guid: 0af80311d2fe443218da3cdb0cb4bd1a, type: 3}
+    Volume: 1
+  - Id: sfx-spark-step-3
+    Clip: {fileID: 8300000, guid: 767cbe1facca441b098897c85bb5b6bf, type: 3}
+    Volume: 1
+  - Id: sfx-spark-step-4
+    Clip: {fileID: 8300000, guid: 9fb3448e69b604000b68439cf4e75fc0, type: 3}
+    Volume: 1
+  - Id: sfx-spin-ring
+    Clip: {fileID: 8300000, guid: 34f26b978319a4bce9fa6e1df96910a6, type: 3}
+    Volume: 1
+  - Id: sfx-swing-pass
+    Clip: {fileID: 8300000, guid: 7f42bed6a420c481c882a0875ab9996c, type: 3}
+    Volume: 1
+  - Id: sfx-ui-click
+    Clip: {fileID: 8300000, guid: 7132dfb2c6853431397be1233ea3b575, type: 3}
+    Volume: 1
+  - Id: sfx-wind-gust
+    Clip: {fileID: 8300000, guid: 6286297a72ecd4b718068d79d4d6c88b, type: 3}
+    Volume: 1
+  - Id: sfx-zone-cleared
+    Clip: {fileID: 8300000, guid: 87544b9dda3f747aa810afe1bc06a24f, type: 3}
+    Volume: 1

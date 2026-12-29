@@ -1,7 +1,4 @@
-namespace SpeedRunner.UI
-{
-    /// <summary>Placeholder that lets the assembly compile before its first real class exists. Owner: lane D.</summary>
-    internal static class UiAssembly
-    {
-    }
-}
+using System.Runtime.CompilerServices;
+
+// The tests of the interface open its menu screens without a finger, because a button needs a running game.
+[assembly: InternalsVisibleTo("SpeedRunner.Tests.UI")]

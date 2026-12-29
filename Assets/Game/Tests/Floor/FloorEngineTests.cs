@@ -39,7 +39,7 @@ namespace SpeedRunner.Tests.Floor
                 keys.Add(AreaReader.Keys(id));
             }
 
-            _floor.Load(AreaReader.AllAreas(), keys);
+            _floor.Load(AreaReader.FirstAreas(), keys);
             _snow = host.AddComponent<SnowKick>();
             _snow.Connect(art, tuning, _floor);
         }
@@ -65,6 +65,7 @@ namespace SpeedRunner.Tests.Floor
         [TestCase("SR/Snow")]
         [TestCase("SR/VertexLit")]
         [TestCase("SR/Mark")]
+        [TestCase("SR/Beam")]
         [TestCase("SR/Particle")]
         [TestCase("SR/Shade")]
         [TestCase("SR/SignSdf")]
@@ -132,6 +133,8 @@ namespace SpeedRunner.Tests.Floor
             Assert.That(up.Colour.a, Is.LessThan(140));
             Assert.That(shades.Cards[7].Position.x - up.Position.x, Is.GreaterThan(1.1f * (shades.Cards[3].Position.x - down.Position.x)));
             Assert.That(shades.Cards[5].Position.y - up.Position.y, Is.GreaterThan(0.3f), "it follows the ramp");
+            shades.Add(new Vector3(1f, 2f, 3f), 0f, 0f, 1f, 2f);
+            Assert.That(shades.Cards[11].Position.x - shades.Cards[8].Position.x, Is.EqualTo(2f * (shades.Cards[3].Position.x - down.Position.x)).Within(0.001f), "Klonk casts a larger one");
             shades.Show();
             Assert.That(_floor.transform.Find("Shades below the feet").GetComponent<MeshRenderer>().enabled, Is.True);
             shades.Release();
@@ -221,8 +224,42 @@ namespace SpeedRunner.Tests.Floor
                 keys.Add(AreaReader.Keys(id));
             }
 
-            _floor.Load(AreaReader.AllAreas(), keys);
+            _floor.Load(AreaReader.FirstAreas(), keys);
             Assert.That(_floor.transform.childCount, Is.EqualTo(before));
+        }
+
+        /// <summary>
+        /// The road of all eleven files: ten groups with a texture of their own, pieces on a climb that reach one another, and a step on the
+        /// last key of zone 9 that arrives in the texture of its group.
+        /// </summary>
+        [Test]
+        public void TheWholeRoadLoads()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            _floor.Load(TestFloor.WholeAreas(), TestFloor.WholeKeys());
+            TestContext.WriteLine("whole road loaded in " + clock.Elapsed.TotalSeconds.ToString("0.0") + " s, " + _floor.transform.childCount + " objects");
+            for (int group = 0; group < KeyMap.GroupCount; group++)
+            {
+                Assert.That(_floor.StateTexture(group), Is.Not.Null, "group " + group);
+                Assert.That(_floor.StateTexture(group).height, Is.EqualTo(KeyStatePacker.Height));
+            }
+
+            // Two pieces of the climb of zone 7: the end of the first is the start of the second.
+            Transform first = _floor.transform.Find("Keys Zone7 60 near");
+            Transform second = _floor.transform.Find("Keys Zone7 65 near");
+            Assert.That((first.TransformPoint(0f, 0f, 5f) - second.position).magnitude, Is.LessThan(0.002f));
+            Assert.That(second.position.y - first.position.y, Is.GreaterThan(0.4f));
+
+            AreaSpace space = _floor.Map.Space;
+            int last = _floor.Map.CountOf(AreaId.Zone9) - 1;
+            KeyData keys = _floor.Map.KeysOf(AreaId.Zone9);
+            space.ToWorld(AreaId.Zone9, keys.m[last], keys.u[last], out float x, out float y, out float z);
+            int key = _floor.FindKey(AreaId.Zone9, x, z);
+            Assert.That(key, Is.EqualTo(_floor.Map.KeyOf(AreaId.Zone9, last)));
+            _floor.Press(key);
+            _floor.Tick(0.1f);
+            _floor.Present(new V3(x, y, z), 6f);
+            Assert.That(StateOf(key).Depth, Is.EqualTo(0.07f).Within(0.001f));
         }
 
         private KeyState StateOf(int key)

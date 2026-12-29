@@ -61,7 +61,11 @@ namespace SpeedRunner.Tests.Domain
                 Log.Add(Game.Rules.Events);
             }
 
-            if ((Game.Rules.TimelineEvents & TimelineEvents.Cut) != 0)
+            if ((Game.Rules.Events & RunEvents.FreeReturn) != 0)
+            {
+                CutViews();
+            }
+            else if ((Game.Rules.TimelineEvents & TimelineEvents.Cut) != 0)
             {
                 _waitsForCut = false;
                 EnterHall();
@@ -148,14 +152,20 @@ namespace SpeedRunner.Tests.Domain
 
         private void EnterHall()
         {
-            WasCut = true;
+            Game.Klonk.Calm = Game.Progress.calmDangers;
             Game.Klonk.Restart();
-            RunnerState seen = Game.Tavi.State;
-            seen.Feet = new V3(seen.Feet.X, 0f, seen.Feet.Z);
-            _camera.Snap(seen);
-            Pose = _camera.Tick(seen, Cues(), 0f);
+            CutViews();
             Game.Crew.ViewYaw = _camera.Yaw;
             Game.Crew.OpenHall(_spawn, Game.Progress.runNumber + 1);
+        }
+
+        private void CutViews()
+        {
+            WasCut = true;
+            RunnerState seen = Game.Tavi.State;
+            seen.Feet = Game.Course.ToWorld(seen.Area, seen.M, seen.U);
+            _camera.Snap(seen);
+            Pose = _camera.Tick(seen, Cues(), 0f);
         }
 
         private CameraCues Cues()
@@ -169,6 +179,8 @@ namespace SpeedRunner.Tests.Domain
                 PlazaMiddleU = 0.5f * (plaza.bank.u + plaza.go.u),
                 OnPlaza = rules.Phase == RunPhase.Plaza || (rules.Phase == RunPhase.Result && onPlaza),
                 Overhead = Game.Klonk.Overhead(tavi),
+                FromBehind = Game.FromBehind(),
+                CarriedAside = Game.CarriedAside(),
                 KnockOut01 = rules.KnockOut.Camera01,
                 Arrival01 = rules.Arrival.Camera01
             };

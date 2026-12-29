@@ -26,6 +26,7 @@ namespace SpeedRunner.UI
 
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
+        private static readonly char[] WordEnds = { ' ', '\n' };
 
         /// <summary>Turns 0xRRGGBBAA into a colour of the engine.</summary>
         public static Color ColourOf(uint colour)
@@ -81,14 +82,44 @@ namespace SpeedRunner.UI
             return Shape(name, parent, rect, (mesh, w, h) => IconSet.Draw(mesh, icon, 0.5f * w, 0.5f * h, h, colour));
         }
 
+        /// <summary>Creates a picture from a file. Without the file it is a plain field.</summary>
+        public static RawImage Picture(string name, Transform parent, in UiRect rect, Texture texture, uint without)
+        {
+            RectTransform item = Node(name, parent, rect);
+            RawImage picture = item.gameObject.AddComponent<RawImage>();
+            picture.texture = texture;
+            picture.color = texture != null ? Color.white : ColourOf(without);
+            picture.raycastTarget = false;
+            return picture;
+        }
+
+        /// <summary>Creates a full layer that is drawn and touched by itself, so that a change in it leaves the others alone.</summary>
+        public static RectTransform Sheet(string name, Transform parent, out CanvasGroup group)
+        {
+            RectTransform sheet = Layer(name, parent);
+            sheet.gameObject.AddComponent<Canvas>();
+            sheet.gameObject.AddComponent<GraphicRaycaster>();
+            group = sheet.gameObject.AddComponent<CanvasGroup>();
+            return sheet;
+        }
+
+        /// <summary>Gives a text the ink outline of a title and the ink edge below it.</summary>
+        public static void Title(Text text, float outline, float drop)
+        {
+            text.gameObject.AddComponent<InkOutline>().Configure(outline);
+            Shadow edge = text.gameObject.AddComponent<Shadow>();
+            edge.effectColor = ColourOf(UiTokens.Ink);
+            edge.effectDistance = new Vector2(0f, -drop);
+        }
+
         /// <summary>Creates a line of text. It is never cut: a text that is too long shows instead of hiding.</summary>
         public static Text Label(UiContext ui, string name, Transform parent, in UiRect rect, int size, uint colour,
             TextAnchor anchor = TextAnchor.MiddleLeft)
         {
             RectTransform item = Node(name, parent, rect);
-            Text text = item.gameObject.AddComponent<Text>();
+            UiText text = item.gameObject.AddComponent<UiText>();
             text.font = ui.Font;
-            text.fontSize = size;
+            text.Configure(ui, size);
             text.fontStyle = StyleOf(size);
             text.color = ColourOf(colour);
             text.alignment = anchor;
@@ -108,13 +139,28 @@ namespace SpeedRunner.UI
             return text;
         }
 
-        /// <summary>Writes a line and makes it smaller in steps of 2, never below 36, until it fits.</summary>
+        /// <summary>
+        /// Writes a line in the size of the setting "Text size", or in the next smaller step that has room. A line that is still too long gets
+        /// smaller in steps of 2, never below 36.
+        /// </summary>
+        /// <param name="text">The text.</param>
+        /// <param name="value">What it says.</param>
+        /// <param name="size">Its normal size.</param>
+        /// <param name="width">Room from left to right.</param>
+        /// <param name="height">Room from top to bottom; 0 when even the largest size has enough.</param>
         /// <returns>The width it takes.</returns>
-        public static float Fit(Text text, string value, int size, float width)
+        public static float Fit(Text text, string value, int size, float width, float height = 0f)
         {
             text.text = value;
-            text.fontSize = size;
+            int step = TextSteps.StepFor(size, StepOf(text), height);
+            text.fontSize = TextSteps.Size(size, step);
             float used = text.preferredWidth;
+            while (used > width && step > 0)
+            {
+                text.fontSize = TextSteps.Size(size, --step);
+                used = text.preferredWidth;
+            }
+
             while (used > width && text.fontSize > UiTokens.Label)
             {
                 text.fontSize = Mathf.Max(UiTokens.Label, text.fontSize - FitStep);
@@ -124,13 +170,64 @@ namespace SpeedRunner.UI
             return used;
         }
 
+        /// <summary>
+        /// Writes a text that may break into lines, in the size of the setting "Text size" or in the next smaller step whose lines have room.
+        /// It gives the text its width and leaves its place and height alone.
+        /// </summary>
+        /// <param name="text">A text of <see cref="Paragraph"/>.</param>
+        /// <param name="value">What it says.</param>
+        /// <param name="size">Its normal size.</param>
+        /// <param name="width">Room from left to right.</param>
+        /// <param name="height">Room from top to bottom.</param>
+        /// <returns>The height it takes.</returns>
+        public static float Wrap(Text text, string value, int size, float width, float height)
+        {
+            text.rectTransform.sizeDelta = new Vector2(width, text.rectTransform.sizeDelta.y);
+            int step = TextSteps.StepFor(size, StepOf(text), height);
+
+            // A word that is wider than its place would be cut into two lines.
+            while (step > 0 && WidestWord(text, value, TextSteps.Size(size, step)) > width)
+            {
+                step--;
+            }
+
+            text.text = value;
+            text.fontSize = TextSteps.Size(size, step);
+            float used = text.preferredHeight;
+            while (used > height && step > 0)
+            {
+                text.fontSize = TextSteps.Size(size, --step);
+                used = text.preferredHeight;
+            }
+
+            return used;
+        }
+
+        /// <summary>Measures the widest word of a text. It leaves that word in the text, so write the text afterwards.</summary>
+        /// <param name="text">The text whose font is asked.</param>
+        /// <param name="value">What it is going to say.</param>
+        /// <param name="size">Size of the letters, as it is and without the setting.</param>
+        /// <returns>Its width.</returns>
+        public static float WidestWord(Text text, string value, int size)
+        {
+            text.fontSize = size;
+            float widest = 0f;
+            foreach (string word in value.Split(WordEnds))
+            {
+                text.text = word;
+                widest = Mathf.Max(widest, text.preferredWidth);
+            }
+
+            return widest;
+        }
+
         /// <summary>Writes a line beside an icon and centres both together.</summary>
         /// <returns>The width both take.</returns>
         public static float CentreRow(RectTransform icon, float iconWidth, float iconHeight, float gap, Text text, string value, int size,
             in UiRect area)
         {
             float before = icon != null ? iconWidth + gap : 0f;
-            float width = Fit(text, value, size, area.W - before);
+            float width = Fit(text, value, size, area.W - before, area.H);
             float x = area.CentreX - 0.5f * (before + width);
             if (icon != null)
             {
@@ -153,15 +250,25 @@ namespace SpeedRunner.UI
             parts.Plate = Shape("Plate", face, new UiRect(0f, 0f, rect.W, rect.H), parts.DrawPlate);
             if (icon != UiIcon.None)
             {
-                float width = icon == UiIcon.Medal ? 1.25f * ButtonIcon : ButtonIcon;
-                parts.Icon = Shape("Icon", face, new UiRect(0f, 0f, width, ButtonIcon),
-                    (mesh, w, h) => IconSet.Draw(mesh, icon, 0.5f * w, 0.5f * h, h, parts.TextColour));
+                parts.Kind = icon;
+                parts.Icon = Shape("Icon", face, new UiRect(0f, 0f, IconWidth(icon), ButtonIcon),
+                    (mesh, w, h) => IconSet.Draw(mesh, parts.Kind, 0.5f * w, 0.5f * h, h, parts.TextColour));
             }
 
             parts.Label = Label(ui, "Label", face, new UiRect(0f, 0f, rect.W, rect.H), UiTokens.Button, UiTokens.Ink);
             button.Configure(ui, face, parts.Plate, clicked);
             parts.Enable(true);
             return parts;
+        }
+
+        private static int StepOf(Text text)
+        {
+            return text is UiText own ? own.Step : 0;
+        }
+
+        private static float IconWidth(UiIcon icon)
+        {
+            return icon == UiIcon.Medal ? 1.25f * ButtonIcon : ButtonIcon;
         }
 
         private static FontStyle StyleOf(int size)
@@ -199,6 +306,9 @@ namespace SpeedRunner.UI
 
             public ShapeGraphic Icon { get; set; }
 
+            /// <summary>What the icon shows. Change it through Set.</summary>
+            public UiIcon Kind { get; set; }
+
             public Text Label { get; set; }
 
             public uint TextColour => !Button.Interactable ? UiTokens.LockInk : _look == ButtonLook.Primary ? UiTokens.Ink : UiTokens.White;
@@ -213,6 +323,26 @@ namespace SpeedRunner.UI
                 {
                     Icon.Redraw();
                 }
+            }
+
+            /// <summary>Sets everything at once, for a button whose meaning changes. It needs a button that was made with an icon.</summary>
+            public void Set(bool on, UiIcon icon, string value)
+            {
+                Kind = icon;
+                Icon.gameObject.SetActive(icon != UiIcon.None);
+                Icon.rectTransform.sizeDelta = new Vector2(IconWidth(icon), ButtonIcon);
+                Enable(on);
+                Write(value);
+            }
+
+            /// <summary>Moves the button and gives it another size. Write the text afterwards.</summary>
+            public void Place(in UiRect rect)
+            {
+                Put(Root, rect);
+                Put(_face, new UiRect(0f, 0f, rect.W, rect.H));
+                Put(Plate.rectTransform, new UiRect(0f, 0f, rect.W, rect.H));
+                Button.FaceMoved();
+                Plate.Redraw();
             }
 
             /// <summary>Writes the text, already in the language of the player.</summary>

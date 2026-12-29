@@ -69,7 +69,10 @@ Shader "SR/Snow"
                 float loose = input.normal.w;
                 float3 toCamera = _WorldSpaceCameraPos - positionWS;
                 half near = half(1.0 - smoothstep(_GrainFade.x, _GrainFade.y, length(toCamera)));
-                half4 grain = SRSnowGrain(TEXTURE2D_ARGS(_Noise, sampler_Noise), positionWS * lerp(_Fine, 2.4, loose), normal);
+
+                // From afar the fine grain counts for nothing: there it is read at one and the same point, see SRKeyCap.shader.
+                float3 grainAt = near + loose > 0.0 ? positionWS * lerp(_Fine, 2.4, loose) : float3(0.0, 0.0, 0.0);
+                half4 grain = SRSnowGrain(TEXTURE2D_ARGS(_Noise, sampler_Noise), grainAt, normal);
                 half4 wide = SRSnowGrain(TEXTURE2D_ARGS(_Noise, sampler_Noise), positionWS * lerp(_Wide, 0.95, loose) + 0.37, normal);
                 half3 colour = SRSnowGround(input.colour.rgb, input.colour.a, grain, wide, near, half(loose), SRMainLight(positionWS), normal);
                 return half4(SRFog(colour, positionWS, half(input.place.w)), 1.0);

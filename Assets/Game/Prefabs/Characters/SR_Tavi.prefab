@@ -160,6 +160,10 @@ PrefabInstance:
       propertyPath: m_SkinnedMotionVectors
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5128063986421979777, guid: 4b41d7ac52563465cac78b41d4897498, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7d3a4637364d0467abae9073591a3a8b, type: 2}
     - target: {fileID: 6646313672603414565, guid: 4b41d7ac52563465cac78b41d4897498, type: 3}
       propertyPath: m_Layer
       value: 8

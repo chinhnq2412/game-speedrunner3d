@@ -48,7 +48,10 @@ namespace SpeedRunner.Domain
         Stretch,
 
         /// <summary>On a script, or away.</summary>
-        Out
+        Out,
+
+        /// <summary>Sits at the side of a rest and looks at Tavi.</summary>
+        Sit
     }
 
     /// <summary>What the director asks a brain to do. How it gets there is the brain's own business.</summary>
@@ -67,7 +70,13 @@ namespace SpeedRunner.Domain
         Loop,
 
         /// <summary>Run the road towards the next arch.</summary>
-        Race
+        Race,
+
+        /// <summary>Come to Tavi, who has banked, and stand there. His run is over, so no strip has to stay free for him.</summary>
+        Cheer,
+
+        /// <summary>Go to the spot at the side of a rest and sit down there.</summary>
+        Sit
     }
 
     /// <summary>
@@ -98,6 +107,7 @@ namespace SpeedRunner.Domain
         private readonly CourseMap _map;
         private readonly Func<int> _level;
         private readonly RunnerInput _still = default;
+        private readonly bool _longestLook = true;
         private CrewPart _part;
         private IReadOnlyList<CrewView> _crew;
         private float _top;
@@ -125,9 +135,21 @@ namespace SpeedRunner.Domain
             _member = roster[id];
             _forms = roster.Data.forms;
             _map = map ?? throw new ArgumentNullException(nameof(map));
+            _hills = HillBeat.Of(map);
+            _hill = _hills[Road.NumberOf(AreaId.Zone3)];
+            _rows = _hill.Rows;
+            NoteBeats(map);
+            _files = new CrewFiles(map);
+            _beltRoads = BeltRoad.Of(map);
+            _wind = map.Data(AreaId.Zone4)?.wind;
+            _waitsAlways = _wind != null && _member.letOnePass > WaitsAbove && !string.Equals(_member.slips[AlleyCard], nameof(Slip.Weave), StringComparison.OrdinalIgnoreCase);
             _level = level ?? throw new ArgumentNullException(nameof(level));
             _part.Id = id;
             _part.Form = Math.Min(1, _forms.Length - 1);
+            for (int other = 0; other < CrewRoster.Count; other++)
+            {
+                _longestLook &= other == id || roster[other].pause[2] < _member.pause[2];
+            }
         }
 
         /// <summary>Gets what the co-player is doing.</summary>
@@ -155,30 +177,89 @@ namespace SpeedRunner.Domain
         /// <param name="side">Side of the road it likes: 1 left, -1 right.</param>
         public void BeginZone(in CrewPart part, int side)
         {
-            _part = part;
+            _part = InBeat(part);
             _side = side < 0 ? -1 : 1;
             _clock = part.Dice;
             _taviTop = SpeedLadder.TopSpeed(0);
             ResetIslands();
             ResetYard();
+            ResetHill();
+            ResetWind();
+            ResetBelts();
+            ResetFade();
+            _heRested = false;
+            _goes = false;
+            _standsBefore = float.MinValue;
+
+            // Its last mistake is over: else it would come out of a hut in that pose. The zones before 8 play step for step as they always did.
+            State = part.Zone >= 8 && State == CrewState.Slip ? CrewState.Idle : State;
         }
 
-        /// <summary>Gives it the draw of the next zone while it is still on its way through the one before.</summary>
+        /// <summary>
+        /// Gives it the draw of the next zone while it is still on its way through one before. What it does there stays as it is: only
+        /// the zone of the draw starts afresh.
+        /// </summary>
         /// <param name="part">The part.</param>
         public void ChangePart(in CrewPart part)
         {
-            _part = part;
-            ResetYard();
+            _part = InBeat(part);
+            if (part.Zone == 2)
+            {
+                ResetYard();
+            }
+
+            if (part.Zone <= 3)
+            {
+                // With the draw of a later zone it may be on the hill itself.
+                ResetHill();
+            }
+
+            ResetWind();
         }
 
         /// <summary>
         /// Tells whether it can stop now and start again later. In front of a gap it cannot once it is nearer to the lip than its way
-        /// to stop and its run-up: it would slide off, or jump too short from there.
+        /// to stop and its run-up: it would slide off, or jump too short from there. In a wind column the next gust would take it along, under a press
+        /// the head would land on it, a belt would carry it into the roller, and a road that falls would go from under it.
         /// </summary>
         /// <param name="self">Its own state.</param>
-        /// <returns>False in the last moment before a jump.</returns>
+        /// <returns>False in the last moment before a jump, in a wind column, under a press, on a belt, right before one of them, and on a road that falls.</returns>
         public bool CanStop(in RunnerState self)
         {
+            FadeClock fade = _map.FadeOf(self.Area);
+            if (fade != null)
+            {
+                int section = fade.SectionAt(self.M);
+                bool falls = section >= 0 && fade.IsAwake(section);
+                if (falls || _hills[Road.NumberOf(self.Area)] == null)
+                {
+                    return !falls;
+                }
+            }
+
+            if (InAlley(self))
+            {
+                return WindClock.ColumnAt(_wind, self.M) < 0 && WindClock.ColumnAt(_wind, self.M + (self.Velocity.Z * self.Velocity.Z / (2f * Braking)) + StopsBefore) < 0;
+            }
+
+            PressData press = PressesHere(self);
+            if (press != null)
+            {
+                return StopsInRest(self, press);
+            }
+
+            SwingData swings = SwingsHere(self);
+            if (swings != null)
+            {
+                return StopsOffGroups(self, swings);
+            }
+
+            BeltRoad belts = BeltsAt(self.Area);
+            if (belts != null)
+            {
+                return StopsOffBelts(self, belts, StopWay());
+            }
+
             IslandData[] islands = self.Area == AreaId.Zone1 ? _map.Data(AreaId.Zone1).islands : null;
             if (islands == null || self.Deck + 1 >= islands.Length)
             {
@@ -234,6 +315,7 @@ namespace SpeedRunner.Domain
         private RunnerInput ThinkWith(in RunnerState self, in RunnerState tavi, IReadOnlyList<CrewView> crew, in DangerView danger, ICourse course)
         {
             _crew = crew;
+            _danger = danger;
             _ringCount = 0;
             _plans.Clear(_part.Id);
             _clock += Thought;
@@ -244,8 +326,10 @@ namespace SpeedRunner.Domain
             _wayOut = InsideStrip(self.U, LineOf(tavi), CrewSight.StripHalf + StripMargin) ? _wayOut : 0;
             _taviTop = Math.Max(_taviTop, tavi.Velocity.Z);
             _taviStands = Math.Abs(tavi.Velocity.Z) < 1f ? _taviStands + Thought : 0f;
+            WatchHisSpeed(tavi);
             CrewState before = State;
-            RunnerInput input = Decide(self, tavi, danger, course);
+            RunnerInput input = Decide(self, InTheWind(tavi), danger, course);
+            input = WindAt(self) != null ? Lean(self, input) : input;
             StoodFor = State == before && _speed < StandingSpeed ? StoodFor + Thought : 0f;
             return input;
         }
@@ -258,9 +342,28 @@ namespace SpeedRunner.Domain
                 return _still;
             }
 
+            if (Task == CrewTask.Sit)
+            {
+                return ThinkSit(self, tavi);
+            }
+
+            SwingData swings = SwingsHere(self);
+            if (swings != null && (Task == CrewTask.Race || HasGroupsBefore(self, swings)))
+            {
+                return ThinkSwings(self, tavi, swings, Task != CrewTask.Race);
+            }
+
+            if (swings != null && DeckAt(self) == null)
+            {
+                return GoesToPlace(self, tavi, swings, ThinkTask(self, tavi));
+            }
+
+            PressData press = PressesHere(self);
             if (Task != CrewTask.Race)
             {
-                return ThinkTask(self, tavi);
+                // Under the last heads it already has its place on the plaza: first it gets out. On the belts nobody stands either.
+                bool belts = BeltsAt(self.Area) != null && !StopsOffBelts(self, BeltsAt(self.Area), StopWay());
+                return belts ? ThinkBelts(self, tavi, BeltsAt(self.Area)) : press != null && UnderHeads(self, press) ? ThinkPresses(self, tavi, press) : ThinkTask(self, tavi);
             }
 
             switch (self.Area)
@@ -272,9 +375,14 @@ namespace SpeedRunner.Domain
                     return ThinkIslands(self, tavi);
                 case AreaId.Zone2:
                     return ThinkYard(self, tavi, danger);
+                case AreaId.Zone3:
+                    return ThinkHill(self, tavi, danger);
                 default:
                     State = CrewState.Run;
-                    return OverPlaza(self, tavi);
+                    return Climbs(self) ? ThinkHill(self, tavi, danger)
+                        : press != null ? ThinkPresses(self, tavi, press)
+                        : OnBelts(self) ? ThinkBelts(self, tavi, BeltsAt(self.Area))
+                        : InAlley(self) ? ThinkAlley(self, tavi) : OnLaterRoad(self.Area) ? ThinkLane(self, tavi, false) : OverPlaza(self, tavi);
             }
         }
 
@@ -352,9 +460,9 @@ namespace SpeedRunner.Domain
         }
 
         // The same with a runner in front: the side step is quick, only the way along the road is slowed down.
-        private RunnerInput AlongBehind(in RunnerState self, float u, float share)
+        private RunnerInput AlongBehind(in RunnerState self, float u, float share, float aside = 0.75f)
         {
-            float side = Aside(self, u, _top * 0.75f);
+            float side = Aside(self, u, _top * aside);
             float forward = Math.Min(_top * share, (float)Math.Sqrt(_top * _top - side * side));
             return Push(side, forward, (float)Math.Sqrt(side * side + forward * forward) / _top);
         }
@@ -420,14 +528,14 @@ namespace SpeedRunner.Domain
         }
 
         // Someone slower on the same line and close in front. A runner in the air does not count.
-        private bool TryBlocker(in RunnerState self, float u, out RunnerState blocker, out float gap)
+        private bool TryBlocker(in RunnerState self, float u, out RunnerState blocker, out float gap, bool unseen = false)
         {
             blocker = default;
             gap = float.MaxValue;
             for (int i = 0; i < _crew.Count; i++)
             {
                 CrewView other = _crew[i];
-                if (!other.Drawn || other.Id == _part.Id || !other.State.Grounded || other.State.Area != self.Area)
+                if ((!other.Drawn && !(unseen && _plans.IsOnDeck(other.Id))) || other.Id == _part.Id || !other.State.Grounded || other.State.Area != self.Area)
                 {
                     continue;
                 }

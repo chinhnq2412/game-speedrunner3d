@@ -16,16 +16,14 @@ namespace SpeedRunner.Domain
         /// <summary>Nobody has crossed yet.</summary>
         public const int Nobody = -2;
 
-        private const int Zones = 3;
-
-        private readonly List<int>[] _order = new List<int>[Zones];
+        private readonly List<int>[] _order = new List<int>[Road.ZoneCount];
         private readonly bool[] _starts = new bool[CrewRoster.Count];
         private int _zone;
 
         /// <summary>Creates the race.</summary>
         public ArchRace()
         {
-            for (int i = 0; i < Zones; i++)
+            for (int i = 0; i < _order.Length; i++)
             {
                 _order[i] = new List<int>(CrewRoster.Starters + 1);
             }
@@ -83,8 +81,8 @@ namespace SpeedRunner.Domain
         /// <returns>-1 for Tavi, -2 for nobody, else the number of the co-player.</returns>
         public int First(AreaId area)
         {
-            int zone = area == AreaId.Zone1 ? 1 : area == AreaId.Zone2 ? 2 : area == AreaId.Zone3 ? 3 : 0;
-            return zone == 0 || _order[zone - 1].Count == 0 ? Nobody : _order[zone - 1][0];
+            List<int> order = Road.IsZone(area) ? _order[Road.NumberOf(area) - 1] : null;
+            return order == null || order.Count == 0 ? Nobody : order[0];
         }
     }
 }

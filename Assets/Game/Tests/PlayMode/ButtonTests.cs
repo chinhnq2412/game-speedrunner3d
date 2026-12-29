@@ -121,30 +121,32 @@ namespace SpeedRunner.Tests.PlayMode
                 yield return Settle(Live + 0.1f);
                 Assert.That(UiProbe.IsShown(UiProbe.Find(Settings)), Is.True, "the settings are open");
 
-                UiProbe.Click(Settings + "/Body/Language/Choice1");
+                UiProbe.Click(Settings + "/Body/Page0/Language/Choice1");
                 yield return Settle(0.1f);
                 Assert.That(Saved.language, Is.EqualTo("vi"));
                 Assert.That(title.text, Is.Not.EqualTo(english), "the texts have changed");
-                UiProbe.Click(Settings + "/Body/Language/Choice0");
+                UiProbe.Click(Settings + "/Body/Page0/Language/Choice0");
                 yield return Settle(0.1f);
                 Assert.That(Saved.language, Is.EqualTo("en"));
                 Assert.That(title.text, Is.EqualTo(english));
 
+                UiProbe.Click(Settings + "/Body/Tab2");
                 foreach (string row in new[] { "CalmCamera", "LessMotion" })
                 {
                     bool calm = row == "CalmCamera";
                     Assert.That(calm ? Saved.calmCamera : Saved.lessMotion, Is.False);
-                    UiProbe.Click(Settings + "/Body/" + row + "/Toggle");
+                    UiProbe.Click(Settings + "/Body/Page2/" + row + "/Toggle");
                     yield return Settle(0.1f);
                     Assert.That(calm ? Saved.calmCamera : Saved.lessMotion, Is.True, row + " on");
-                    UiProbe.Click(Settings + "/Body/" + row + "/Toggle");
+                    UiProbe.Click(Settings + "/Body/Page2/" + row + "/Toggle");
                     yield return Settle(0.1f);
                     Assert.That(calm ? Saved.calmCamera : Saved.lessMotion, Is.False, row + " off");
                 }
 
+                UiProbe.Click(Settings + "/Body/Tab1");
                 foreach (int size in new[] { 1, 2, 0 })
                 {
-                    UiProbe.Click(Settings + "/Body/Crew/Choice" + size);
+                    UiProbe.Click(Settings + "/Body/Page1/Crew/Choice" + size);
                     yield return Settle(0.1f);
                     Assert.That(Saved.crew, Is.EqualTo(size), "crew size");
                 }

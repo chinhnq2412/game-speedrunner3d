@@ -33,8 +33,13 @@ Material:
     - _Opacity: 1
     - _Power: 36
     - _Rim: 0.12
+    - _Veil: 0
     m_Colors:
     - _Flash: {r: 1, g: 1, b: 1, a: 0}
+    - _Slot0: {r: 1, g: 1, b: 1, a: 1}
+    - _Slot1: {r: 1, g: 1, b: 1, a: 1}
+    - _Slot2: {r: 1, g: 1, b: 1, a: 1}
+    - _Slot3: {r: 1, g: 1, b: 1, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

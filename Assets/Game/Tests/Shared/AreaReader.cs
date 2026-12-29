@@ -15,29 +15,38 @@ namespace SpeedRunner.Tests.Shared
     /// </summary>
     public static class AreaReader
     {
-        private static readonly string[] AreaIds = { "hall", "zone1", "plaza", "zone2", "zone3" };
+        // Files of the road that ends at plaza 3, the hall among them.
+        private const int FirstCount = 5;
+
+        private static readonly string[] AreaIds =
+        {
+            "hall", "zone1", "plaza", "zone2", "zone3", "zone4", "zone5", "zone6", "zone7", "zone8", "zone9", "crown"
+        };
 
         /// <summary>Gets the ids of the area files in the order of the road.</summary>
         public static IReadOnlyList<string> Ids => AreaIds;
 
         /// <summary>Reads one area file.</summary>
-        /// <param name="id">"hall", "zone1", "plaza", "zone2" or "zone3".</param>
+        /// <param name="id">"hall", "plaza", "zone1" to "zone9" or "crown".</param>
         /// <returns>The data.</returns>
         public static AreaData Area(string id)
         {
             return ReadFile<AreaData>("Areas/" + id + ".json");
         }
 
-        /// <summary>Reads the five area files.</summary>
+        /// <summary>Reads all twelve area files.</summary>
         /// <returns>New objects each time, so a test may change them.</returns>
         public static List<AreaData> AllAreas()
         {
-            var areas = new List<AreaData>();
-            foreach (string id in AreaIds)
-            {
-                areas.Add(Area(id));
-            }
+            return Read(AreaIds.Length);
+        }
 
+        /// <summary>Reads hall, zone1, plaza, zone2 and zone3: the road that ends at plaza 3, whose Go gate is shut, however far the game goes.</summary>
+        /// <returns>New objects each time, so a test may change them.</returns>
+        public static List<AreaData> FirstAreas()
+        {
+            List<AreaData> areas = Read(FirstCount);
+            areas.Find(area => area.id == "plaza").go.shutFrom = 3;
             return areas;
         }
 
@@ -104,6 +113,17 @@ namespace SpeedRunner.Tests.Shared
             }
 
             throw new DirectoryNotFoundException("Assets/Game/Data was not found from " + source + " or from the working folder");
+        }
+
+        private static List<AreaData> Read(int count)
+        {
+            var areas = new List<AreaData>();
+            for (int i = 0; i < count; i++)
+            {
+                areas.Add(Area(AreaIds[i]));
+            }
+
+            return areas;
         }
 
         /// <summary>A small reader of JSON that fills public fields.</summary>

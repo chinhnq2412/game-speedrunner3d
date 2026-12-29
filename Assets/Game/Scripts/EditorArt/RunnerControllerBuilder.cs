@@ -38,7 +38,7 @@ namespace SpeedRunner.EditorTools
         internal static readonly (string State, string Clip)[] Poses =
         {
             ("Idle", "idle"), ("JumpStart", "jump-start"), ("JumpRise", "jump-rise"), ("JumpFall", "jump-fall"), ("Land", "land"),
-            ("KnockOut", "knock-out"), ("Tumble", "crew-tumble"), ("Cheer", "cheer"), ("Wave", "crew-wave")
+            ("KnockOut", "knock-out"), ("Tumble", "crew-tumble"), ("Cheer", "cheer"), ("Wave", "crew-wave"), ("Sit", "sit-snow")
         };
 
         private const float RunAt = 6f, SprintAt = 12f, BoundAt = 24f;

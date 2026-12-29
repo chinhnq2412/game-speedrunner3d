@@ -21,7 +21,7 @@ namespace SpeedRunner.Playtest
         private const string Walls = "CameraBlocker";
         private const string Wire = "fence";
 
-        // Nearer to the camera a co-player is a pattern of dots: CrewView3D.
+        // Nearer to the camera a co-player comes and goes: CrewView3D.
         private const float Solid = 7f;
 
         private static readonly RaycastHit[] Hits = new RaycastHit[16];

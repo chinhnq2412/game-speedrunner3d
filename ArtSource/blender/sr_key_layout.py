@@ -1,9 +1,11 @@
-"""Script 3 of UNITY_PLAN.md section 7: every key of the slice, with its letter or its picture.
+"""Script 3 of UNITY_PLAN.md section 7: every key of the road, with its letter or its picture.
 
     python3 -B sr_key_layout.py --out <staging folder> [--install]
 
-Reads Assets/Game/Data/Areas/*.json and writes keys-hall, keys-zone1, keys-plaza, keys-zone2 and keys-zone3.json as formats.md section 2 says.
+Reads Assets/Game/Data/Areas/*.json and writes keys-hall, keys-plaza, keys-zone1 to keys-zone9 and keys-crown.json as formats.md section 2 says.
 A change of a layout means: run this again, then sr_check_keys.py (the letters depend on the places). Letters and word rules: sr_letters.py.
+
+The hall, the plaza and zones 1 to 3 have a function each. Zones 4 to 9 and the Crown are made of parts and share one, on_parts.
 """
 import math
 import random
@@ -16,9 +18,11 @@ import sr_letters as L  # noqa: E402
 
 GAP, GROW, LANE = 0.12, 0.12, 0.08                              # half a seam; growth at an outer edge; what a cap gives up at a lane seam
 STEP, WIDE, TALL, BAR, GO, BANK, LOOP, RIM = range(8)
-CHEVRON, CHEVRON2, HOOK, BANKMARK, GOMARK, ROOF, RING, LINE = 26, 27, 31, 32, 33, 34, 36, 37
-SEEDS = {"hall": 1, "zone1": 2, "plaza": 3, "zone2": 4, "zone3": 5}
-COUNTS = {"hall": 364, "zone1": 296, "plaza": 78, "zone2": 675, "zone3": 791}
+CHEVRON, CHEVRON2, ARROW_LEFT, ARROW_RIGHT, HOOK, BANKMARK, GOMARK, ROOF, RING, LINE = 26, 27, 29, 30, 31, 32, 33, 34, 36, 37
+SEEDS = {"hall": 1, "zone1": 2, "plaza": 3, "zone2": 4, "zone3": 5, "zone4": 6, "zone5": 7, "zone6": 8, "zone7": 9, "zone8": 10, "zone9": 11, "crown": 12}
+COUNTS = {"hall": 364, "zone1": 296, "plaza": 78, "zone2": 675, "zone3": 791, "zone4": 225, "zone5": 550, "zone6": 640, "zone7": 342, "zone8": 380, "zone9": 1677, "crown": 90}
+ORDER = ("hall", "plaza", *(f"zone{k}" for k in range(1, 10)), "crown")  # in which the letters are dealt: the last ones keep away from zone 9
+LATER = ORDER[5:]                                               # zones 4 to 9 and the Crown, made of parts
 FIELDS = ("m", "u", "halfM", "halfU", "kind", "bend", "glyph", "turn", "tiltM", "tiltU", "lift")
 
 
@@ -156,6 +160,12 @@ def zone2(a):
     return keys
 
 
+def lane_pair(top, w, lane, r):
+    """The two keys of a lane whose left side is at top. In a lane of 5 m the pair swaps sides on every row, and from lane to lane."""
+    cut = top - (2.0 if close(w, 4) or (lane + r) % 2 == 0 else 3.0)
+    return [(cut, top, STEP if top - cut < 2.5 else WIDE), (top - w, cut, STEP if cut - top + w < 2.5 else WIDE)]
+
+
 def zone3(a):
     keys, lanes = [], a["lanes"]
     n, w = lanes["count"], lanes["width"]
@@ -166,8 +176,7 @@ def zone3(a):
         shelter = [s["lane"] - 1 for s in a["shelters"] if s["m"] - 1e-6 < m0 and m0 + 2 < s["m"] + s["length"] + 1e-6]
         for lane in range(n):
             top = left - w * lane
-            cut = top - (2.0 if (lane + r) % 2 == 0 else 3.0)                    # the pair swaps sides on every row, and from lane to lane
-            pair = [(top - w, top, BAR)] if lane in shelter else [(cut, top, STEP if top - cut < 2.5 else WIDE), (top - w, cut, STEP if cut - top + w < 2.5 else WIDE)]
+            pair = [(top - w, top, BAR)] if lane in shelter else lane_pair(top, w, lane, r)
             for u0, u1, kind in pair:
                 grow, seam = [s for s, yes in (("near", r == 0), ("far", r == rows - 1)) if yes], []
                 if close(u1, top):
@@ -175,6 +184,84 @@ def zone3(a):
                 if close(u0, top - w):
                     (grow if lane == n - 1 else seam).append("right")
                 keys.append(cap(m0, m0 + 2, u0, u1, kind, grow, seam, glyph=ROOF if kind == BAR else None, row=m0))
+    return keys
+
+
+def centre_line(a, m):
+    """u of the middle of the road at m: straight between the points of "bends", level outside them, 0 without bends."""
+    if "bends" not in a:
+        return 0.0
+    points = list(zip(a["bends"]["m"], a["bends"]["value"]))
+    for (m0, u0), (m1, u1) in zip(points, points[1:]):
+        if m0 <= m <= m1:
+            return u0 + (u1 - u0) * (m - m0) / (m1 - m0)
+    return points[0][1] if m < points[0][0] else points[-1][1]
+
+
+def row_of_part(part, letter, r):
+    """[(u from, u to, kind)] of row r of a part, from left to right and measured from the middle of the road. Letters: PartData.rows in Contracts.cs."""
+    half = part["width"] / 2
+    if letter == "-":
+        return []
+    if letter == "L":
+        w = part["width"] / part["lanes"]
+        return [key for lane in range(part["lanes"]) for key in lane_pair(half - w * lane, w, lane, r)]
+    if letter in "AB":
+        return modules(part["width"], letter)
+    cut = half - (2.0 if letter in "Pp" else 3.0)
+    pair = [(cut, half, STEP if letter in "Pp" else WIDE), (-half, cut, WIDE if letter in "Pp" else STEP)]
+    return pair if letter in "PQ" else [key for key in pair if key[2] == WIDE]   # a small letter: the 2 m key is missing
+
+
+def at_end(a, part, beside, m, u0, u1):
+    """Is the side of a cap from u0 to u1 the end of its deck? beside: the next part in that direction, None at the end of the zone; m: middle of its nearest row."""
+    if beside is None:
+        return True
+    left, right = centre_line(a, m) + beside["width"] / 2, centre_line(a, m) - beside["width"] / 2
+    return not close(beside["width"], part["width"]) and (u0 > left - 1e-6 or u1 < right + 1e-6)
+
+
+def wind_arrow(a, m0):
+    """The picture of a row that starts at m0: the first and the last row of a fan column show where the wind pushes, all others wait for letters."""
+    if "wind" not in a:
+        return None
+    w = a["wind"]
+    for k, push in enumerate(w["push"]):
+        start = w["from"] + w["every"] * k
+        if close(m0, start) or close(m0 + 2, start + w["length"]):
+            return ARROW_LEFT if push > 0 else ARROW_RIGHT                       # u grows to the left
+    return None
+
+
+def picture(a, m0):
+    """The picture of a row of an area made of parts, None for letters. The first row of the Crown is the finish line: amber, with the double chevrons of a take-off."""
+    return CHEVRON2 if a["id"] == "crown" and m0 == 0 else wind_arrow(a, m0)
+
+
+def on_parts(a):
+    """Keys of a zone made of parts. A row stands with its middle on the centre line and is never turned.
+
+    The left and the right side of the deck grow as everywhere. A near or far side grows only at the end of a deck, where the next part has another width,
+    and only when no ground at all lies behind it: a cap in front of a wider or narrower part keeps its half of the seam. Nothing grows into a hole.
+    """
+    keys, parts = [], a["parts"]
+    for i, part in enumerate(parts):
+        half, last = part["width"] / 2, len(part["rows"]) - 1
+        lane = part["width"] / part["lanes"] if part["lanes"] else None
+        if lane and not close(part["seam"], 2 * (GAP + LANE)):
+            sys.exit(f"{a['id']}: a lane seam of {part['seam']} m")
+
+        for r, letter in enumerate(part["rows"]):
+            m0 = part["m"][0] + 2.0 * r
+            shift = centre_line(a, m0 + 1)
+            for u0, u1, kind in row_of_part(part, letter, r):
+                grow = [s for s, u in (("left", u1), ("right", -u0)) if close(u, half)]
+                seam = [s for s, u in (("left", u1), ("right", u0)) if letter == "L" and s not in grow and close((half - u) / lane, round((half - u) / lane))]
+                if r == 0 and at_end(a, part, parts[i - 1] if i else None, m0 - 1, u0 + shift, u1 + shift):
+                    grow.append("near")
+                if r == last and at_end(a, part, parts[i + 1] if i + 1 < len(parts) else None, m0 + 3, u0 + shift, u1 + shift):
+                    grow.append("far")
+                keys.append(cap(m0, m0 + 2, u0 + shift, u1 + shift, kind, grow, seam, glyph=picture(a, m0), row=m0))
     return keys
 
 
@@ -201,7 +288,7 @@ def lines_of(keys):
     for kind, low, high in (("column", -0.75, 0.75), ("diagonal", 0.75, 2.6), ("diagonal", -2.6, -0.75)):   # from the far end to the near one, as the runner reads
         below = {}
         for a in flat:
-            near = [b for b in flat if 0 < (a.m - a.halfM) - (b.m + b.halfM) < 0.45 and low < b.u - a.u < high]
+            near = [b for b in flat if -0.01 < (a.m - a.halfM) - (b.m + b.halfM) < 0.45 and low < b.u - a.u < high]     # 0 at the border of two areas
             if near:
                 below[id(a)] = min(near, key=lambda b: abs(b.u - a.u))
         heads = [k for k in flat if id(k) in below and id(k) not in {id(b) for b in below.values()}]
@@ -213,10 +300,15 @@ def lines_of(keys):
     return [q for q in out if len(q[1]) > 1]
 
 
-def finish_area(name, keys, words, fixed):
-    """Deal the letters, add the small irregularities, and make the wire object."""
+def moved(keys, by):
+    """The keys with a letter, by metres further along the road: a neighbour as an area sees it from its own m 0."""
+    return [Key(k.m + by, k.u, k.halfM, k.halfU, k.kind, k.glyph, row=k.row + by) for k in keys if k.glyph in range(26)]
+
+
+def finish_area(name, keys, words, fixed, beside=()):
+    """Deal the letters, add the small irregularities, and make the wire object. beside: keys with letters in front of the area and behind it."""
     plain = [k for k in keys if k.glyph is None]
-    letters = L.deal([(k.m, k.u) for k in plain], lines_of(plain), words, f"{name} {SEEDS[name]}", fixed)
+    letters = L.deal([(k.m, k.u) for k in plain], lines_of([*plain, *beside]), words, f"{name} {SEEDS[name]}", fixed, [L.ABC[k.glyph] for k in beside])
     for k, c in zip(plain, letters):
         k.glyph = L.ABC.index(c)
     rng = random.Random(f"speed-runner tilt {name} {SEEDS[name]}")
@@ -235,17 +327,22 @@ def finish_area(name, keys, words, fixed):
 
 def build():
     """{area: wire object}. The hall and the plaza are dealt first, each by itself; a zone then keeps away from the letters on both sides of it."""
-    area = {n: C.read_json(C.AREAS / f"{n}.json") for n in COUNTS}
-    words, keys = L.Words(), {n: globals()[n](area[n]) for n in COUNTS}
+    area = {n: C.read_json(C.AREAS / f"{n}.json") for n in ORDER}
+    words, keys = L.Words(), {n: on_parts(area[n]) if n in LATER else globals()[n](area[n]) for n in ORDER}
     out = {}
-    for n in ("hall", "plaza", "zone1", "zone2", "zone3"):
-        fixed = []
+    for n in ORDER:
+        fixed, beside = [], []
+        if n == "crown":                                                         # dealt last: its first letters keep away from those at the end of zone 9
+            beside = moved(keys["zone9"], -area["zone9"]["length"])
+            fixed = [(k.m, k.u, L.ABC[k.glyph]) for k in beside]
+        elif n in LATER:                                                         # their lines run on into the plazas; the files of zones 1 to 3 are older than that rule and keep their bytes
+            beside = moved(keys["plaza"], -area["plaza"]["length"]) + (moved(keys["plaza"], area[n]["length"]) if n != "zone9" else [])
         if n.startswith("zone"):
             before = [(k.m - (area["zone1"]["originZ"] if n == "zone1" else area["plaza"]["length"]), k.u, k.glyph) for k in keys["hall" if n == "zone1" else "plaza"]]
-            after = [(k.m + area[n]["length"], k.u, k.glyph) for k in keys["plaza"]]
+            after = [(k.m + area[n]["length"], k.u, k.glyph) for k in keys["plaza"]] if n != "zone9" else []         # the Crown behind zone 9 is dealt after it
             fixed = [(m, u, L.ABC[g]) for m, u, g in before + after if 0 <= g < 26]
         fixed += [(k.m, k.u, L.RING_LOOKS_LIKE) for k in keys[n] if k.glyph == RING]
-        out[n] = finish_area(n, keys[n], words, fixed)
+        out[n] = finish_area(n, keys[n], words, fixed, beside)
     return out
 
 
@@ -263,7 +360,8 @@ def main():
         for n, path in files.items():
             target = C.DATA_KEYS / path.name
             C.install(path, target)
-            C.record(f"data-keys-{n}", target, __file__, [C.AREAS / f"{n}.json", C.DESIGN_BLENDER / "world.py", C.DESIGN / "SURFACE_AND_CREW.md"], "data", note=f"{COUNTS[n]} keys, seed {SEEDS[n]}")
+            design = [C.DESIGN_BLENDER / "world.py", C.DESIGN / "SURFACE_AND_CREW.md"] + ([C.DESIGN_LATER / "README.md"] if n in LATER else [])
+            C.record(f"data-keys-{n}", target, __file__, [C.AREAS / f"{n}.json", *design], "data", note=f"{COUNTS[n]} keys, seed {SEEDS[n]}")
     C.finish(bad, "sr_key_layout")
 
 
